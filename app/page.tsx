@@ -1,700 +1,612 @@
+
 'use client';
 
-import React, { useEffect, useState, useRef } from 'react';
-import { motion, AnimatePresence, useInView } from 'framer-motion';
+import { useState } from 'react';
+import Link from 'next/link';
 import {
-  Bot,
-  Users,
-  Gamepad2,
-  Download,
-  Search,
-  Zap,
-  ArrowUpRight,
-  CheckCircle2,
-  Code2,
-  Clock,
-  TrendingUp,
-  UserCheck,
-  Menu,
-  X,
-  Send,
-  Terminal,
-  Sparkles,
-  ShieldCheck,
+  Bot, Menu, X, ArrowUpRight, ArrowRight,
+  Zap, ShieldCheck, Sparkles, Users,
+  Gamepad2, Download, Code2, Globe,
+  MessageCircle, Github, ChevronRight,
+  Terminal, Cpu, Layers, Heart,
+  Activity, Smartphone, Check
 } from 'lucide-react';
 
-interface ChatMessage {
-  id: string;
-  type: 'user' | 'bot';
-  text: string;
-  time: string;
-}
-
-interface FeatureItem {
-  icon: React.ReactNode;
-  tag: string;
-  title: string;
-  desc: string;
-}
-
-interface StatItem {
-  icon: React.ReactNode;
-  value: number;
-  suffix: string;
-  label: string;
-}
-
-interface TestimonialItem {
-  name: string;
-  role: string;
-  quote: string;
-}
-
-const FEATURES: FeatureItem[] = [
+const features = [
   {
-    icon: <Bot className="w-5 h-5" />,
-    tag: '/ai',
+    icon: Sparkles,
     title: 'AI Assistant',
-    desc: 'Tanya apa saja, minta ringkasan teks, atau buat draf konten langsung dari ruang obrolan WhatsApp.',
+    description: 'Asisten AI untuk membantu menjawab pertanyaan, membuat konten, dan menyelesaikan berbagai kebutuhan.',
+    tag: 'INTELLIGENCE',
+    size: 'lg',
   },
   {
-    icon: <Users className="w-5 h-5" />,
-    tag: '/group',
+    icon: Users,
     title: 'Group Management',
-    desc: 'Atur anggota otomatis, filter tautan spam, dan jalankan moderasi admin grup tanpa repot.',
+    description: 'Kelola grup WhatsApp dengan berbagai tools administrasi dan moderasi.',
+    tag: 'MANAGEMENT',
+    size: 'sm',
   },
   {
-    icon: <Gamepad2 className="w-5 h-5" />,
-    tag: '/game',
-    title: 'RPG & Games',
-    desc: 'Mainkan mini-games, tebak kata, dan sistem level RPG interaktif bersama anggota grup.',
-  },
-  {
-    icon: <Download className="w-5 h-5" />,
-    tag: '/dl',
+    icon: Download,
     title: 'Media Downloader',
-    desc: 'Unduh video, audio, dan buat stiker instan dari berbagai tautan media sosial populer.',
+    description: 'Akses berbagai tools downloader langsung melalui percakapan.',
+    tag: 'UTILITIES',
+    size: 'sm',
   },
   {
-    icon: <Search className="w-5 h-5" />,
-    tag: '/search',
-    title: 'Search Info',
-    desc: 'Cari berita terkini, prakiraan cuaca, hingga lirik lagu tanpa perlu keluar dari WhatsApp.',
+    icon: Gamepad2,
+    title: 'Games & Entertainment',
+    description: 'Beragam permainan interaktif untuk menemani waktu bersama teman.',
+    tag: 'ENTERTAINMENT',
+    size: 'sm',
   },
   {
-    icon: <Zap className="w-5 h-5" />,
-    tag: '/ping',
+    icon: Zap,
     title: 'Fast Response',
-    desc: 'Infrastruktur backend ringan dengan latensi rendah untuk eksekusi perintah secara instan.',
+    description: 'Arsitektur yang dirancang untuk memberikan pengalaman penggunaan yang responsif.',
+    tag: 'PERFORMANCE',
+    size: 'sm',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Smart Protection',
+    description: 'Berbagai fitur perlindungan dan pengelolaan aktivitas grup.',
+    tag: 'SECURITY',
+    size: 'sm',
   },
 ];
 
-const STATS: StatItem[] = [
-  { icon: <Code2 className="w-5 h-5" />, value: 100, suffix: '+', label: 'Commands' },
-  { icon: <Clock className="w-5 h-5" />, value: 24, suffix: '/7', label: 'Uptime' },
-  { icon: <UserCheck className="w-5 h-5" />, value: 1000, suffix: '+', label: 'Pengguna' },
-  { icon: <TrendingUp className="w-5 h-5" />, value: 30, suffix: '+', label: 'Update / Bulan' },
-];
+function Navbar() {
+  const [open, setOpen] = useState(false);
 
-const TESTIMONIALS: TestimonialItem[] = [
-  {
-    name: 'Raka Pratama',
-    role: 'Admin Komunitas',
-    quote: 'Fitur anti-link dan welcome otomatisnya sangat membantu menjaga grup tetap rapi setiap hari.',
-  },
-  {
-    name: 'Nadia Putri',
-    role: 'Mahasiswa',
-    quote: 'Praktis banget buat merangkum materi kuliah dan bikin stiker cepat langsung dari chat.',
-  },
-  {
-    name: 'Dimas Saputra',
-    role: 'Content Creator',
-    quote: 'Respon perintahnya cepat dan jarang down. Downloader-nya sangat kepake buat cari referensi.',
-  },
-];
-
-const COMMAND_RESPONSES: Record<string, string> = {
-  '/help':
-    '[ASUMA COMMANDS]\n• /menu — Daftar lengkap fitur\n• /ai <prompt> — Tanya AI Assistant\n• /dl <url> — Unduh video & audio\n• /game — Mulai sesi mini-game',
-  '/menu':
-    '[ASUMA BOT MENU]\n01. AI & Produktivitas (/ai, /ringkas)\n02. Manajemen Grup (/antilink, /kick)\n03. Media & Stiker (/dl, /sticker)\n04. Hiburan & RPG (/game, /profile)',
-  '/ai':
-    '[Asuma AI]\n"Fokus pada hal yang bisa kamu kendalikan, bangun sistem yang bekerja untukmu."',
-  '/dl':
-    '[MEDIA DOWNLOADER]\nTautan terdeteksi. Mengonversi media ke format MP4 HD (720p) — Siap dikirim.',
-  '/game':
-    '[TEBAK KATA — LEVEL 1]\nPetunjuk: Bahasa pemrograman yang berjalan di atas JavaScript dengan tipe statis.\nKetik jawabanmu!',
-};
-
-function Navbar({ onTryClick }: { onTryClick: () => void }) {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const links = [
+    { name: 'Home', href: '/' },
+    { name: 'Features', href: '#features' },
+    { name: 'About', href: '/about' },
+    { name: 'Documentation', href: '/docs' },
+  ];
 
   return (
-    <>
-      <nav className="fixed top-4 left-0 right-0 z-50 px-4 sm:px-6">
-        <div className="max-w-5xl mx-auto h-14 px-4 sm:px-6 rounded-2xl bg-[#101513]/85 backdrop-blur-xl border border-emerald-500/15 shadow-[0_8px_32px_rgba(0,0,0,0.45)] flex items-center justify-between">
-          <a href="#" className="flex items-center gap-2.5 group">
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-400 group-hover:bg-emerald-500 group-hover:text-[#080B0A] transition-colors">
-              <Bot className="w-4 h-4" />
+    <header className="fixed top-0 inset-x-0 z-50 px-4 pt-4">
+      <nav className="mx-auto max-w-7xl rounded-full border border-white/10 bg-[#111329]/75 backdrop-blur-2xl shadow-[0_8px_40px_rgba(0,0,0,0.25)]">
+        <div className="flex h-[68px] items-center justify-between px-4 md:px-6">
+
+          <Link href="/" className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full border border-violet-300/30 bg-gradient-to-br from-violet-500 to-blue-500 shadow-lg shadow-violet-500/20">
+              <Bot size={22} className="text-white" />
             </div>
-            <span className="font-display font-bold text-lg text-zinc-100 tracking-tight">
-              Asuma
-            </span>
-          </a>
+            <div>
+              <p className="font-bold text-white tracking-tight text-lg">
+                Asuma<span className="text-violet-400">.</span>
+              </p>
+              <p className="text-[10px] text-slate-400 -mt-1">
+                WhatsApp Automation
+              </p>
+            </div>
+          </Link>
 
           <div className="hidden md:flex items-center gap-8">
-            <a
-              href="#"
-              className="text-sm font-medium text-zinc-400 hover:text-emerald-400 transition-colors"
-            >
-              Home
-            </a>
-            <a
-              href="#fitur"
-              className="text-sm font-medium text-zinc-400 hover:text-emerald-400 transition-colors"
-            >
-              Fitur
-            </a>
-            <a
-              href="#developer"
-              className="text-sm font-medium text-zinc-400 hover:text-emerald-400 transition-colors"
-            >
-              About
-            </a>
-            <a
-              href="/docs"
-              className="inline-flex items-center gap-1 text-sm font-medium text-zinc-400 hover:text-emerald-400 transition-colors"
-            >
-              Documentation
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </a>
-          </div>
-
-          <div className="hidden md:flex items-center">
-            <button
-              onClick={onTryClick}
-              className="h-9 px-4 rounded-xl bg-emerald-500 text-[#080B0A] text-sm font-semibold hover:bg-emerald-400 transition-colors cursor-pointer"
-            >
-              Coba Sekarang
-            </button>
-          </div>
-
-          <button
-            type="button"
-            aria-label="Toggle Menu"
-            className="md:hidden p-2 rounded-lg text-zinc-300 hover:bg-white/5"
-            onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-          >
-            {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
-        </div>
-      </nav>
-
-      <AnimatePresence>
-        {isMobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.18 }}
-            className="fixed top-20 left-4 right-4 z-40 rounded-2xl bg-[#101513]/95 backdrop-blur-xl border border-emerald-500/20 p-5 space-y-3 md:hidden shadow-2xl"
-          >
-            <a
-              href="#"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="block py-2 text-sm font-medium text-zinc-300 hover:text-emerald-400"
-            >
-              Home
-            </a>
-            <a
-              href="#fitur"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="block py-2 text-sm font-medium text-zinc-300 hover:text-emerald-400"
-            >
-              Fitur
-            </a>
-            <a
-              href="#developer"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="block py-2 text-sm font-medium text-zinc-300 hover:text-emerald-400"
-            >
-              About
-            </a>
-            <a
-              href="/docs"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center justify-between py-2 text-sm font-medium text-zinc-300 hover:text-emerald-400"
-            >
-              Documentation
-              <ArrowUpRight className="w-4 h-4" />
-            </a>
-            <button
-              onClick={() => {
-                setIsMobileMenuOpen(false);
-                onTryClick();
-              }}
-              className="w-full h-10 mt-2 rounded-xl bg-emerald-500 text-[#080B0A] text-sm font-semibold hover:bg-emerald-400 transition-colors"
-            >
-              Coba Sekarang
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
-  );
-}
-
-function AnimatedCounter({ target, suffix = '' }: { target: number; suffix?: string }) {
-  const [count, setCount] = useState(0);
-  const ref = useRef<HTMLSpanElement | null>(null);
-  const inView = useInView(ref, { once: true });
-
-  useEffect(() => {
-    if (!inView) return;
-    let start = 0;
-    const duration = 1400;
-    const step = 16;
-    const increment = target / (duration / step);
-    const timer = setInterval(() => {
-      start += increment;
-      if (start >= target) {
-        setCount(target);
-        clearInterval(timer);
-      } else {
-        setCount(Math.floor(start));
-      }
-    }, step);
-    return () => clearInterval(timer);
-  }, [inView, target]);
-
-  return (
-    <span ref={ref}>
-      {count}
-      {suffix}
-    </span>
-  );
-}
-
-function WhatsAppMockup({
-  inputRef,
-}: {
-  inputRef: React.RefObject<HTMLInputElement | null>;
-}) {
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [draft, setDraft] = useState('');
-  const chatScrollRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    const initialSequence: { type: 'user' | 'bot'; text: string; delay: number }[] = [
-      { type: 'user', text: '/help', delay: 300 },
-      {
-        type: 'bot',
-        text: 'Halo! Saya Asuma Bot.\nKetik /menu untuk melihat daftar perintah.',
-        delay: 950,
-      },
-      { type: 'user', text: '/ai buatkan caption singkat', delay: 1800 },
-      {
-        type: 'bot',
-        text: '[Asuma AI]\n"Bangun sistem yang rapi hari ini, nikmati hasilnya esok hari."',
-        delay: 2500,
-      },
-    ];
-
-    const timers = initialSequence.map((item, idx) =>
-      setTimeout(() => {
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: `init-${idx}`,
-            type: item.type,
-            text: item.text,
-            time: '21:30',
-          },
-        ]);
-      }, item.delay)
-    );
-
-    return () => timers.forEach(clearTimeout);
-  }, []);
-
-  useEffect(() => {
-    if (chatScrollRef.current) {
-      chatScrollRef.current.scrollTop = chatScrollRef.current.scrollHeight;
-    }
-  }, [messages]);
-
-  const sendCommand = (rawText: string) => {
-    const trimmed = rawText.trim();
-    if (!trimmed) return;
-
-    const now = new Date();
-    const timeLabel = `${String(now.getHours()).padStart(2, '0')}:${String(
-      now.getMinutes()
-    ).padStart(2, '0')}`;
-
-    const userMsg: ChatMessage = {
-      id: `u-${Date.now()}`,
-      type: 'user',
-      text: trimmed,
-      time: timeLabel,
-    };
-
-    const cmdKey = trimmed.split(' ')[0].toLowerCase();
-    const replyText =
-      COMMAND_RESPONSES[cmdKey] ||
-      `[ASUMA SYSTEM]\nPerintah "${trimmed}" diterima. Ketik /menu untuk melihat perintah yang tersedia.`;
-
-    setMessages((prev) => [...prev, userMsg]);
-    setDraft('');
-
-    setTimeout(() => {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `b-${Date.now()}`,
-          type: 'bot',
-          text: replyText,
-          time: timeLabel,
-        },
-      ]);
-    }, 350);
-  };
-
-  return (
-    <div className="w-full max-w-md mx-auto rounded-2xl bg-[#101513] border border-emerald-500/20 shadow-[0_24px_64px_rgba(0,0,0,0.65)] overflow-hidden">
-      <div className="bg-[#141B18] border-b border-white/10 px-5 py-3.5 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-400">
-            <Bot className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="font-display font-bold text-zinc-100 text-sm">Asuma Bot</p>
-            <p className="text-xs text-emerald-400 font-medium flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              Online • Ready
-            </p>
-          </div>
-        </div>
-        <span className="font-mono text-[11px] px-2.5 py-1 rounded-md bg-white/5 text-zinc-400 border border-white/10">
-          WA-MD
-        </span>
-      </div>
-
-      <div
-        ref={chatScrollRef}
-        className="p-4 space-y-3 h-[290px] overflow-y-auto bg-[#0B0F0E]"
-      >
-        {messages.map((msg) => (
-          <motion.div
-            key={msg.id}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.2 }}
-            className={`flex ${msg.type === 'user' ? 'justify-end' : 'justify-start'}`}
-          >
-            <div
-              className={`max-w-[85%] px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm whitespace-pre-line leading-relaxed ${
-                msg.type === 'user'
-                  ? 'bg-emerald-500 text-[#080B0A] font-medium rounded-br-sm'
-                  : 'bg-[#151C19] text-zinc-200 border border-white/10 rounded-bl-sm'
-              }`}
-            >
-              <p>{msg.text}</p>
-              <span
-                className={`block text-[10px] mt-1 text-right font-mono ${
-                  msg.type === 'user' ? 'text-[#080B0A]/70' : 'text-zinc-500'
-                }`}
+            {links.map((link) => (
+              <Link
+                key={link.name}
+                href={link.href}
+                className="text-sm text-slate-300 hover:text-white transition-colors"
               >
-                {msg.time}
-              </span>
-            </div>
-          </motion.div>
-        ))}
-      </div>
+                {link.name}
+              </Link>
+            ))}
+          </div>
 
-      <div className="px-4 py-2.5 bg-[#121815] border-t border-white/5 flex items-center gap-2 overflow-x-auto">
-        {['/menu', '/ai', '/dl', '/game'].map((cmd) => (
+          <div className="hidden md:block">
+            <Link
+              href="/docs"
+              className="flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/15 transition-all"
+            >
+              Get Started <ArrowUpRight size={16} />
+            </Link>
+          </div>
+
           <button
-            key={cmd}
-            type="button"
-            onClick={() => sendCommand(cmd)}
-            className="font-mono text-xs px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 hover:bg-emerald-500/20 transition-colors shrink-0 cursor-pointer"
+            onClick={() => setOpen(!open)}
+            className="md:hidden flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white"
+            aria-label="Toggle navigation"
           >
-            {cmd}
+            {open ? <X size={20} /> : <Menu size={20} />}
           </button>
-        ))}
+        </div>
+
+        {open && (
+          <div className="md:hidden border-t border-white/10 p-4 space-y-2">
+            {links.map((link) => (
+              <Link
+                key={link.name}
+                href={link.href}
+                onClick={() => setOpen(false)}
+                className="block rounded-xl px-4 py-3 text-sm text-slate-300 hover:bg-white/10"
+              >
+                {link.name}
+              </Link>
+            ))}
+            <Link
+              href="/docs"
+              onClick={() => setOpen(false)}
+              className="block rounded-xl bg-violet-600 px-4 py-3 text-center text-sm font-semibold text-white"
+            >
+              Get Started
+            </Link>
+          </div>
+        )}
+      </nav>
+    </header>
+  );
+}
+
+function ChatPreview() {
+  return (
+    <div className="relative mx-auto w-full max-w-[470px]">
+
+      <div className="absolute -inset-10 rounded-full bg-violet-600/20 blur-[90px]" />
+
+      <div className="relative overflow-hidden rounded-[30px] border border-white/15 bg-[#171936]/85 p-3 shadow-[0_30px_100px_rgba(0,0,0,0.45)] backdrop-blur-2xl">
+
+        <div className="flex items-center justify-between border-b border-white/10 px-3 pb-4 pt-2">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-cyan-400">
+              <Bot size={23} className="text-white" />
+            </div>
+            <div>
+              <p className="font-bold text-white">Asuma Bot</p>
+              <p className="flex items-center gap-1.5 text-xs text-emerald-400">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                Connected
+              </p>
+            </div>
+          </div>
+          <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[10px] text-slate-400">
+            MULTI DEVICE
+          </span>
+        </div>
+
+        <div className="space-y-5 bg-[#111329]/60 p-4 py-8 min-h-[290px]">
+
+          <div className="flex justify-end">
+            <div className="max-w-[85%] rounded-2xl rounded-br-sm border border-violet-400/20 bg-violet-600/25 px-4 py-3">
+              <p className="text-xs text-violet-200 mb-1">You</p>
+              <p className="text-sm text-white">.menu</p>
+              <p className="mt-1 text-right text-[10px] text-slate-400">09:41</p>
+            </div>
+          </div>
+
+          <div className="flex justify-start gap-2">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-cyan-400">
+              <Bot size={17} className="text-white" />
+            </div>
+            <div className="max-w-[90%] rounded-2xl rounded-bl-sm border border-white/10 bg-white/[0.06] px-4 py-3">
+              <p className="text-xs text-cyan-300 mb-2">Asuma Bot</p>
+              <p className="text-sm font-semibold text-white">
+                Halo! Selamat datang di Asuma.
+              </p>
+              <p className="mt-2 text-xs leading-relaxed text-slate-400">
+                Satu bot, berbagai kemungkinan. Pilih fitur yang ingin kamu gunakan!
+              </p>
+              <div className="mt-4 grid grid-cols-2 gap-2">
+                {['AI Assistant', 'Downloader', 'Group Tools', 'Mini Games'].map(item => (
+                  <div key={item} className="rounded-lg border border-white/10 bg-white/5 px-2 py-2 text-center text-[10px] text-slate-300">
+                    {item}
+                  </div>
+                ))}
+              </div>
+              <p className="mt-3 text-right text-[10px] text-slate-500">09:41</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3 border-t border-white/10 p-3">
+          <div className="flex-1 rounded-full border border-white/10 bg-white/5 px-4 py-3 text-xs text-slate-500">
+            Message Asuma...
+          </div>
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-blue-500">
+            <ArrowRight size={18} className="text-white" />
+          </div>
+        </div>
       </div>
 
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          sendCommand(draft);
-        }}
-        className="p-3 bg-[#141B18] border-t border-white/10 flex items-center gap-2.5"
-      >
-        <input
-          ref={inputRef}
-          type="text"
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          placeholder="Ketik perintah (mis. /menu)..."
-          className="flex-1 h-10 px-3.5 rounded-xl bg-[#0B0F0E] border border-white/10 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-emerald-500/50"
-        />
-        <button
-          type="submit"
-          aria-label="Kirim Pesan"
-          className="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center text-[#080B0A] hover:bg-emerald-400 transition-colors shrink-0 cursor-pointer"
-        >
-          <Send className="w-4 h-4" />
-        </button>
-      </form>
+      <div className="absolute -bottom-7 -left-5 hidden md:flex items-center gap-3 rounded-2xl border border-white/10 bg-[#202344]/90 p-4 shadow-xl backdrop-blur-xl">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-400/15 text-cyan-300">
+          <Activity size={20} />
+        </div>
+        <div>
+          <p className="text-xs font-semibold text-white">Multi Device</p>
+          <p className="text-[10px] text-slate-400">WhatsApp Integration</p>
+        </div>
+      </div>
+
+    </div>
+  );
+}
+
+function GlassCard({
+  children,
+  className = '',
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={`rounded-[26px] border border-white/[0.10] bg-gradient-to-br from-white/[0.09] to-white/[0.025] shadow-[0_20px_60px_rgba(0,0,0,0.15)] backdrop-blur-xl ${className}`}>
+      {children}
     </div>
   );
 }
 
 export default function Home() {
-  const simulatorInputRef = useRef<HTMLInputElement | null>(null);
-
-  const handleFocusSimulator = () => {
-    simulatorInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    setTimeout(() => {
-      simulatorInputRef.current?.focus();
-    }, 450);
-  };
-
   return (
-    <div className="min-h-screen bg-[#080B0A] text-zinc-100 font-body selection:bg-emerald-500/30 selection:text-emerald-200 overflow-x-hidden">
-      <style jsx global>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap');
+    <main className="relative min-h-screen overflow-hidden bg-[#090b1b] text-white selection:bg-violet-500/40">
 
-        .font-display {
-          font-family: 'Space Grotesk', sans-serif;
-        }
-        .font-body {
-          font-family: 'DM Sans', sans-serif;
-        }
-        .font-mono {
-          font-family: 'JetBrains Mono', monospace;
-        }
-      `}</style>
-
-      <div className="fixed inset-0 pointer-events-none">
-        <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[680px] h-[340px] rounded-full bg-emerald-500/10 blur-[130px]" />
+      {/* AMBIENT BACKGROUND */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="absolute -left-40 top-20 h-[500px] w-[500px] rounded-full bg-violet-700/20 blur-[150px]" />
+        <div className="absolute -right-40 top-[500px] h-[500px] w-[500px] rounded-full bg-cyan-500/15 blur-[150px]" />
+        <div className="absolute bottom-0 left-1/3 h-[400px] w-[500px] rounded-full bg-fuchsia-600/10 blur-[150px]" />
+        <div className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.045)_1px,transparent_1px)] [background-size:28px_28px] opacity-40" />
       </div>
 
-      <Navbar onTryClick={handleFocusSimulator} />
+      <Navbar />
 
-      <main className="relative max-w-5xl mx-auto px-5 sm:px-6">
-        <section className="pt-32 pb-20 md:pt-40 md:pb-24">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
-            <div className="lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-left">
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.08] mb-6 text-zinc-50">
-                Otomatisasi WhatsApp{' '}
-                <span className="text-emerald-400">Lebih Cerdas.</span>
+      <div className="relative z-10">
+
+        {/* HERO */}
+        <section className="mx-auto max-w-7xl px-5 pb-24 pt-36 md:px-8 md:pb-36 md:pt-52">
+          <div className="grid items-center gap-16 lg:grid-cols-2">
+
+            <div className="text-center lg:text-left">
+
+              <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-violet-400/20 bg-violet-500/10 px-4 py-2">
+                <Sparkles size={14} className="text-violet-300" />
+                <span className="text-xs font-medium tracking-wide text-violet-200">
+                  ASUMA MULTI DEVICE
+                </span>
+                <ChevronRight size={13} className="text-violet-300" />
+              </div>
+
+              <h1 className="text-5xl font-bold leading-[1.08] tracking-tight sm:text-6xl lg:text-[72px]">
+                One Bot.
+                <br />
+                <span className="bg-gradient-to-r from-violet-400 via-fuchsia-300 to-cyan-300 bg-clip-text text-transparent">
+                  Endless
+                </span>
+                <br />
+                Possibilities.
               </h1>
 
-              <p className="text-base sm:text-lg text-zinc-400 mb-8 max-w-xl leading-relaxed">
-                Satu bot untuk semua kebutuhan. AI Assistant, manajemen grup, media downloader,
-                dan mini-games dalam satu infrastruktur yang cepat dan stabil.
+              <p className="mx-auto mt-7 max-w-lg text-base leading-8 text-slate-400 md:text-lg lg:mx-0">
+                Kenalkan Asuma, platform WhatsApp automation dengan berbagai fitur untuk membantu aktivitas digitalmu menjadi lebih praktis.
               </p>
 
-              <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-                <button
-                  type="button"
-                  onClick={handleFocusSimulator}
-                  className="h-12 px-7 rounded-xl bg-emerald-500 text-[#080B0A] font-semibold hover:bg-emerald-400 transition-colors cursor-pointer"
-                >
-                  Mulai Sekarang
-                </button>
-                <a
+              <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
+                <Link
                   href="/docs"
-                  className="h-12 px-7 rounded-xl bg-[#101513] border border-white/10 text-zinc-200 font-semibold hover:border-emerald-500/40 hover:text-emerald-300 transition-colors inline-flex items-center justify-center gap-2"
+                  className="group flex items-center justify-center gap-3 rounded-full bg-gradient-to-r from-violet-600 to-indigo-600 px-7 py-4 text-sm font-bold shadow-[0_8px_35px_rgba(124,58,237,0.3)] transition-all hover:-translate-y-1 hover:shadow-[0_12px_45px_rgba(124,58,237,0.45)]"
                 >
-                  Lihat Dokumentasi
-                  <ArrowUpRight className="w-4 h-4" />
-                </a>
+                  Explore Asuma
+                  <ArrowUpRight size={17} className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
+                </Link>
+
+                <Link
+                  href="/about"
+                  className="flex items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-7 py-4 text-sm font-semibold text-white backdrop-blur-xl transition-all hover:bg-white/10"
+                >
+                  Discover More
+                </Link>
+              </div>
+
+              <div className="mt-10 flex flex-wrap items-center justify-center gap-5 text-xs text-slate-500 lg:justify-start">
+                <span className="flex items-center gap-2">
+                  <Check size={14} className="text-cyan-400" />
+                  Multi Device
+                </span>
+                <span className="flex items-center gap-2">
+                  <Check size={14} className="text-cyan-400" />
+                  Easy to Use
+                </span>
+                <span className="flex items-center gap-2">
+                  <Check size={14} className="text-cyan-400" />
+                  Developer Friendly
+                </span>
               </div>
             </div>
 
-            <div className="lg:col-span-5">
-              <WhatsAppMockup inputRef={simulatorInputRef} />
+            <div className="px-2">
+              <ChatPreview />
             </div>
+
           </div>
         </section>
 
-        <section className="py-10 rounded-2xl bg-[#101513] border border-white/10">
-          <div className="grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-white/10">
-            {STATS.map((stat, i) => (
-              <div
-                key={i}
-                className="flex flex-col items-center md:items-start text-center md:text-left px-6 py-4"
-              >
-                <div className="text-emerald-400 mb-2">{stat.icon}</div>
-                <h2 className="font-display text-3xl font-bold text-zinc-50">
-                  <AnimatedCounter target={stat.value} suffix={stat.suffix} />
-                </h2>
-                <p className="text-sm font-medium text-zinc-400 mt-1">{stat.label}</p>
-              </div>
-            ))}
-          </div>
-        </section>
+        {/* DIVIDER */}
+        <div className="mx-auto max-w-7xl px-5">
+          <div className="h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
+        </div>
 
-        <section id="fitur" className="py-24">
-          <div className="mb-12">
-            <h2 className="font-display text-3xl font-bold mb-3 text-zinc-50 tracking-tight">
-              Fitur Utama
-            </h2>
-            <p className="text-zinc-400 max-w-2xl">
-              Dirancang untuk mempercepat aktivitas harianmu. Langsung siap digunakan di ruang
-              obrolan pribadi maupun grup komunitas.
-            </p>
-          </div>
+        {/* INTRO */}
+        <section className="mx-auto max-w-7xl px-5 py-24 md:px-8">
+          <div className="grid gap-8 md:grid-cols-3">
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {FEATURES.map((fitur, i) => (
-              <div
-                key={i}
-                className="p-6 rounded-2xl bg-[#101513] border border-white/10 hover:border-emerald-500/40 transition-colors group"
-              >
-                <div className="flex items-center justify-between mb-5">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 group-hover:bg-emerald-500 group-hover:text-[#080B0A] transition-colors">
-                    {fitur.icon}
-                  </div>
-                  <span className="font-mono text-xs px-2.5 py-1 rounded-md bg-white/5 text-zinc-400">
-                    {fitur.tag}
-                  </span>
-                </div>
-                <h3 className="font-display text-lg font-bold mb-2 text-zinc-100">
-                  {fitur.title}
-                </h3>
-                <p className="text-sm text-zinc-400 leading-relaxed">{fitur.desc}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="py-16 border-t border-white/10">
-          <div className="mb-10">
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-zinc-50 tracking-tight">
-              Dipercaya Pengguna
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {TESTIMONIALS.map((item, idx) => (
-              <div
-                key={idx}
-                className="p-6 rounded-2xl bg-[#101513] border border-white/10 flex flex-col justify-between"
-              >
-                <p className="text-sm text-zinc-300 leading-relaxed mb-6">
-                  &ldquo;{item.quote}&rdquo;
-                </p>
-                <div>
-                  <p className="font-display font-bold text-sm text-zinc-100">{item.name}</p>
-                  <p className="text-xs text-emerald-400 font-mono mt-0.5">{item.role}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section id="developer" className="py-20 border-t border-white/10">
-          <div className="p-8 sm:p-10 rounded-2xl bg-[#101513] border border-white/10 flex flex-col md:flex-row gap-8 items-center md:items-start">
-            <div className="w-20 h-20 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center font-display text-3xl font-bold text-emerald-400 shrink-0">
-              D
-            </div>
-            <div className="text-center md:text-left">
-              <h2 className="font-display text-2xl font-bold mb-3 text-zinc-50">
-                Dibuat oleh Ditss
+            <div className="md:col-span-1">
+              <span className="text-xs font-bold tracking-[0.25em] text-cyan-300">
+                ABOUT ASUMA
+              </span>
+              <h2 className="mt-4 text-3xl font-bold leading-tight md:text-4xl">
+                More than just a
+                <span className="text-violet-400"> WhatsApp Bot.</span>
               </h2>
-              <p className="text-zinc-400 mb-6 leading-relaxed">
-                Asuma dikembangkan secara mandiri oleh{' '}
-                <strong className="text-zinc-100">Aditia (Ditss)</strong>. Berfokus pada
-                pengembangan sistem otomatisasi WhatsApp, REST API, dan aplikasi web modern
-                yang ringan serta mudah digunakan.
+            </div>
+
+            <div className="md:col-span-2 md:pl-10">
+              <p className="text-base leading-8 text-slate-400">
+                Asuma dikembangkan sebagai platform otomatisasi WhatsApp yang menggabungkan berbagai tools, utilitas, dan pengalaman interaktif dalam satu ekosistem.
               </p>
-              <div className="flex flex-wrap justify-center md:justify-start gap-2.5">
+
+              <p className="mt-5 text-base leading-8 text-slate-400">
+                Dirancang dengan fokus pada kemudahan penggunaan, fleksibilitas, dan pengembangan berkelanjutan.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* FEATURES */}
+        <section id="features" className="mx-auto max-w-7xl scroll-mt-28 px-5 py-20 md:px-8">
+
+          <div className="mb-12 flex flex-col justify-between gap-5 md:flex-row md:items-end">
+            <div>
+              <span className="text-xs font-bold tracking-[0.25em] text-cyan-300">
+                WHAT WE OFFER
+              </span>
+              <h2 className="mt-4 text-3xl font-bold md:text-5xl">
+                Powerful Features<span className="text-violet-400">.</span>
+              </h2>
+              <p className="mt-4 max-w-xl text-sm leading-7 text-slate-400 md:text-base">
+                Berbagai kemampuan yang dirancang untuk membuat pengalaman WhatsApp lebih fleksibel.
+              </p>
+            </div>
+
+            <Link href="/docs" className="flex items-center gap-2 text-sm font-semibold text-violet-300 hover:text-cyan-300 transition-colors">
+              Explore documentation <ArrowUpRight size={16} />
+            </Link>
+          </div>
+
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {features.map((feature, i) => {
+              const Icon = feature.icon;
+
+              return (
+                <GlassCard
+                  key={feature.title}
+                  className={`group relative overflow-hidden p-7 transition-all duration-300 hover:-translate-y-1 hover:border-violet-400/30 hover:bg-white/[0.08] ${feature.size === 'lg' ? 'sm:col-span-2 lg:col-span-1' : ''}`}
+                >
+                  <div className="absolute -right-16 -top-16 h-40 w-40 rounded-full bg-violet-500/10 blur-[60px] transition-all group-hover:bg-violet-500/20" />
+
+                  <div className="relative">
+                    <div className="mb-8 flex items-center justify-between">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-violet-300/20 bg-violet-500/10 text-violet-300 transition-all group-hover:bg-violet-500/20">
+                        <Icon size={23} />
+                      </div>
+                      <span className="text-[9px] font-bold tracking-[0.2em] text-slate-500">
+                        {feature.tag}
+                      </span>
+                    </div>
+
+                    <h3 className="text-xl font-bold text-white">
+                      {feature.title}
+                    </h3>
+
+                    <p className="mt-3 text-sm leading-7 text-slate-400">
+                      {feature.description}
+                    </p>
+
+                    <div className="mt-7 flex items-center gap-2 text-xs font-semibold text-violet-300 opacity-70 transition-all group-hover:gap-3 group-hover:opacity-100">
+                      Discover feature <ArrowRight size={14} />
+                    </div>
+                  </div>
+                </GlassCard>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* ECOSYSTEM */}
+        <section className="mx-auto max-w-7xl px-5 py-24 md:px-8">
+          <GlassCard className="relative overflow-hidden p-8 md:p-14">
+            <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-violet-500/20 blur-[100px]" />
+            <div className="absolute -bottom-20 -left-20 h-72 w-72 rounded-full bg-cyan-500/10 blur-[100px]" />
+
+            <div className="relative grid items-center gap-12 md:grid-cols-2">
+              <div>
+                <span className="text-xs font-bold tracking-[0.25em] text-cyan-300">
+                  BUILT FOR DEVELOPERS
+                </span>
+
+                <h2 className="mt-5 text-3xl font-bold leading-tight md:text-5xl">
+                  Build. Test.
+                  <br />
+                  <span className="bg-gradient-to-r from-violet-400 to-cyan-300 bg-clip-text text-transparent">
+                    Create More.
+                  </span>
+                </h2>
+
+                <p className="mt-6 max-w-lg text-sm leading-8 text-slate-400 md:text-base">
+                  Sebuah ekosistem yang terus dikembangkan untuk menghadirkan pengalaman otomatisasi yang lebih baik.
+                </p>
+
+                <Link
+                  href="/docs"
+                  className="mt-8 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-6 py-3 text-sm font-semibold transition-all hover:bg-white/15"
+                >
+                  <Code2 size={17} />
+                  Read Documentation
+                  <ArrowUpRight size={16} />
+                </Link>
+              </div>
+
+              <div className="space-y-4">
                 {[
-                  { icon: <Terminal className="w-3.5 h-3.5" />, label: 'WhatsApp Bot Dev' },
-                  { icon: <ShieldCheck className="w-3.5 h-3.5" />, label: 'Backend & API' },
-                  { icon: <Sparkles className="w-3.5 h-3.5" />, label: 'Modern Web Apps' },
-                ].map((skill, i) => (
-                  <span
-                    key={i}
-                    className="inline-flex items-center gap-2 text-xs font-mono text-zinc-300 px-3 py-1.5 rounded-lg bg-[#080B0A] border border-white/10"
-                  >
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                    {skill.label}
+                  { icon: Terminal, title: 'Developer Tools', desc: 'Tools untuk membantu pengembangan.' },
+                  { icon: Globe, title: 'Web Ecosystem', desc: 'Terhubung dengan layanan Asuma.' },
+                  { icon: Cpu, title: 'Continuous Development', desc: 'Pengembangan dan pembaruan berkelanjutan.' },
+                  { icon: Layers, title: 'Multi Feature', desc: 'Berbagai fitur dalam satu platform.' },
+                ].map((item) => {
+                  const Icon = item.icon;
+
+                  return (
+                    <div key={item.title} className="flex items-center gap-4 rounded-2xl border border-white/10 bg-[#101329]/60 p-4 transition-colors hover:bg-white/[0.07]">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
+                        <Icon size={21} />
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-bold text-white">{item.title}</h3>
+                        <p className="mt-1 text-xs text-slate-400">{item.desc}</p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </GlassCard>
+        </section>
+
+        {/* DEVELOPER */}
+        <section className="mx-auto max-w-7xl px-5 py-20 md:px-8">
+          <div className="grid items-center gap-10 md:grid-cols-2">
+
+            <div>
+              <span className="text-xs font-bold tracking-[0.25em] text-cyan-300">
+                THE DEVELOPER
+              </span>
+              <h2 className="mt-4 text-3xl font-bold md:text-5xl">
+                Crafted with
+                <br />
+                <span className="text-violet-400">Passion.</span>
+              </h2>
+              <p className="mt-5 max-w-lg text-sm leading-8 text-slate-400 md:text-base">
+                Asuma dibangun dan dikembangkan secara mandiri oleh Ditss, dengan fokus pada pengembangan bot WhatsApp, backend systems, dan aplikasi web modern.
+              </p>
+              <div className="mt-7 flex flex-wrap gap-3">
+                {['WhatsApp Development', 'Backend', 'Web Development'].map(item => (
+                  <span key={item} className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs text-slate-300">
+                    {item}
                   </span>
                 ))}
               </div>
             </div>
+
+            <GlassCard className="flex items-center gap-5 p-7 md:p-9">
+              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl bg-gradient-to-br from-violet-500 via-purple-500 to-cyan-400 text-3xl font-black text-white shadow-xl shadow-violet-500/20">
+                D
+              </div>
+              <div>
+                <p className="text-xs font-semibold tracking-widest text-cyan-300">MAINTAINER</p>
+                <h3 className="mt-2 text-2xl font-bold">Ditss</h3>
+                <p className="mt-1 text-sm text-slate-400">Creator & Developer of Asuma</p>
+                <Link href="https://github.com/asuma-labs" target="_blank" className="mt-4 inline-flex items-center gap-2 text-sm text-violet-300 hover:text-cyan-300">
+                  <Github size={16} /> GitHub <ArrowUpRight size={14} />
+                </Link>
+              </div>
+            </GlassCard>
+
           </div>
         </section>
 
-        <section className="py-12 mb-12">
-          <div className="rounded-2xl p-8 sm:p-14 text-center bg-[#101513] border border-emerald-500/25 relative overflow-hidden">
-            <h2 className="font-display text-3xl sm:text-4xl font-bold mb-4 text-zinc-50">
-              Siap mencoba Asuma?
-            </h2>
-            <p className="text-zinc-400 mb-8 max-w-xl mx-auto">
-              Bergabung bersama 1.000+ pengguna lainnya dan nikmati kemudahan otomatisasi
-              langsung dari aplikasi WhatsApp tanpa perlu instalasi tambahan.
-            </p>
-            <div className="flex flex-col sm:flex-row justify-center gap-3">
-              <button
-                type="button"
-                onClick={handleFocusSimulator}
-                className="h-12 px-8 rounded-xl bg-emerald-500 text-[#080B0A] font-semibold hover:bg-emerald-400 transition-colors cursor-pointer"
-              >
-                Mulai Gratis Sekarang
-              </button>
-              <a
+        {/* CTA */}
+        <section className="mx-auto max-w-7xl px-5 pb-24 pt-12 md:px-8">
+          <div className="relative overflow-hidden rounded-[32px] border border-violet-300/20 bg-gradient-to-br from-violet-900/70 via-[#29205a] to-[#102c48] px-7 py-16 text-center shadow-2xl md:px-16">
+            <div className="absolute left-1/2 top-0 h-64 w-64 -translate-x-1/2 rounded-full bg-violet-400/20 blur-[100px]" />
+
+            <div className="relative">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-white/20 bg-white/10 text-violet-200">
+                <Bot size={28} />
+              </div>
+
+              <h2 className="mt-7 text-3xl font-bold md:text-5xl">
+                Ready to explore
+                <br />
+                <span className="text-cyan-200">Asuma?</span>
+              </h2>
+
+              <p className="mx-auto mt-5 max-w-lg text-sm leading-7 text-violet-100/70 md:text-base">
+                Mulai jelajahi berbagai fitur dan kemampuan Asuma melalui dokumentasi resmi.
+              </p>
+
+              <Link
                 href="/docs"
-                className="h-12 px-8 rounded-xl bg-[#080B0A] border border-white/15 text-zinc-200 font-semibold hover:border-emerald-500/40 hover:text-emerald-300 transition-colors inline-flex items-center justify-center gap-2"
+                className="mt-9 inline-flex items-center gap-3 rounded-full bg-white px-8 py-4 text-sm font-bold text-[#201744] shadow-xl transition-all hover:-translate-y-1 hover:bg-violet-100"
               >
-                Baca Dokumentasi
-                <ArrowUpRight className="w-4 h-4" />
-              </a>
+                Get Started <ArrowUpRight size={17} />
+              </Link>
             </div>
           </div>
         </section>
-      </main>
 
-      <footer className="border-t border-white/10 py-10 bg-[#080B0A]">
-        <div className="max-w-5xl mx-auto px-5 sm:px-6 flex flex-col md:flex-row justify-between items-center gap-6">
-          <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-400">
-              <Bot className="w-4 h-4" />
+      </div>
+
+      {/* FOOTER */}
+      <footer className="relative z-10 border-t border-white/10 bg-[#080a17]/70">
+        <div className="mx-auto max-w-7xl px-5 py-12 md:px-8">
+
+          <div className="flex flex-col justify-between gap-10 md:flex-row">
+            <div className="max-w-sm">
+              <Link href="/" className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-cyan-400">
+                  <Bot size={21} />
+                </div>
+                <span className="text-xl font-bold">Asuma.</span>
+              </Link>
+              <p className="mt-5 text-sm leading-7 text-slate-500">
+                Build. Automate. Experience more.
+                <br />
+                A smarter way to experience WhatsApp.
+              </p>
             </div>
-            <span className="font-display font-bold text-base text-zinc-100">Asuma</span>
+
+            <div className="grid grid-cols-2 gap-12 sm:grid-cols-3">
+              <div>
+                <h4 className="mb-4 text-sm font-bold text-white">Platform</h4>
+                <div className="space-y-3 text-sm text-slate-500">
+                  <Link className="block hover:text-white" href="/">Home</Link>
+                  <Link className="block hover:text-white" href="/about">About</Link>
+                  <Link className="block hover:text-white" href="/docs">Documentation</Link>
+                </div>
+              </div>
+
+              <div>
+                <h4 className="mb-4 text-sm font-bold text-white">Community</h4>
+                <div className="space-y-3 text-sm text-slate-500">
+                  <a className="block hover:text-white" href="https://github.com/asuma-labs">GitHub</a>
+                  <a className="block hover:text-white" href="https://tiktok.com/@asuma.id">TikTok</a>
+                  <a className="block hover:text-white" href="https://asuma.my.id">Website</a>
+                </div>
+              </div>
+
+              <div>
+                <h4 className="mb-4 text-sm font-bold text-white">Resources</h4>
+                <div className="space-y-3 text-sm text-slate-500">
+                  <Link className="block hover:text-white" href="/docs">API & Docs</Link>
+                  <Link className="block hover:text-white" href="/about">Contact</Link>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div className="flex flex-wrap justify-center gap-6 text-sm font-medium text-zinc-400">
-            <a href="#" className="hover:text-emerald-400 transition-colors">
-              Home
-            </a>
-            <a href="#fitur" className="hover:text-emerald-400 transition-colors">
-              Fitur
-            </a>
-            <a href="#developer" className="hover:text-emerald-400 transition-colors">
-              About
-            </a>
-            <a
-              href="/docs"
-              className="inline-flex items-center gap-1 hover:text-emerald-400 transition-colors"
-            >
-              Docs
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </a>
+          <div className="mt-12 flex flex-col justify-between gap-4 border-t border-white/10 pt-7 text-xs text-slate-500 sm:flex-row">
+            <p>© {new Date().getFullYear()} Asuma. All rights reserved.</p>
+            <p className="flex items-center gap-1.5">
+              Made with <Heart size={12} className="fill-violet-400 text-violet-400" /> by Ditss
+            </p>
           </div>
 
-          <p className="text-xs font-mono text-zinc-500">
-            © {new Date().getFullYear()} Asuma — Dikembangkan oleh Ditss.
-          </p>
         </div>
       </footer>
-    </div>
+
+    </main>
   );
 }
