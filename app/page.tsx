@@ -72,7 +72,7 @@ const ecosystem = [
   },
 ];
 
-function Logo({ dark = false }) {
+function Logo({ dark = false }: { dark?: boolean }) {
   return (
     <Link href="/" className={`flex items-center gap-3 ${focus}`}>
       <span className={`flex h-10 w-9 items-end justify-center bg-[#2740C9] pb-1.5 text-lg text-[#E6E4DD] ${piece} ${display}`}>
@@ -144,12 +144,12 @@ function Navbar() {
 }
 
 function VantaBackground() {
-  const ref = useRef(null);
-  const [vantaEffect, setVantaEffect] = useState(null);
+  const ref = useRef<HTMLDivElement>(null);
+  const [vantaEffect, setVantaEffect] = useState<any>(null);
 
   useEffect(() => {
     if (!vantaEffect && typeof window !== "undefined") {
-      const effect = window.VANTA.NET({
+      const effect = (window as any).VANTA.NET({
         el: ref.current,
         THREE: THREE,
         colors: [0x1F2430, 0x2740C9],
@@ -168,8 +168,8 @@ function VantaBackground() {
   return <div ref={ref} className="absolute inset-0 z-0 opacity-40 pointer-events-none" />;
 }
 
-function HighlightText({ text, highlightWord }) {
-  const ref = useRef(null);
+function HighlightText({ text, highlightWord }: { text: string; highlightWord: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     if (ref.current) {
@@ -241,7 +241,7 @@ function ChatPreview() {
 }
 
 function FeatureAccordion() {
-  const [openIndex, setOpenIndex] = useState(0);
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
     <div className="space-y-4">
