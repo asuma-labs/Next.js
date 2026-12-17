@@ -1,8 +1,11 @@
-export const metadata = {
-  title: 'Jadibot - Asuma Bot',
+import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
+
+export const metadata: Metadata = {
+  title: 'Clone Bot - Asuma Bot',
   description: 'Dapatkan bot WhatsApp pribadi gratis dengan pairing code. Clone dari bot utama Asuma dan hubungkan langsung ke WhatsApp kamu.',
   openGraph: {
-    title: 'Jadibot - Asuma Bot',
+    title: 'Clone Bot - Asuma Bot',
     description: 'Dapatkan bot WhatsApp pribadi gratis dengan pairing code. Clone dari bot utama Asuma dan hubungkan langsung ke WhatsApp kamu.',
     url: 'https://asuma.my.id/jadibot',
   },
@@ -11,6 +14,6 @@ export const metadata = {
   },
 };
 
-export default function JadibotLayout({ children }) {
+export default function JadibotLayout({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
