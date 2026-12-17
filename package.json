@@ -17,6 +17,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "js-cookie": "^3.0.8",
+    "lottie-react": "^2.4.0",
     "lucide-react": "^0.553.0",
     "lightweight-charts": "^5.2.0",
     "motion": "^12.23.24",
@@ -25,7 +26,10 @@
     "postcss": "^8.5.6",
     "react": "^19.2.1",
     "react-dom": "^19.2.1",
-    "tailwind-merge": "^3.3.1"
+    "rough-notation": "^0.5.1",
+    "tailwind-merge": "^3.3.1",
+    "three": "^0.169.0",
+    "vanta": "^0.5.24"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.1.11",
@@ -34,6 +38,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.169.0",
     "eslint": "9.39.1",
     "eslint-config-next": "16.0.8",
     "firebase-tools": "^15.0.0",
