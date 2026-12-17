@@ -164,8 +164,8 @@ const StatusDisplay = memo<StatusDisplayProps>(({ status, timeLeft, onCopy, copi
   const statusText = STATUS_CONFIG.texts[key] || status?.status;
   const statusDesc = STATUS_CONFIG.descriptions[key] || 'Status tidak diketahui';
 
-  const getStatusIcon = () => {
-    const icons: Record<PairingStatusType, JSX.Element> = {
+  const getStatusIcon = (): ReactElement => {
+    const icons: Record<PairingStatusType, ReactElement> = {
       pending: <Loader2 className="w-4 h-4 animate-spin" />,
       processing: <RefreshCw className="w-4 h-4 animate-spin" />,
       pairing_code: <CheckCircle className="w-4 h-4" />,
@@ -178,6 +178,7 @@ const StatusDisplay = memo<StatusDisplayProps>(({ status, timeLeft, onCopy, copi
     };
     return icons[key] || <Info className="w-4 h-4" />;
   };
+
 
   return (
     <motion.div
