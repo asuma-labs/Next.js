@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback, memo, type ChangeEvent, type FormEvent } from 'react';
+import { useState, useEffect, useRef, useCallback, memo, type ChangeEvent, type FormEvent, type ReactElement } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
