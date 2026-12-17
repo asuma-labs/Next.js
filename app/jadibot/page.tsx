@@ -1,22 +1,62 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback, memo } from 'react';
+import { useState, useEffect, useRef, useCallback, memo, type ChangeEvent, type FormEvent } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
   Zap, Smartphone, Lock, Bot, Menu, X, ChevronRight,
-  Search, Loader2, AlertCircle, Heart,
+  Search, Loader2, AlertCircle, CheckCircle,
   Copy, Check, Clock, AlertTriangle, Info,
   ChevronDown, ChevronUp, RefreshCw, Wifi, WifiOff,
-  AlertOctagon, HelpCircle, MessageCircle, Sun, Moon, Sparkles
+  AlertOctagon, HelpCircle, MessageCircle, Sun, Moon, Sparkles,
 } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import toast, { Toaster } from 'react-hot-toast';
 import { motion, AnimatePresence } from 'framer-motion';
 
+type PairingStatusType =
+  | 'pending'
+  | 'processing'
+  | 'pairing_code'
+  | 'connected'
+  | 'existing'
+  | 'expired'
+  | 'failed'
+  | 'logged_out'
+  | 'stopped';
+
+interface PairingStatusData {
+  phone: string;
+  status: PairingStatusType | string;
+  code?: string | null;
+  requestedAt: string;
+  updatedAt?: string;
+  expiresAt?: string | null;
+}
+
+interface PhoneInputProps {
+  phone: string;
+  onPhoneChange: (e: ChangeEvent<HTMLInputElement>) => void;
+  disabled: boolean;
+}
+
+interface StatusDisplayProps {
+  status: PairingStatusData;
+  timeLeft: { seconds: number } | null;
+  onCopy: (text: string) => void;
+  copied: boolean;
+  onRetry: () => Promise<void>;
+  retryCount: number;
+  checkStatusManually: (silent?: boolean) => Promise<void>;
+}
+
 const API_BASE = (process.env.NEXT_PUBLIC_API_URL || 'https://api.asuma.my.id').replace(/\/+$/, '');
 
-const STATUS_CONFIG = {
+const STATUS_CONFIG: {
+  colors: Record<PairingStatusType, string>;
+  texts: Record<PairingStatusType, string>;
+  descriptions: Record<PairingStatusType, string>;
+} = {
   colors: {
     pending: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-800',
     processing: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800',
@@ -80,15 +120,15 @@ function ThemeToggle() {
   );
 }
 
-const getRawPhone = (formattedPhone) => formattedPhone.replace(/\D/g, '');
+const getRawPhone = (formattedPhone: string) => formattedPhone.replace(/\D/g, '');
 
-const validatePhoneNumber = (rawNumber) => {
+const validatePhoneNumber = (rawNumber: string) => {
   if (!rawNumber || rawNumber.length < 8) return 'Nomor WhatsApp tidak valid (minimal 8 digit)';
   if (rawNumber.length > 15) return 'Nomor terlalu panjang (maksimal 15 digit)';
   return null;
 };
 
-const parseJsonResponse = async (res, fallbackMessage) => {
+const parseJsonResponse = async (res: Response, fallbackMessage: string) => {
   const contentType = res.headers.get('content-type') || '';
   if (!contentType.includes('application/json')) {
     throw new Error(`Server mengembalikan respons tidak valid (Status: ${res.status})`);
@@ -100,7 +140,7 @@ const parseJsonResponse = async (res, fallbackMessage) => {
   return data;
 };
 
-const PhoneInput = memo(({ phone, onPhoneChange, disabled }) => (
+const PhoneInput = memo<PhoneInputProps>(({ phone, onPhoneChange, disabled }) => (
   <div className="relative">
     <input
       type="tel"
@@ -116,13 +156,16 @@ const PhoneInput = memo(({ phone, onPhoneChange, disabled }) => (
 
 PhoneInput.displayName = 'PhoneInput';
 
-const StatusDisplay = memo(({ status, timeLeft, onCopy, copied, onRetry, retryCount, checkStatusManually }) => {
-  const statusColor = STATUS_CONFIG.colors[status?.status] || 'bg-gray-50 text-gray-700 border-gray-200 dark:bg-gray-900/20 dark:text-gray-400 dark:border-gray-800';
-  const statusText = STATUS_CONFIG.texts[status?.status] || status?.status;
-  const statusDesc = STATUS_CONFIG.descriptions[status?.status] || 'Status tidak diketahui';
+const StatusDisplay = memo<StatusDisplayProps>(({ status, timeLeft, onCopy, copied, onRetry, retryCount, checkStatusManually }) => {
+  const key = status?.status as PairingStatusType;
+  const statusColor =
+    STATUS_CONFIG.colors[key] ||
+    'bg-gray-50 text-gray-700 border-gray-200 dark:bg-gray-900/20 dark:text-gray-400 dark:border-gray-800';
+  const statusText = STATUS_CONFIG.texts[key] || status?.status;
+  const statusDesc = STATUS_CONFIG.descriptions[key] || 'Status tidak diketahui';
 
   const getStatusIcon = () => {
-    const icons = {
+    const icons: Record<PairingStatusType, JSX.Element> = {
       pending: <Loader2 className="w-4 h-4 animate-spin" />,
       processing: <RefreshCw className="w-4 h-4 animate-spin" />,
       pairing_code: <CheckCircle className="w-4 h-4" />,
@@ -133,7 +176,7 @@ const StatusDisplay = memo(({ status, timeLeft, onCopy, copied, onRetry, retryCo
       logged_out: <WifiOff className="w-4 h-4" />,
       stopped: <AlertOctagon className="w-4 h-4" />,
     };
-    return icons[status?.status] || <Info className="w-4 h-4" />;
+    return icons[key] || <Info className="w-4 h-4" />;
   };
 
   return (
@@ -171,7 +214,8 @@ const StatusDisplay = memo(({ status, timeLeft, onCopy, copied, onRetry, retryCo
               <div className="flex items-center gap-2">
                 <span className="text-indigo-700 dark:text-indigo-400 font-mono font-bold text-xl tracking-wider">{status.code}</span>
                 <button
-                  onClick={() => onCopy(status.code)}
+                  type="button"
+                  onClick={() => onCopy(status.code!)}
                   className="p-1.5 hover:bg-indigo-100 dark:hover:bg-indigo-800 rounded-lg transition"
                 >
                   {copied ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4 text-indigo-500 dark:text-indigo-400" />}
@@ -197,6 +241,7 @@ const StatusDisplay = memo(({ status, timeLeft, onCopy, copied, onRetry, retryCo
       <div className="mt-4 flex gap-3">
         {['expired', 'failed', 'logged_out', 'stopped'].includes(status.status) && (
           <button
+            type="button"
             onClick={onRetry}
             disabled={retryCount >= 3}
             className="flex-1 py-2.5 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-lg text-white font-medium text-sm hover:shadow-lg transition disabled:opacity-50"
@@ -205,6 +250,7 @@ const StatusDisplay = memo(({ status, timeLeft, onCopy, copied, onRetry, retryCo
           </button>
         )}
         <button
+          type="button"
           onClick={() => checkStatusManually(false)}
           className="flex-1 py-2.5 bg-gray-100 dark:bg-gray-800 rounded-lg text-gray-700 dark:text-gray-300 font-medium text-sm hover:bg-gray-200 dark:hover:bg-gray-700 transition"
         >
@@ -220,19 +266,19 @@ StatusDisplay.displayName = 'StatusDisplay';
 export default function JadibotPage() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [activeTab, setActiveTab] = useState('request');
+  const [activeTab, setActiveTab] = useState<'request' | 'status'>('request');
   const [phone, setPhone] = useState('');
   const [loading, setLoading] = useState(false);
-  const [status, setStatus] = useState(null);
+  const [status, setStatus] = useState<PairingStatusData | null>(null);
   const [copied, setCopied] = useState(false);
   const [autoRefresh, setAutoRefresh] = useState(false);
-  const [timeLeft, setTimeLeft] = useState(null);
-  const [expandedFaq, setExpandedFaq] = useState(null);
+  const [timeLeft, setTimeLeft] = useState<{ seconds: number } | null>(null);
+  const [expandedFaq, setExpandedFaq] = useState<number | null>(null);
   const [showGuide, setShowGuide] = useState(true);
   const [retryCount, setRetryCount] = useState(0);
 
-  const refreshInterval = useRef(null);
-  const timerInterval = useRef(null);
+  const refreshInterval = useRef<ReturnType<typeof setInterval> | null>(null);
+  const timerInterval = useRef<ReturnType<typeof setInterval> | null>(null);
   const isChecking = useRef(false);
 
   useEffect(() => {
@@ -274,10 +320,15 @@ export default function JadibotPage() {
           toast.success('Status berhasil diperbarui');
         }
       }
-    } catch (error) {
+    } catch (error: unknown) {
       if (!silent) {
-        if (error.name === 'AbortError') toast.error('Request timeout. Periksa koneksi internet Anda.');
-        else toast.error(error.message || 'Gagal cek status. Periksa koneksi internet Anda.');
+        if (error instanceof DOMException && error.name === 'AbortError') {
+          toast.error('Request timeout. Periksa koneksi internet Anda.');
+        } else if (error instanceof Error) {
+          toast.error(error.message || 'Gagal cek status. Periksa koneksi internet Anda.');
+        } else {
+          toast.error('Gagal cek status. Periksa koneksi internet Anda.');
+        }
       }
     } finally {
       if (!silent) setLoading(false);
@@ -303,12 +354,12 @@ export default function JadibotPage() {
         refreshInterval.current = null;
       }
     };
-  }, [autoRefresh, status?.status, checkStatusManually]);
+  }, [autoRefresh, status, checkStatusManually]);
 
   useEffect(() => {
     if (status?.expiresAt) {
       const updateTimer = () => {
-        const expiry = new Date(status.expiresAt).getTime();
+        const expiry = new Date(status.expiresAt!).getTime();
         const now = Date.now();
         const diff = Math.floor((expiry - now) / 1000);
 
@@ -334,9 +385,10 @@ export default function JadibotPage() {
         }
       };
     }
-  }, [status?.expiresAt, status?.status, checkStatusManually]);
+    setTimeLeft(null);
+  }, [status, checkStatusManually]);
 
-  const handlePhoneChange = (e) => {
+  const handlePhoneChange = (e: ChangeEvent<HTMLInputElement>) => {
     const cleaned = e.target.value.replace(/\D/g, '').slice(0, 15);
     setPhone(cleaned);
     setStatus(null);
@@ -376,21 +428,26 @@ export default function JadibotPage() {
         const guideElement = document.getElementById('clone-guide');
         if (guideElement) guideElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }, 500);
-    } catch (error) {
-      if (error.name === 'AbortError') toast.error('Request timeout. Silakan cek koneksi internet Anda.', { id: toastId });
-      else toast.error(error.message || 'Terjadi kesalahan jaringan. Silakan coba lagi.', { id: toastId });
+    } catch (error: unknown) {
+      if (error instanceof DOMException && error.name === 'AbortError') {
+        toast.error('Request timeout. Silakan cek koneksi internet Anda.', { id: toastId });
+      } else if (error instanceof Error) {
+        toast.error(error.message || 'Terjadi kesalahan jaringan. Silakan coba lagi.', { id: toastId });
+      } else {
+        toast.error('Terjadi kesalahan jaringan. Silakan coba lagi.', { id: toastId });
+      }
     } finally {
       setLoading(false);
     }
   };
 
-  const requestClone = async (e) => {
+  const requestClone = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setRetryCount(0);
     await submitCloneRequest();
   };
 
-  const handleCheckStatus = (e) => {
+  const handleCheckStatus = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     checkStatusManually(false);
   };
@@ -404,7 +461,7 @@ export default function JadibotPage() {
     await submitCloneRequest();
   };
 
-  const copyToClipboard = (text) => {
+  const copyToClipboard = (text: string) => {
     navigator.clipboard?.writeText(text) || (() => {
       const textarea = document.createElement('textarea');
       textarea.value = text;
@@ -419,7 +476,7 @@ export default function JadibotPage() {
   };
 
   const closeMenu = () => setIsMenuOpen(false);
-  const scrollToTop = (e) => {
+  const scrollToTop = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -552,6 +609,7 @@ export default function JadibotPage() {
         <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-2xl shadow-xl border border-white/30 dark:border-gray-700/50 overflow-hidden max-w-2xl mx-auto">
           <div className="flex border-b border-gray-200/50 dark:border-gray-700/50">
             <button
+              type="button"
               onClick={() => { setActiveTab('request'); setStatus(null); setAutoRefresh(false); }}
               className={`flex-1 px-4 sm:px-6 py-4 text-sm sm:text-base font-medium transition-all ${
                 activeTab === 'request'
@@ -563,6 +621,7 @@ export default function JadibotPage() {
               Clone Bot
             </button>
             <button
+              type="button"
               onClick={() => { setActiveTab('status'); setAutoRefresh(false); }}
               className={`flex-1 px-4 sm:px-6 py-4 text-sm sm:text-base font-medium transition-all ${
                 activeTab === 'status'
@@ -610,6 +669,7 @@ export default function JadibotPage() {
                   <span className="text-sm text-gray-600 dark:text-gray-300">Auto refresh status</span>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setAutoRefresh(!autoRefresh)}
                   className={`px-3 py-1 rounded-full text-xs font-medium transition ${
                     autoRefresh ? 'bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400' : 'bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300'
@@ -636,6 +696,7 @@ export default function JadibotPage() {
 
         <div id="clone-guide" className="mt-8 max-w-2xl mx-auto scroll-mt-24">
           <button
+            type="button"
             onClick={() => setShowGuide(!showGuide)}
             className="w-full flex items-center justify-between p-4 bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 rounded-xl border border-indigo-100 dark:border-indigo-800"
           >
@@ -763,6 +824,7 @@ export default function JadibotPage() {
             {FAQS.map((faq, idx) => (
               <div key={idx} className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl border border-white/30 dark:border-gray-700/50 overflow-hidden">
                 <button
+                  type="button"
                   onClick={() => setExpandedFaq(expandedFaq === idx ? null : idx)}
                   className="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-gray-50 dark:hover:bg-gray-800/50 transition"
                 >
@@ -796,6 +858,7 @@ export default function JadibotPage() {
               😕 Masih bingung atau butuh bantuan?
             </p>
             <button
+              type="button"
               onClick={() => window.open('https://wa.me/6283113264512', '_blank')}
               className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-xl text-white font-medium text-sm hover:shadow-lg transition"
             >
@@ -815,6 +878,7 @@ export default function JadibotPage() {
             </div>
             <div className="flex gap-4">
               <button
+                type="button"
                 onClick={() => window.open('https://wa.me/6283113264512', '_blank')}
                 className="text-gray-400 text-xs hover:text-indigo-500 dark:hover:text-indigo-400 transition"
               >
