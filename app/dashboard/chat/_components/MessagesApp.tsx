@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
@@ -9,7 +9,9 @@ import {
   Check,
   CheckCheck,
   CornerUpLeft,
+  Eye,
   Flag,
+  LayoutDashboard,
   LogOut,
   MoreVertical,
   Plus,
@@ -39,6 +41,8 @@ type RoomMessage = {
   username: string;
   displayName: string;
   vip?: boolean;
+  views?: number;
+  role?: 'owner' | 'admin' | null;
   body: string;
   replyTo?: number | null;
   createdAt: number | string;
@@ -89,6 +93,44 @@ function formatTime(value: number | string) {
   const time = date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
   if (sameDay) return time;
   return `${date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}, ${time}`;
+}
+
+function dayKey(value: number | string) {
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? '' : `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+}
+
+function formatDayLabel(value: number | string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  const startOf = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const diffDays = Math.round((startOf(new Date()) - startOf(date)) / 86400000);
+  if (diffDays === 0) return 'Hari ini';
+  if (diffDays === 1) return 'Kemarin';
+  return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+function DateSeparator({ value }: { value: number | string }) {
+  return (
+    <li aria-hidden="true" className="flex justify-center py-1">
+      <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-[11px] font-medium text-[var(--muted)]">
+        {formatDayLabel(value)}
+      </span>
+    </li>
+  );
+}
+
+function RoleBadge({ role }: { role?: 'owner' | 'admin' | null }) {
+  if (!role) return null;
+  return role === 'owner' ? (
+    <span className="shrink-0 rounded bg-[var(--accent-solid)] px-1.5 py-px text-[10px] font-bold tracking-wide text-white">
+      OWNER
+    </span>
+  ) : (
+    <span className="shrink-0 rounded border border-amber-500/40 bg-amber-500/10 px-1.5 py-px text-[10px] font-bold tracking-wide text-amber-700 dark:text-amber-400">
+      ADMIN
+    </span>
+  );
 }
 
 function mergeById<T extends { id: number }>(current: T[], incoming: T[]) {
@@ -170,6 +212,12 @@ export default function MessagesApp() {
   const [confirmDmReportId, setConfirmDmReportId] = useState<number | null>(null);
   const [reportedDmIds, setReportedDmIds] = useState<Set<number>>(new Set());
   const [busy, setBusy] = useState(false);
+  const [roomTyping, setRoomTyping] = useState<
+    Record<string, { displayName: string; expiresAt: number }>
+  >({});
+  const [dmTyping, setDmTyping] = useState<
+    Record<number, { username: string; expiresAt: number }>
+  >({});
 
   const wsRef = useRef<WebSocket | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -179,6 +227,10 @@ export default function MessagesApp() {
   selectionRef.current = selection;
   const lastRoomSentRef = useRef<{ body: string; replyTo: RoomMessage | null } | null>(null);
   const lastDmSentRef = useRef<string | null>(null);
+  const reportedViewsRef = useRef<Set<number>>(new Set());
+  const pendingViewsRef = useRef<Set<number>>(new Set());
+  const viewFlushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastTypingSentRef = useRef<Record<string, number>>({});
 
   const roomSlowMs = Math.max(0, roomSlowUntil - now);
   const dmSlowMs = Math.max(0, dmSlowUntil - now);
@@ -215,6 +267,70 @@ export default function MessagesApp() {
     if (!el) return;
     nearBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120;
   };
+
+  // Indikator mengetik hilang sendiri 3 detik setelah event terakhir.
+  useEffect(() => {
+    if (!Object.keys(roomTyping).length && !Object.keys(dmTyping).length) return;
+    const timer = setInterval(() => {
+      const t = Date.now();
+      setRoomTyping((prev) =>
+        Object.fromEntries(Object.entries(prev).filter(([, v]) => v.expiresAt > t))
+      );
+      setDmTyping((prev) =>
+        Object.fromEntries(
+          Object.entries(prev).filter(([, v]) => v.expiresAt > t)
+        ) as typeof prev
+      );
+    }, 500);
+    return () => clearInterval(timer);
+  }, [roomTyping, dmTyping]);
+
+  const flushViews = useCallback(() => {
+    const ws = wsRef.current;
+    if (!ws || ws.readyState !== WebSocket.OPEN || pendingViewsRef.current.size === 0) return;
+    const ids = [...pendingViewsRef.current];
+    pendingViewsRef.current.clear();
+    ids.forEach((id) => reportedViewsRef.current.add(id));
+    ws.send(JSON.stringify({ type: 'chat:view', ids }));
+  }, []);
+
+  const queueView = useCallback(
+    (id: number) => {
+      if (reportedViewsRef.current.has(id) || pendingViewsRef.current.has(id)) return;
+      pendingViewsRef.current.add(id);
+      if (viewFlushTimerRef.current) clearTimeout(viewFlushTimerRef.current);
+      viewFlushTimerRef.current = setTimeout(flushViews, 500);
+    },
+    [flushViews]
+  );
+
+  // Laporkan pesan Room Chat yang benar-benar masuk layar (batch + dedupe).
+  useEffect(() => {
+    if (selection.kind !== 'room') return;
+    const root = scrollRef.current;
+    if (!root) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const id = Number((entry.target as HTMLElement).dataset.msgId);
+          if (id) queueView(id);
+        }
+      },
+      { root, threshold: 0.5 }
+    );
+    root.querySelectorAll('[data-msg-id]').forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [selection, roomMessages, queueView]);
+
+  const sendTyping = useCallback((key: string, payload: Record<string, unknown>) => {
+    const t = Date.now();
+    if (t - (lastTypingSentRef.current[key] || 0) < 2000) return;
+    const ws = wsRef.current;
+    if (!ws || ws.readyState !== WebSocket.OPEN) return;
+    lastTypingSentRef.current[key] = t;
+    ws.send(JSON.stringify(payload));
+  }, []);
 
   const fail = useCallback(
     (error: unknown, fallback: string) => {
@@ -427,6 +543,7 @@ export default function MessagesApp() {
         attempt = 0;
         if (handshakeTimer) clearTimeout(handshakeTimer);
         setConnected(true);
+        flushViews();
       };
 
       ws.onmessage = (event) => {
@@ -440,6 +557,31 @@ export default function MessagesApp() {
           setRoomMessages((prev) => mergeById(prev, [data.message]));
           setRoomLast(data.message);
           lastRoomSentRef.current = null;
+          if (data.message.username) {
+            setRoomTyping((prev) => {
+              const next = { ...prev };
+              delete next[data.message.username];
+              return next;
+            });
+          }
+        } else if (data.type === 'chat:views' && Array.isArray(data.views)) {
+          const byId = new Map<number, number>(
+            data.views.map((v: any) => [Number(v.id), Number(v.views || 0)])
+          );
+          setRoomMessages((prev) =>
+            prev.map((m) => (byId.has(m.id) ? { ...m, views: byId.get(m.id) } : m))
+          );
+          setRoomLast((prev) =>
+            prev && byId.has(prev.id) ? { ...prev, views: byId.get(prev.id) } : prev
+          );
+        } else if (data.type === 'chat:typing' && data.username) {
+          setRoomTyping((prev) => ({
+            ...prev,
+            [data.username]: {
+              displayName: data.displayName || data.username,
+              expiresAt: Date.now() + 3000,
+            },
+          }));
         } else if (data.type === 'chat:deleted' && data.id != null) {
           setRoomMessages((prev) => prev.filter((m) => m.id !== data.id));
         } else if (data.type === 'chat:error') {
@@ -478,6 +620,19 @@ export default function MessagesApp() {
             return [updated, ...prev.filter((c) => c.id !== convId)];
           });
           if (!isOpen && !data.message.mine) setTotalUnread((prev) => prev + 1);
+          setDmTyping((prev) => {
+            const next = { ...prev };
+            delete next[convId];
+            return next;
+          });
+        } else if (data.type === 'dm:typing' && data.conversationId != null) {
+          setDmTyping((prev) => ({
+            ...prev,
+            [Number(data.conversationId)]: {
+              username: data.username || '',
+              expiresAt: Date.now() + 3000,
+            },
+          }));
         } else if (data.type === 'dm:read') {
           if (sel.kind === 'conv' && sel.id === Number(data.conversationId)) {
             setDmMessages((prev) =>
@@ -514,7 +669,7 @@ export default function MessagesApp() {
         wsRef.current = null;
       }
     };
-  }, [loadConversations]);
+  }, [loadConversations, flushViews]);
 
   /* ------------------------------ aksi Room ------------------------------ */
 
@@ -812,12 +967,23 @@ export default function MessagesApp() {
 
   /* ------------------------------ render ------------------------------ */
 
+  const roomTypingNames = Object.values(roomTyping).map((v) => v.displayName);
+  const roomTypingLabel = roomTypingNames.length
+    ? roomTypingNames.length === 1
+      ? `${roomTypingNames[0]} sedang mengetik…`
+      : `${roomTypingNames[0]} dan ${roomTypingNames.length - 1} lainnya sedang mengetik…`
+    : null;
+  const dmTypingLabel =
+    selection.kind === 'conv' && dmTyping[selection.id]
+      ? `${peer?.displayName || peer?.username || 'Dia'} sedang mengetik…`
+      : null;
+
   const rowBase =
     'flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left transition-colors';
   const isRoom = selection.kind === 'room';
 
   return (
-    <div className="flex h-[calc(100dvh-9.5rem)] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]/40 md:h-[calc(100dvh-5rem)]">
+    <div className="flex h-full w-full overflow-hidden bg-[var(--bg)]">
       {/* ---------- daftar obrolan ---------- */}
       <section
         aria-label="Daftar obrolan"
@@ -825,7 +991,7 @@ export default function MessagesApp() {
           mobileThread ? 'hidden' : 'flex'
         }`}
       >
-        <div className="px-4 pb-3 pt-4">
+        <div className="px-4 pb-3 pt-[max(1rem,env(safe-area-inset-top))]">
           <div className="flex items-center justify-between gap-3">
             <h1 className={`${display} text-[28px] leading-none text-[var(--text)]`}>Chat</h1>
             <div className="relative">
@@ -849,6 +1015,14 @@ export default function MessagesApp() {
                     <CheckCheck className="h-4 w-4 text-[var(--accent-text)]" />
                     Tandai semua dibaca
                   </button>
+                  <Link
+                    href="/dashboard"
+                    onClick={() => setMenuOpen(false)}
+                    className={`flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)] ${focusRing}`}
+                  >
+                    <LayoutDashboard className="h-4 w-4 text-[var(--accent-text)]" />
+                    Dashboard
+                  </Link>
                   <Link
                     href="/settings/profile"
                     onClick={() => setMenuOpen(false)}
@@ -1036,7 +1210,7 @@ export default function MessagesApp() {
 
         {newOpen && (
           <form
-            className="absolute inset-x-3 bottom-24 z-20 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3 shadow-xl"
+            className="absolute inset-x-3 bottom-[max(6rem,calc(env(safe-area-inset-bottom)+5rem))] z-20 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3 shadow-xl"
             onSubmit={(e) => {
               e.preventDefault();
               startNew();
@@ -1070,7 +1244,7 @@ export default function MessagesApp() {
           onClick={() => setNewOpen((v) => !v)}
           aria-label="Pesan baru"
           aria-expanded={newOpen}
-          className={`absolute bottom-5 right-5 z-20 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--accent-solid)] text-white shadow-lg transition-colors hover:bg-[var(--accent-solid-hover)] ${focusRing}`}
+          className={`absolute bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-5 z-20 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--accent-solid)] text-white shadow-lg transition-colors hover:bg-[var(--accent-solid-hover)] ${focusRing}`}
         >
           {newOpen ? <X className="h-6 w-6" /> : <Plus className="h-6 w-6" />}
         </button>
@@ -1081,7 +1255,7 @@ export default function MessagesApp() {
         aria-label={isRoom ? 'Room Chat' : 'Isi percakapan'}
         className={`min-w-0 flex-1 flex-col md:flex ${mobileThread ? 'flex' : 'hidden'}`}
       >
-        <div className="flex items-center gap-3 border-b border-[var(--border)] px-3 py-2.5 md:px-4">
+        <div className="flex items-center gap-3 border-b border-[var(--border)] px-3 pb-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] md:px-4">
           <button
             type="button"
             onClick={() => setMobileThread(false)}
@@ -1098,11 +1272,12 @@ export default function MessagesApp() {
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[15px] font-semibold text-[var(--text)]">Room Chat</p>
                 <p className="truncate text-xs text-[var(--muted)]" role="status">
-                  {connected
-                    ? presence
-                      ? `${presence.online.toLocaleString('id-ID')} online`
-                      : 'Terhubung'
-                    : 'Menyambung ulang…'}
+                  {roomTypingLabel ||
+                    (connected
+                      ? presence
+                        ? `${presence.online.toLocaleString('id-ID')} online`
+                        : 'Terhubung'
+                      : 'Menyambung ulang…')}
                 </p>
               </div>
             </>
@@ -1257,10 +1432,15 @@ export default function MessagesApp() {
                   <p className="py-10 text-center text-sm text-[var(--muted)]">Belum ada pesan.</p>
                 ) : (
                   <ul className="space-y-3">
-                    {roomMessages.map((message) => {
+                    {roomMessages.map((message, index) => {
                       const replied = message.replyTo ? roomById.get(message.replyTo) : undefined;
+                      const showDay =
+                        index === 0 ||
+                        dayKey(roomMessages[index - 1].createdAt) !== dayKey(message.createdAt);
                       return (
-                        <li key={message.id} className={`flex gap-2 ${message.mine ? 'justify-end' : 'justify-start'}`}>
+                        <Fragment key={message.id}>
+                        {showDay && <DateSeparator value={message.createdAt} />}
+                        <li key={message.id} data-msg-id={message.id} className={`flex gap-2 ${message.mine ? 'justify-end' : 'justify-start'}`}>
                           {!message.mine && (
                             <Avatar name={message.displayName || message.username} size="h-8 w-8 text-xs" />
                           )}
@@ -1278,6 +1458,7 @@ export default function MessagesApp() {
                                   <Link href={`/${message.username}`} className={`text-[var(--muted)] hover:text-[var(--accent-text)] hover:underline ${focusRing}`}>
                                     @{message.username}
                                   </Link>
+                                  <RoleBadge role={message.role} />
                                   {message.vip && <VipBadge />}
                                 </p>
                               )}
@@ -1289,7 +1470,15 @@ export default function MessagesApp() {
                                 </p>
                               )}
                               <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{message.body}</p>
-                              <p className={`mt-1 text-right text-[11px] ${message.mine ? 'text-white/80' : 'text-[var(--muted)]'}`}>
+                              <p className={`mt-1 flex items-center justify-end gap-2 text-[11px] ${message.mine ? 'text-white/80' : 'text-[var(--muted)]'}`}>
+                                <span
+                                  className="inline-flex items-center gap-1"
+                                  aria-label={`Dibaca ${Number(message.views || 0).toLocaleString('id-ID')} orang`}
+                                  title={`Dibaca ${Number(message.views || 0).toLocaleString('id-ID')} orang`}
+                                >
+                                  <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                                  <span className={mono}>{Number(message.views || 0).toLocaleString('id-ID')}</span>
+                                </span>
                                 <time className={mono}>{formatTime(message.createdAt)}</time>
                               </p>
                             </div>
@@ -1340,6 +1529,7 @@ export default function MessagesApp() {
                             </div>
                           </div>
                         </li>
+                        </Fragment>
                       );
                     })}
                   </ul>
@@ -1370,7 +1560,12 @@ export default function MessagesApp() {
                 <p className="py-10 text-center text-sm text-[var(--muted)]">Belum ada pesan.</p>
               ) : (
                 <ul className="space-y-2.5">
-                  {dmMessages.map((message) => (
+                  {dmMessages.map((message, index) => (
+                    <Fragment key={message.id}>
+                    {(index === 0 ||
+                      dayKey(dmMessages[index - 1].createdAt) !== dayKey(message.createdAt)) && (
+                      <DateSeparator value={message.createdAt} />
+                    )}
                     <li key={message.id} className={`flex ${message.mine ? 'justify-end' : 'justify-start'}`}>
                       <div className={`max-w-[82%] sm:max-w-[70%] ${message.mine ? 'text-right' : ''}`}>
                         <div
@@ -1408,6 +1603,7 @@ export default function MessagesApp() {
                           ))}
                       </div>
                     </li>
+                    </Fragment>
                   ))}
                 </ul>
               )}
@@ -1420,6 +1616,16 @@ export default function MessagesApp() {
           {notice && (
             <p role="alert" className="mb-2 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-300">
               {notice}
+            </p>
+          )}
+          {(isRoom ? roomTypingLabel : dmTypingLabel) && (
+            <p role="status" className="mb-2 flex items-center gap-1.5 px-1 text-xs text-[var(--muted)]">
+              <span className="flex gap-0.5" aria-hidden="true">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--muted)]" />
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--muted)] [animation-delay:150ms]" />
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--muted)] [animation-delay:300ms]" />
+              </span>
+              {isRoom ? roomTypingLabel : dmTypingLabel}
             </p>
           )}
           {isRoom && replyTo && (
@@ -1447,11 +1653,20 @@ export default function MessagesApp() {
               <textarea
                 id="message-input"
                 value={isRoom ? roomDraft : dmDraft}
-                onChange={(e) =>
-                  isRoom
-                    ? setRoomDraft(e.target.value.slice(0, ROOM_MAX))
-                    : setDmDraft(e.target.value.slice(0, DM_MAX))
-                }
+                onChange={(e) => {
+                  if (isRoom) {
+                    setRoomDraft(e.target.value.slice(0, ROOM_MAX));
+                    if (e.target.value.trim()) sendTyping('room', { type: 'chat:typing' });
+                  } else {
+                    setDmDraft(e.target.value.slice(0, DM_MAX));
+                    if (e.target.value.trim() && selection.kind === 'conv') {
+                      sendTyping(`dm-${selection.id}`, {
+                        type: 'dm:typing',
+                        conversationId: selection.id,
+                      });
+                    }
+                  }
+                }}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && !e.shiftKey) {
                     e.preventDefault();

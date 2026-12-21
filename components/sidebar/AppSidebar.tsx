@@ -193,9 +193,17 @@ export function AppSidebar({
     );
   };
 
+  const isChatRoute =
+    pathname === '/dashboard/chat' ||
+    pathname.startsWith('/dashboard/chat/') ||
+    pathname === '/dashboard/dm' ||
+    pathname.startsWith('/dashboard/dm/');
+
   return (
     <>
-      <div className="md:hidden fixed top-4 left-4 z-40">
+      {/* Di chat layar penuh tombol menu melayang ini menutupi header
+          aplikasi pesan; navigasi keluar ada di menu titik tiga chat. */}
+      <div className={`${isChatRoute ? 'hidden' : 'md:hidden'} fixed top-4 left-4 z-40`}>
         <button
           type="button"
           onClick={() => setIsMobileOpen(!isMobileOpen)}
