@@ -6,6 +6,7 @@ import {
   Download,
   Github,
   LayoutDashboard,
+  MessageCircle,
   Palette,
   Settings,
   ShieldCheck,
@@ -47,6 +48,12 @@ export const dashboardNav: SidebarConfig = {
     {
       label: 'Overview',
       items: [{ href: '/dashboard', label: 'Ringkasan', icon: LayoutDashboard }],
+    },
+    {
+      label: 'Komunitas',
+      items: [
+        { href: '/dashboard/chat', label: 'Chat Global', icon: MessageCircle },
+      ],
     },
     {
       label: 'Management',
