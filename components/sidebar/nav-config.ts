@@ -2,7 +2,7 @@ import {
   Activity,
   Bot,
   Code2,
-  CreditCard,
+  ArrowUpRight,
   Download,
   Github,
   LayoutDashboard,
@@ -65,7 +65,7 @@ export const dashboardNav: SidebarConfig = {
     {
       label: 'Management',
       items: [
-        { href: '/dashboard/billing', label: 'Tagihan', icon: CreditCard },
+        { href: '/dashboard/billing', label: 'Upgrade', icon: ArrowUpRight },
         { href: '/trading', label: 'Trading', icon: TrendingUp },
       ],
     },

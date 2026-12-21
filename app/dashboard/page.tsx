@@ -201,8 +201,8 @@ export default function DashboardOverviewPage() {
     },
     {
       icon: CreditCard,
-      title: 'Tagihan',
-      desc: 'Lihat paket dan pemakaian. Angkanya masih contoh, belum pembayaran asli.',
+      title: 'Upgrade',
+      desc: 'VIP Premium dan sewa bot. Belinya lewat WhatsApp admin, pembayaran manual.',
       href: '/dashboard/billing',
     },
     {
