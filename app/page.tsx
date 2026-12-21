@@ -40,25 +40,25 @@ const links = [
 const commands = [
   {
     group: "Asisten AI",
-    text: "Tanya apa saja, minta dibuatkan caption, ringkasan, atau terjemahan tanpa keluar dari WhatsApp.",
+    text: "Bisa diminta bikin caption, ringkas, atau sekadar ngobrol. Kadang jawabannya lumayan, kadang lucu.",
     cmd: ".ai buatkan caption jualan kopi",
     icon: MessageSquare,
   },
   {
     group: "Kelola Grup",
-    text: "Sebut semua anggota, keluarkan anggota, dan atur siapa yang boleh bicara dari satu perintah.",
+    text: "Buat yang males ngetik satu-satu. Sekali perintah, semua anggota grup kesebut.",
     cmd: ".tagall rapat jam 8",
     icon: Users,
   },
   {
     group: "Unduh Media",
-    text: "Kirim tautan video atau lagu, bot membalas dengan filenya secara langsung.",
+    text: "Kirim link, langsung dapat filenya. Simpel.",
     cmd: ".ytmp3 https://youtu.be/...",
     icon: Download,
   },
   {
     group: "Proteksi Grup",
-    text: "Blokir tautan dan spam sebelum merusak obrolan grup secara otomatis.",
+    text: "Buat grup yang sering kemasukan link spam. Link dari bukan admin langsung dihapus, nggak pakai drama.",
     cmd: ".antilink on",
     icon: Shield,
   },
@@ -67,21 +67,21 @@ const commands = [
 const ecosystem = [
   {
     name: "Asuma API",
-    text: "REST API untuk dipakai di bot atau aplikasimu sendiri.",
+    text: "API yang sama yang dipakai Asuma sendiri. Kalau mau bikin bot atau aplikasi sendiri, silakan pakai.",
     href: "https://api.asuma.my.id",
     label: "api.asuma.my.id",
     icon: Terminal,
   },
   {
     name: "Dashboard",
-    text: "Login lalu kelola bot dari dashboard pribadimu di asuma.my.id/[username].",
+    text: "Login pakai OTP, terus dashboard-mu ada di asuma.my.id/[username]. Nggak ribet.",
     href: "/login",
     label: "asuma.my.id/login",
     icon: Zap,
   },
   {
     name: "GitHub",
-    text: "Repositori open source untuk pengembangan lebih lanjut.",
+    text: "Kode dan proyek lain yang gue kerjain. Intip aja kalau penasaran.",
     href: "https://github.com/asuma-labs",
     label: "github.com/asuma-labs",
     icon: Github,
@@ -264,7 +264,7 @@ function DemoReply({ id }: { id: DemoId }) {
     ];
     return (
       <>
-        <p className="font-medium">Halo, ini menu Asuma.</p>
+        <p className="font-medium">Halo, ini menu Asuma. Mau coba yang mana?</p>
         <ul className={`mt-2.5 space-y-1.5 text-[13px] ${mono}`}>
           {rows.map(([cmd, desc]) => (
             <li key={cmd} className="flex gap-3">
@@ -282,17 +282,17 @@ function DemoReply({ id }: { id: DemoId }) {
   if (id === "ai") {
     return (
       <p>
-        Pagi yang baik dimulai dari kopi yang jujur. Sangrai segar, seduh perlahan, dan
-        biarkan aromanya yang bicara. Pesan hari ini, kami antar selagi hangat.
+        Ngopi dulu, urusan belakangan. Sangrai segar tiap pagi, seduh pelan-pelan.
+        Yang mau pesan, langsung chat aja.
       </p>
     );
   }
   if (id === "tagall") {
     return (
       <>
-        <p className="font-medium">Rapat jam 8 malam ini.</p>
+        <p className="font-medium">Rapat jam 8 malam ini, jangan telat.</p>
         <p className="mt-1.5 text-[#8A8F98]">
-          Semua anggota grup sudah disebutkan. Yang berhalangan, kabari di sini ya.
+          Semua anggota grup sudah kesebut. Yang nggak bisa ikut, ngomong sekarang.
         </p>
       </>
     );
@@ -300,7 +300,7 @@ function DemoReply({ id }: { id: DemoId }) {
   if (id === "ytmp3") {
     return (
       <>
-        <p>Audio siap diunduh.</p>
+        <p>Nih, audionya. Tinggal unduh.</p>
         <div className="mt-3 flex items-center gap-3 border border-[#25272A] bg-[#08090A] px-3.5 py-3">
           <Download size={18} className="shrink-0 text-[#7FB2F0]" />
           <div className="min-w-0 leading-tight">
@@ -313,9 +313,9 @@ function DemoReply({ id }: { id: DemoId }) {
   }
   return (
     <>
-      <p className="font-medium">Antilink aktif untuk grup ini.</p>
+      <p className="font-medium">Antilink nyala buat grup ini.</p>
       <p className="mt-1.5 text-[#8A8F98]">
-        Tautan dari anggota bukan admin akan dihapus otomatis. Matikan kapan saja dengan{" "}
+        Link dari bukan admin bakal langsung dihapus. Mau matiin, tinggal{" "}
         <span className={`text-[#7FB2F0] ${mono}`}>.antilink off</span>.
       </p>
     </>
@@ -421,7 +421,7 @@ function Hero() {
               <div
                 className={`flex items-center justify-between gap-4 border-t border-[#25272A] pt-4 text-[11px] uppercase tracking-[0.16em] text-[#8A8F98] ${mono}`}
               >
-                <span>Asuma — bot WhatsApp multi-device</span>
+                <span>Asuma — bot WhatsApp, dibuat sendirian</span>
                 <span className="hidden sm:inline">100+ perintah</span>
               </div>
             </Reveal>
@@ -430,24 +430,26 @@ function Hero() {
               <h1
                 className={`mt-10 text-[2.75rem] leading-[1.02] text-[#F7F8F8] sm:text-6xl lg:text-[4.35rem] ${display}`}
               >
-                Satu bot untuk
+                Bot WhatsApp yang
                 <br />
-                mengurus grup,
+                beneran dipakai
                 <br />
-                unduhan, dan <span className="text-[#7FB2F0]">obrolan.</span>
+                tiap hari, bukan
+                <br />
+                cuma <span className="text-[#7FB2F0]">demo.</span>
               </h1>
             </Reveal>
 
             <Reveal delay={160}>
               <p className="mt-7 max-w-lg text-pretty text-lg leading-8 text-[#8A8F98]">
-                Asuma adalah bot WhatsApp multi device. Ketik perintah di chat biasa, hasilnya
-                langsung dibalas tanpa pasang aplikasi tambahan.
+                Asuma itu bot multi-device yang gue buat dan rawat sendiri. Ketik perintah
+                titik di chat, dia bales. Udah, sesimpel itu.
               </p>
               <p
                 className={`mt-6 flex items-center gap-2 text-[13px] text-[#8A8F98] ${mono}`}
               >
                 <DoubleCheck className="text-[#7FB2F0]" />
-                online, membalas perintah titik
+                online — masih jalan, kok
               </p>
             </Reveal>
 
@@ -457,7 +459,7 @@ function Hero() {
                   href="/login"
                   className={`inline-flex items-center justify-center gap-2 rounded-md bg-[#2563EB] px-7 py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-[#1D4ED8] ${focus}`}
                 >
-                  Buka Dashboard
+                  Coba di dashboard
                   <ArrowRight size={17} />
                 </Link>
                 <Link
@@ -495,7 +497,7 @@ function Hero() {
                   })}
                 </div>
                 <p className="mt-3.5 text-[13px] text-[#8A8F98]">
-                  Klik perintahnya, balasannya muncul di pratinjau chat.
+                  Klik aja perintahnya, lihat sendiri balasannya di sebelah.
                 </p>
               </div>
             </Reveal>
@@ -571,8 +573,8 @@ export default function Home() {
           <SectionHeading
             index="01"
             label="Fitur"
-            title="Apa yang bisa dilakukan Asuma"
-            text="Semua fitur dipanggil lewat perintah berawalan titik. Sistem dirancang agar tetap ringan dan responsif."
+            title="Yang paling sering dipakai"
+            text="Semuanya lewat perintah titik. Ini yang paling sering kepakai, sisanya ada di .menu."
           />
 
           <div className="mt-14 border-t border-[#25272A]">
@@ -608,8 +610,8 @@ export default function Home() {
           <SectionHeading
             index="02"
             label="Ekosistem"
-            title="Dibangun untuk dipakai juga oleh developer lain"
-            text="Di luar bot, Asuma punya API dan dashboard yang bisa kamu pakai sendiri."
+            title="Di luar bot, ada ini juga"
+            text="Backend-nya sekalian gue buka. API, dashboard, sama GitHub-nya bisa kamu pakai juga."
           />
 
           <div className="mt-14 border-t border-[#25272A]">
@@ -680,9 +682,10 @@ export default function Home() {
                       Dibuat sendirian oleh Ditss
                     </h2>
                     <p className="mt-4 max-w-xl text-base leading-7 text-[#8A8F98]">
-                      Asuma dibangun dan dirawat secara mandiri, mulai dari bot WhatsApp,
-                      backend, sampai web yang kamu lihat sekarang. Kode dan proyek lainnya ada
-                      di GitHub.
+                      Asuma dibuat dan dirawat sendirian dari nol — bot-nya, backend-nya,
+                      sampe website ini. Nggak ada tim besar. Cuma satu orang yang nerusin aja.
+                      Awalnya buat kebutuhan sendiri, lama-lama kepakai juga sama orang lain.
+                      Kalau ada yang error, ya gue juga yang benerin.
                     </p>
                     <a
                       href="https://github.com/asuma-labs"
@@ -709,16 +712,16 @@ export default function Home() {
             <div className="grid gap-10 md:grid-cols-12 md:items-end">
               <div className="md:col-span-8">
                 <p className={`text-[11px] uppercase tracking-[0.16em] text-[#8A8F98] ${mono}`}>
-                  Mulai sekarang
+                  Nggak usah mikir lama
                 </p>
                 <h2
                   className={`mt-5 max-w-xl text-balance text-4xl leading-[1.08] text-[#F7F8F8] md:text-5xl ${display}`}
                 >
-                  Pasang Asuma di grupmu hari ini
+                  Coba aja dulu. Gratis.
                 </h2>
                 <p className="mt-5 max-w-md text-base leading-7 text-[#8A8F98]">
-                  Gratis, cepat, dan selalu online. Mulai dari dashboard, bot siap dipakai dalam
-                  hitungan menit.
+                  Pasang di grup, lihat sendiri. Kalau nggak cocok, tinggal keluarin lagi.
+                  Nggak ada yang maksa.
                 </p>
               </div>
               <div className="md:col-span-4 md:justify-self-end">
@@ -726,7 +729,7 @@ export default function Home() {
                   href="/login"
                   className={`inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#2563EB] px-8 py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-[#1D4ED8] sm:w-auto ${focus}`}
                 >
-                  Buka Dashboard
+                  Langsung coba
                   <ArrowRight size={17} />
                 </Link>
               </div>
@@ -742,7 +745,7 @@ export default function Home() {
             <div className="max-w-xs">
               <Logo />
               <p className="mt-5 text-sm leading-7 text-[#8A8F98]">
-                Bot WhatsApp multi device untuk grup, unduhan, dan asisten AI.
+                Bot WhatsApp buat grup, unduhan, dan ngobrol. Dibuat sendirian, masih online.
               </p>
             </div>
             <div className="grid grid-cols-2 gap-12 sm:grid-cols-3">
@@ -815,7 +818,7 @@ export default function Home() {
             </div>
           </div>
           <div className="mt-14 flex flex-col justify-between gap-3 border-t border-[#25272A] pt-8 text-[13px] text-[#8A8F98] sm:flex-row">
-            <p>© {new Date().getFullYear()} Asuma. Hak cipta dilindungi.</p>
+            <p>© {new Date().getFullYear()} Asuma.</p>
             <p className={mono}>dibuat oleh Ditss</p>
           </div>
         </div>
