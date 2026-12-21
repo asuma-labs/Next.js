@@ -25,7 +25,7 @@ const links = [
   { name: "Beranda", href: "/" },
   { name: "Fitur", href: "#fitur" },
   { name: "Tentang", href: "/about" },
-  { name: "Dashboard", href: "https://db.asuma.my.id" },
+  { name: "Dashboard", href: "/login" },
 ];
 
 const commands = [
@@ -69,9 +69,9 @@ const ecosystem = [
   },
   {
     name: "Dashboard",
-    text: "Panel untuk memantau dan mengatur bot dari browser.",
-    href: "https://db.asuma.my.id",
-    label: "db.asuma.my.id",
+    text: "Login lalu kelola bot dari dashboard pribadimu di asuma.my.id/[username].",
+    href: "/login",
+    label: "asuma.my.id/login",
     icon: Zap,
   },
   {
@@ -159,7 +159,7 @@ function Navbar() {
               </Link>
             ))}
             <Link
-              href="https://db.asuma.my.id"
+              href="/login"
               className={`ml-3 inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-medium text-zinc-950 transition-colors hover:bg-zinc-200 ${focus}`}
             >
               Mulai pakai
@@ -188,7 +188,7 @@ function Navbar() {
               </Link>
             ))}
             <Link
-              href="https://db.asuma.my.id"
+              href="/login"
               onClick={() => setOpen(false)}
               className="mt-2 flex items-center justify-center gap-1.5 rounded-full bg-white px-4 py-3 text-sm font-medium text-zinc-950"
             >
@@ -362,7 +362,7 @@ export default function Home() {
           <Reveal delay={270}>
             <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link
-                href="https://db.asuma.my.id"
+                href="/login"
                 className={`inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 text-[15px] font-medium text-zinc-950 shadow-[0_0_0_1px_rgba(255,255,255,0.1),0_12px_40px_-12px_rgba(255,255,255,0.45)] transition-all hover:bg-zinc-200 sm:w-auto ${focus}`}
               >
                 Buka Dashboard
@@ -549,7 +549,7 @@ export default function Home() {
                 hitungan menit.
               </p>
               <Link
-                href="https://db.asuma.my.id"
+                href="/login"
                 className={`mt-9 inline-flex items-center gap-2 rounded-full bg-white px-8 py-3.5 text-[15px] font-medium text-zinc-950 shadow-[0_12px_40px_-12px_rgba(255,255,255,0.45)] transition-colors hover:bg-zinc-200 ${focus}`}
               >
                 Buka Dashboard
@@ -582,7 +582,7 @@ export default function Home() {
                   </Link>
                   <Link
                     className="block transition-colors hover:text-white"
-                    href="https://db.asuma.my.id"
+                    href="/login"
                   >
                     Dashboard
                   </Link>
