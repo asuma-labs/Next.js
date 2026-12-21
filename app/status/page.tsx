@@ -100,7 +100,7 @@ export default function StatusPage() {
       case 'degraded': return 'text-yellow-500';
       case 'down': return 'text-red-500';
       case 'not_found': return 'text-yellow-500';
-      default: return 'text-zinc-500';
+      default: return 'text-[#8A8F98]';
     }
   };
 
@@ -110,7 +110,7 @@ export default function StatusPage() {
       case 'degraded': return 'bg-yellow-500/10 border-yellow-500/20';
       case 'down': return 'bg-red-500/10 border-red-500/20';
       case 'not_found': return 'bg-yellow-500/10 border-yellow-500/20';
-      default: return 'bg-zinc-500/10 border-zinc-500/20';
+      default: return 'bg-[#17181A] border-[#25272A]';
     }
   };
 
@@ -136,34 +136,32 @@ export default function StatusPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-zinc-50 via-slate-100 to-indigo-50/50 dark:from-[#060D1F] dark:via-[#0A1628] dark:to-[#0D1B2E]">
-        <div className="animate-spin rounded-full h-12 w-12 border-4 border-zinc-300 border-t-zinc-900 dark:border-zinc-700 dark:border-t-white" />
+      <div className="bg-[#08090A] min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-4 border-[#25272A] border-t-white" />
       </div>
     );
   }
 
   if (isDown || !statusData) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-zinc-50 via-slate-100 to-indigo-50/50 dark:from-[#060D1F] dark:via-[#0A1628] dark:to-[#0D1B2E] text-zinc-900 dark:text-white p-6 pt-24 flex flex-col items-center">
+      <div className="bg-[#08090A] min-h-screen text-[#F7F8F8] p-6 pt-24 flex flex-col items-center">
         <div className="fixed inset-0 pointer-events-none overflow-hidden">
-          <div className="absolute -top-40 -left-40 w-96 h-96 rounded-full bg-red-500/10 blur-3xl opacity-75 dark:opacity-100" />
-          <div className="absolute bottom-0 right-1/4 w-96 h-64 rounded-full bg-red-500/10 blur-3xl opacity-75 dark:opacity-100" />
         </div>
 
         <div className="w-full max-w-2xl mx-auto relative z-10 flex flex-col items-center text-center gap-6">
-          <Link href="/" className="self-start inline-flex items-center text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white transition-colors font-medium">
+          <Link href="/" className="self-start inline-flex items-center text-[#8A8F98] hover:text-[#F7F8F8] transition-colors font-medium">
             <ArrowLeft className="w-4 h-4 mr-2" />
             Back to Home
           </Link>
 
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border bg-red-500/10 border-red-500/20 text-red-600 dark:text-red-400 text-sm font-medium">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border bg-red-500/10 border-red-500/20 text-red-400 text-sm font-medium">
             <XCircle className="w-4 h-4" />
             Service Outage
           </div>
 
           <h1 className="text-4xl font-extrabold tracking-tight">API Server Down</h1>
 
-          <p className="text-zinc-600 dark:text-zinc-400 max-w-md leading-relaxed">
+          <p className="text-[#8A8F98] max-w-md leading-relaxed">
             Gagal terhubung ke <span className="font-mono">api.asuma.my.id</span>. Server mungkin lagi down, restart, atau tidak bisa dijangkau.
           </p>
 
@@ -176,13 +174,13 @@ export default function StatusPage() {
           <button
             onClick={fetchStatus}
             disabled={isRefreshing}
-            className="inline-flex items-center gap-2 px-6 py-2.5 bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-medium rounded-xl disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#2563EB] text-[#F7F8F8] font-medium rounded-xl disabled:opacity-50"
           >
-            <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-4 h-4${isRefreshing ? 'animate-spin' : ''}`} />
             {isRefreshing ? 'Checking...' : 'Retry'}
           </button>
 
-          <p className="text-xs text-zinc-400 dark:text-zinc-500">
+          <p className="text-xs text-[#8A8F98]">
             Last attempt: {lastUpdated.toLocaleString('id-ID')} · Auto-retry every 60 seconds
           </p>
         </div>
@@ -193,10 +191,8 @@ export default function StatusPage() {
   const { system, endpoints, sqlite, json_files, meta } = statusData;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-zinc-50 via-slate-100 to-indigo-50/50 dark:from-[#060D1F] dark:via-[#0A1628] dark:to-[#0D1B2E] text-zinc-900 dark:text-white transition-colors duration-300 p-6 pt-24 pb-24 relative overflow-hidden">
+    <div className="bg-[#08090A] min-h-screen text-[#F7F8F8] transition-colors duration-300 p-6 pt-24 pb-24 relative overflow-hidden">
       <div className="fixed inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute -top-40 -left-40 w-96 h-96 rounded-full bg-cyan-500/10 blur-3xl opacity-75 dark:opacity-100" />
-        <div className="absolute bottom-0 right-1/4 w-96 h-64 rounded-full bg-indigo-500/10 blur-3xl opacity-75 dark:opacity-100" />
       </div>
 
       <div className="w-full max-w-4xl mx-auto relative z-10">
@@ -205,7 +201,7 @@ export default function StatusPage() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.4 }}
         >
-          <Link href="/" className="inline-flex items-center text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white transition-colors mb-8 font-medium">
+          <Link href="/" className="inline-flex items-center text-[#8A8F98] hover:text-[#F7F8F8] transition-colors mb-8 font-medium">
             <ArrowLeft className="w-4 h-4 mr-2" />
             Back to Home
           </Link>
@@ -217,21 +213,21 @@ export default function StatusPage() {
           transition={{ duration: 0.5, delay: 0.1 }}
           className="text-center space-y-4 mb-12"
         >
-          <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full border text-sm font-medium ${
+          <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full border text-sm font-medium${
             meta.overall === 'operational' 
-              ? 'bg-green-500/10 border-green-500/20 text-green-600 dark:text-green-400'
+              ? 'bg-green-500/10 border-green-500/20 text-green-400'
               : meta.overall === 'degraded'
-              ? 'bg-yellow-500/10 border-yellow-500/20 text-yellow-600 dark:text-yellow-400'
-              : 'bg-red-500/10 border-red-500/20 text-red-600 dark:text-red-400'
+              ? 'bg-yellow-500/10 border-yellow-500/20 text-yellow-400'
+              : 'bg-red-500/10 border-red-500/20 text-red-400'
           }`}>
             {meta.overall === 'operational' ? <CheckCircle className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
             {meta.overall === 'operational' ? 'All Systems Operational' : 
              meta.overall === 'degraded' ? 'Partially Degraded' : 'Service Outage'}
           </div>
-          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-cyan-650 via-indigo-650 to-sky-650 dark:from-cyan-300 dark:via-sky-200 dark:to-indigo-300 bg-clip-text text-transparent">
+          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight bg-clip-text text-transparent">
             Service Status
           </h1>
-          <p className="text-zinc-600 dark:text-zinc-400 max-w-2xl mx-auto text-lg leading-relaxed">
+          <p className="text-[#8A8F98] max-w-2xl mx-auto text-lg leading-relaxed">
             Pantau status layanan Asuma Bot secara real-time
           </p>
         </motion.div>
@@ -242,16 +238,16 @@ export default function StatusPage() {
           transition={{ delay: 0.2 }}
           className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-8 px-2"
         >
-          <div className="flex items-center gap-2 text-sm text-zinc-500 dark:text-zinc-400">
+          <div className="flex items-center gap-2 text-sm text-[#8A8F98]">
             <Clock className="w-4 h-4" />
             Last updated: {lastUpdated.toLocaleString('id-ID')}
           </div>
           <button
             onClick={fetchStatus}
             disabled={isRefreshing}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors text-sm font-medium disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#17181A] text-[#8A8F98] hover:bg-[#17181A] transition-colors text-sm font-medium disabled:opacity-50"
           >
-            <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-4 h-4${isRefreshing ? 'animate-spin' : ''}`} />
             {isRefreshing ? 'Refreshing...' : 'Refresh'}
           </button>
         </motion.div>
@@ -264,15 +260,15 @@ export default function StatusPage() {
         >
           <div className="p-4 rounded-2xl bg-green-500/10 border border-green-500/20 text-center">
             <p className="text-2xl font-bold text-green-500">{meta.stats.operational}</p>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">Operational</p>
+            <p className="text-xs text-[#8A8F98]">Operational</p>
           </div>
           <div className="p-4 rounded-2xl bg-yellow-500/10 border border-yellow-500/20 text-center">
             <p className="text-2xl font-bold text-yellow-500">{meta.stats.degraded}</p>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">Degraded</p>
+            <p className="text-xs text-[#8A8F98]">Degraded</p>
           </div>
           <div className="p-4 rounded-2xl bg-red-500/10 border border-red-500/20 text-center">
             <p className="text-2xl font-bold text-red-500">{meta.stats.down}</p>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">Down</p>
+            <p className="text-xs text-[#8A8F98]">Down</p>
           </div>
         </motion.div>
 
@@ -280,7 +276,7 @@ export default function StatusPage() {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="p-6 rounded-2xl bg-white/60 dark:bg-zinc-900/40 border border-zinc-200 dark:border-zinc-800 backdrop-blur-sm shadow-sm mb-4"
+          className="p-6 rounded-2xl bg-[#101112] border border-[#25272A] shadow-sm mb-4"
         >
           <h3 className="font-semibold mb-4 flex items-center gap-2">
             <Server className="w-4 h-4" />
@@ -288,19 +284,19 @@ export default function StatusPage() {
           </h3>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">Uptime</p>
+              <p className="text-xs text-[#8A8F98]">Uptime</p>
               <p className="font-mono text-sm">{system.uptime}</p>
             </div>
             <div>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">CPU</p>
+              <p className="text-xs text-[#8A8F98]">CPU</p>
               <p className="font-mono text-sm">{system.cpu_cores} cores</p>
             </div>
             <div>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">Memory</p>
+              <p className="text-xs text-[#8A8F98]">Memory</p>
               <p className="font-mono text-sm">{system.memory_used_gb}GB / {system.memory_total_gb}GB</p>
             </div>
             <div>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">Platform</p>
+              <p className="text-xs text-[#8A8F98]">Platform</p>
               <p className="font-mono text-sm text-xs">{system.platform}</p>
             </div>
           </div>
@@ -310,7 +306,7 @@ export default function StatusPage() {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.25 }}
-          className="p-6 rounded-2xl bg-white/60 dark:bg-zinc-900/40 border border-zinc-200 dark:border-zinc-800 backdrop-blur-sm shadow-sm mb-4"
+          className="p-6 rounded-2xl bg-[#101112] border border-[#25272A] shadow-sm mb-4"
         >
           <h3 className="font-semibold mb-4 flex items-center gap-2">
             <Wifi className="w-4 h-4" />
@@ -318,17 +314,17 @@ export default function StatusPage() {
           </h3>
           <div className="space-y-2">
             {Object.entries(endpoints).map(([name, data]) => (
-              <div key={name} className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl ${getStatusBg(data.status)}`}>
+              <div key={name} className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl${getStatusBg(data.status)}`}>
                 <span className="text-sm font-medium">{name}</span>
                 <div className="flex items-center gap-3 text-sm">
-                  {data.latency_ms && <span className="text-zinc-500">{data.latency_ms}ms</span>}
-                  {data.http_code && <span className="font-mono text-zinc-500">{data.http_code}</span>}
-                  <span className={`inline-flex items-center gap-1 ${getStatusColor(data.status)}`}>
+                  {data.latency_ms && <span className="text-[#8A8F98]">{data.latency_ms}ms</span>}
+                  {data.http_code && <span className="font-mono text-[#8A8F98]">{data.http_code}</span>}
+                  <span className={`inline-flex items-center gap-1${getStatusColor(data.status)}`}>
                     {getStatusIcon(data.status)}
                     {getStatusLabel(data.status)}
                   </span>
                 </div>
-                {data.note && <p className="text-xs text-zinc-500 col-span-full">{data.note}</p>}
+                {data.note && <p className="text-xs text-[#8A8F98] col-span-full">{data.note}</p>}
                 {data.error && <p className="text-xs text-red-500 col-span-full">{data.error}</p>}
               </div>
             ))}
@@ -340,7 +336,7 @@ export default function StatusPage() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
-            className="p-6 rounded-2xl bg-white/60 dark:bg-zinc-900/40 border border-zinc-200 dark:border-zinc-800 backdrop-blur-sm shadow-sm"
+            className="p-6 rounded-2xl bg-[#101112] border border-[#25272A] shadow-sm"
           >
             <h3 className="font-semibold mb-4 flex items-center gap-2">
               <Database className="w-4 h-4" />
@@ -351,8 +347,8 @@ export default function StatusPage() {
                 <div key={name} className="flex items-center justify-between text-sm">
                   <span>{name}</span>
                   <div className="flex items-center gap-3">
-                    <span className="text-zinc-500">{data.size}</span>
-                    <span className={`inline-flex items-center gap-1 ${getStatusColor(data.status)}`}>
+                    <span className="text-[#8A8F98]">{data.size}</span>
+                    <span className={`inline-flex items-center gap-1${getStatusColor(data.status)}`}>
                       {getStatusIcon(data.status)}
                       {getStatusLabel(data.status)}
                     </span>
@@ -366,7 +362,7 @@ export default function StatusPage() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.35 }}
-            className="p-6 rounded-2xl bg-white/60 dark:bg-zinc-900/40 border border-zinc-200 dark:border-zinc-800 backdrop-blur-sm shadow-sm"
+            className="p-6 rounded-2xl bg-[#101112] border border-[#25272A] shadow-sm"
           >
             <h3 className="font-semibold mb-4 flex items-center gap-2">
               <HardDrive className="w-4 h-4" />
@@ -377,8 +373,8 @@ export default function StatusPage() {
                 <div key={name} className="flex items-center justify-between text-sm">
                   <span>{name}</span>
                   <div className="flex items-center gap-3">
-                    <span className="text-zinc-500">{data.size}</span>
-                    <span className={`inline-flex items-center gap-1 ${getStatusColor(data.status)}`}>
+                    <span className="text-[#8A8F98]">{data.size}</span>
+                    <span className={`inline-flex items-center gap-1${getStatusColor(data.status)}`}>
                       {getStatusIcon(data.status)}
                       {getStatusLabel(data.status)}
                     </span>
@@ -393,12 +389,12 @@ export default function StatusPage() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.4 }}
-          className="mt-8 p-4 rounded-2xl bg-white/60 dark:bg-zinc-900/40 border border-zinc-200 dark:border-zinc-800 backdrop-blur-sm shadow-sm text-center"
+          className="mt-8 p-4 rounded-2xl bg-[#101112] border border-[#25272A] shadow-sm text-center"
         >
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">
+          <p className="text-xs text-[#8A8F98]">
             {meta.bot_name} · {meta.server_name} · Server uptime: {Math.floor(statusData.server_uptime / 3600)}h {(Math.floor(statusData.server_uptime / 60) % 60)}m
           </p>
-          <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-1">
+          <p className="text-xs text-[#8A8F98] mt-1">
             Auto-refresh every 60 seconds · {new Date(statusData.checked_at).toLocaleString('id-ID')}
           </p>
         </motion.div>

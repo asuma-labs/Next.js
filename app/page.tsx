@@ -414,21 +414,12 @@ function Hero() {
   return (
     <section className="border-b border-[#25272A]">
       <div className="mx-auto max-w-6xl px-5 md:px-8">
-        <div className="grid gap-14 pb-16 pt-14 md:pt-20 lg:grid-cols-12 lg:gap-10 lg:pb-24">
+        <div className="grid gap-14 pb-16 pt-16 md:pt-24 lg:grid-cols-12 lg:gap-10 lg:pb-24">
           {/* Kolom teks, rata kiri */}
           <div className="lg:col-span-7">
             <Reveal>
-              <div
-                className={`flex items-center justify-between gap-4 border-t border-[#25272A] pt-4 text-[11px] uppercase tracking-[0.16em] text-[#8A8F98] ${mono}`}
-              >
-                <span>Asuma — bot WhatsApp, dibuat sendirian</span>
-                <span className="hidden sm:inline">100+ perintah</span>
-              </div>
-            </Reveal>
-
-            <Reveal delay={80}>
               <h1
-                className={`mt-10 text-[2.75rem] leading-[1.02] text-[#F7F8F8] sm:text-6xl lg:text-[4.35rem] ${display}`}
+                className={`text-[2.75rem] leading-[1.02] text-[#F7F8F8] sm:text-6xl lg:text-[4.35rem] ${display}`}
               >
                 Bot WhatsApp yang
                 <br />
@@ -444,12 +435,6 @@ function Hero() {
               <p className="mt-7 max-w-lg text-pretty text-lg leading-8 text-[#8A8F98]">
                 Asuma itu bot multi-device yang gue buat dan rawat sendiri. Ketik perintah
                 titik di chat, dia bales. Udah, sesimpel itu.
-              </p>
-              <p
-                className={`mt-6 flex items-center gap-2 text-[13px] text-[#8A8F98] ${mono}`}
-              >
-                <DoubleCheck className="text-[#7FB2F0]" />
-                online — masih jalan, kok
               </p>
             </Reveal>
 

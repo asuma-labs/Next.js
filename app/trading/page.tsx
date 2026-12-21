@@ -310,16 +310,16 @@ export default function TradingPage() {
             width: chartContainerRef.current.clientWidth,
             height: 400,
             layout: {
-                background: { color: '#0B0E11' },
-                textColor: '#d1d5db',
+                background: { color: '#08090A' },
+                textColor: '#8A8F98',
             },
             grid: {
-                vertLines: { color: '#1e2330' },
-                horzLines: { color: '#1e2330' },
+                vertLines: { color: '#25272A' },
+                horzLines: { color: '#25272A' },
             },
             crosshair: { mode: 1 },
-            rightPriceScale: { borderColor: '#1e2330' },
-            timeScale: { borderColor: '#1e2330', timeVisible: true, secondsVisible: false },
+            rightPriceScale: { borderColor: '#25272A' },
+            timeScale: { borderColor: '#25272A', timeVisible: true, secondsVisible: false },
         });
 
         chartRef.current = chart;
@@ -541,10 +541,10 @@ const handleTrade = async () => {
     const getAssetColor = (id: string | undefined) => {
         switch (id) {
             case 'btc': return 'text-orange-500';
-            case 'eth': return 'text-indigo-500';
+            case 'eth': return 'text-[#7FB2F0]';
             case 'sbn': return 'text-emerald-500';
-            case 'gauge': return 'text-purple-500';
-            default: return 'text-zinc-500';
+            case 'gauge': return 'text-[#7FB2F0]';
+            default: return 'text-[#8A8F98]';
         }
     };
 
@@ -555,50 +555,50 @@ const handleTrade = async () => {
 
     if (loading) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-zinc-50 dark:bg-[#0B0E11]">
+            <div className="min-h-screen flex items-center justify-center bg-[#08090A]">
                 <div className="flex flex-col items-center gap-4">
-                    <Loader2 className="w-8 h-8 animate-spin text-cyan-500" />
-                    <p className="text-zinc-500 dark:text-zinc-400 text-sm">Menghubungkan ke server...</p>
+                    <Loader2 className="w-8 h-8 animate-spin text-[#7FB2F0]" />
+                    <p className="text-[#8A8F98] text-sm">Menghubungkan ke server...</p>
                 </div>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-zinc-50 dark:bg-[#0B0E11] text-zinc-900 dark:text-zinc-100 transition-colors duration-300">
+        <div className="min-h-screen bg-[#08090A] text-[#F7F8F8] transition-colors duration-300">
             {message && (
-                <div className={`fixed top-20 right-4 z-50 px-4 py-3 rounded-lg shadow-lg text-sm font-medium ${
-                    message.type === 'success' ? 'bg-[#0ecb81] text-white' : 'bg-[#f6465d] text-white'
+                <div className={`fixed top-20 right-4 z-50 px-4 py-3 rounded-lg shadow-lg text-sm font-medium${
+                    message.type === 'success' ? 'bg-[#0ecb81] text-[#F7F8F8]' : 'bg-[#f6465d] text-[#F7F8F8]'
                 }`}>
                     {message.text}
                 </div>            )}
 
-            <div className="border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#181A20] px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+            <div className="border-b border-[#25272A] bg-[#101112] px-4 py-3 flex items-center justify-between sticky top-0 z-30">
                 <div className="flex items-center gap-4">
-                    <Link href="/dashboard" className="flex items-center text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">
+                    <Link href="/dashboard" className="flex items-center text-[#8A8F98] hover:text-[#F7F8F8] transition-colors">
                         <ArrowLeft className="w-5 h-5" />
                     </Link>
                     <div className="flex items-center gap-3">
-                        <div className={`p-1.5 rounded-lg ${getAssetColor(selectedAsset?.id)} bg-zinc-100 dark:bg-zinc-800`}>
+                        <div className={`p-1.5 rounded-lg${getAssetColor(selectedAsset?.id)}bg-[#17181A]`}>
                             <TrendingUp className="w-5 h-5" />
                         </div>
                         <div>
                             <h1 className="text-lg font-bold flex items-center gap-2">
                                 {selectedAsset?.symbol || 'BTC'}/IDR
-                                <span className="text-xs font-normal text-zinc-500">{selectedAsset?.name || 'Bitcoin'}</span>
+                                <span className="text-xs font-normal text-[#8A8F98]">{selectedAsset?.name || 'Bitcoin'}</span>
                             </h1>
                         </div>
                     </div>
                 </div>
                 <div className="flex items-center gap-4">
                     {isGuest ? (
-                        <button onClick={() => router.push('/login')} className="px-4 py-2 bg-cyan-500 text-white text-sm font-semibold rounded-lg hover:bg-cyan-600 transition-colors flex items-center gap-2">
+                        <button onClick={() => router.push('/login')} className="px-4 py-2 bg-[#2563EB] text-[#F7F8F8] text-sm font-semibold rounded-lg hover:bg-[#1D4ED8] transition-colors flex items-center gap-2">
                             <LogIn className="w-4 h-4" /> Login
                         </button>
                     ) : (
                         <div className="flex items-center gap-2 text-sm">
-                            <span className={`w-2 h-2 rounded-full ${connected ? 'bg-green-500' : 'bg-red-500'}`} />
-                            <span className="text-zinc-500">{connected ? 'Connected' : 'Disconnected'}</span>
+                            <span className={`w-2 h-2 rounded-full${connected ? 'bg-green-500' : 'bg-red-500'}`} />
+                            <span className="text-[#8A8F98]">{connected ? 'Connected' : 'Disconnected'}</span>
                         </div>
                     )}
                 </div>
@@ -606,30 +606,30 @@ const handleTrade = async () => {
 
             <div className="max-w-[1600px] mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
                 <div className="lg:col-span-9 space-y-4">
-                    <div className="bg-white dark:bg-[#181A20] rounded-xl border border-zinc-200 dark:border-zinc-800 p-4">
+                    <div className="bg-[#101112] rounded-xl border border-[#25272A] p-4">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-4">
                             <div className="flex items-baseline gap-3">
-                                <div className={`text-3xl font-bold transition-colors duration-300 ${
-                                    priceDirection === 'up' ? 'text-[#0ecb81]' : priceDirection === 'down' ? 'text-[#f6465d]' : 'text-zinc-900 dark:text-white'
+                                <div className={`text-3xl font-bold transition-colors duration-300${
+                                    priceDirection === 'up' ? 'text-[#0ecb81]' : priceDirection === 'down' ? 'text-[#f6465d]' : 'text-[#F7F8F8]'
                                 }`}>
                                     Rp {formatPrice(selectedAsset?.price)}
                                 </div>
-                                <div className={`flex items-center gap-1 text-sm font-medium ${selectedAsset && selectedAsset.change >= 0 ? 'text-[#0ecb81]' : 'text-[#f6465d]'}`}>
+                                <div className={`flex items-center gap-1 text-sm font-medium${selectedAsset && selectedAsset.change >= 0 ? 'text-[#0ecb81]' : 'text-[#f6465d]'}`}>
                                     {selectedAsset && selectedAsset.change >= 0 ? <ArrowUp className="w-4 h-4" /> : <ArrowDown className="w-4 h-4" />}
                                     {Math.abs(selectedAsset?.change || 0)}%
                                 </div>
                             </div>
                             <div className="flex gap-6 text-xs">
-                                <div><span className="text-zinc-500 block">24h High</span><span className="font-semibold">Rp {formatPrice(selectedAsset?.high24h)}</span></div>                                <div><span className="text-zinc-500 block">24h Low</span><span className="font-semibold">Rp {formatPrice(selectedAsset?.low24h)}</span></div>
-                                <div><span className="text-zinc-500 block">24h Volume</span><span className="font-semibold">{selectedAsset ? (selectedAsset.volume24h / 1000000).toFixed(1) + 'M' : '0'}</span></div>
+                                <div><span className="text-[#8A8F98] block">24h High</span><span className="font-semibold">Rp {formatPrice(selectedAsset?.high24h)}</span></div>                                <div><span className="text-[#8A8F98] block">24h Low</span><span className="font-semibold">Rp {formatPrice(selectedAsset?.low24h)}</span></div>
+                                <div><span className="text-[#8A8F98] block">24h Volume</span><span className="font-semibold">{selectedAsset ? (selectedAsset.volume24h / 1000000).toFixed(1) + 'M' : '0'}</span></div>
                             </div>
-                            <div className="flex bg-zinc-100 dark:bg-zinc-800 rounded-lg p-1">
+                            <div className="flex bg-[#17181A] rounded-lg p-1">
                                 {TIMEFRAMES.map((tf) => (
                                     <button
                                         key={tf}
                                         onClick={() => setTimeframe(tf)}
-                                        className={`px-3 py-1 text-xs font-semibold rounded-md transition-all ${
-                                            timeframe === tf ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'
+                                        className={`px-3 py-1 text-xs font-semibold rounded-md transition-all${
+                                            timeframe === tf ? 'bg-[#17181A] text-[#F7F8F8] shadow-sm' : 'text-[#8A8F98] hover:text-[#8A8F98]'
                                         }`}
                                     >
                                         {tf}
@@ -641,45 +641,45 @@ const handleTrade = async () => {
                     </div>
 
                     {!isGuest && (
-                        <div className="bg-white dark:bg-[#181A20] rounded-xl border border-zinc-200 dark:border-zinc-800 p-4">
-                            <div className="flex gap-4 mb-4 border-b border-zinc-200 dark:border-zinc-800 pb-4">
-                                <button onClick={() => setIsBuying(true)} className={`flex-1 py-2 text-center font-bold rounded-lg transition-all ${isBuying ? 'bg-[#0ecb81]/10 text-[#0ecb81]' : 'text-zinc-500'}`}>Beli</button>
-                                <button onClick={() => setIsBuying(false)} className={`flex-1 py-2 text-center font-bold rounded-lg transition-all ${!isBuying ? 'bg-[#f6465d]/10 text-[#f6465d]' : 'text-zinc-500'}`}>Jual</button>
+                        <div className="bg-[#101112] rounded-xl border border-[#25272A] p-4">
+                            <div className="flex gap-4 mb-4 border-b border-[#25272A] pb-4">
+                                <button onClick={() => setIsBuying(true)} className={`flex-1 py-2 text-center font-bold rounded-lg transition-all${isBuying ? 'bg-[#0ecb81]/10 text-[#0ecb81]' : 'text-[#8A8F98]'}`}>Beli</button>
+                                <button onClick={() => setIsBuying(false)} className={`flex-1 py-2 text-center font-bold rounded-lg transition-all${!isBuying ? 'bg-[#f6465d]/10 text-[#f6465d]' : 'text-[#8A8F98]'}`}>Jual</button>
                             </div>
 
                             <div className="flex gap-2 mb-4">
-                                <button onClick={() => setOrderType('market')} className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-all ${orderType === 'market' ? 'bg-zinc-900 dark:bg-white text-white dark:text-zinc-900' : 'text-zinc-500'}`}>Market</button>
-                                <button onClick={() => setOrderType('limit')} className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-all ${orderType === 'limit' ? 'bg-zinc-900 dark:bg-white text-white dark:text-zinc-900' : 'text-zinc-500'}`}>Limit</button>
+                                <button onClick={() => setOrderType('market')} className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-all${orderType === 'market' ? 'bg-[#2563EB] text-[#F7F8F8]' : 'text-[#8A8F98]'}`}>Market</button>
+                                <button onClick={() => setOrderType('limit')} className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-all${orderType === 'limit' ? 'bg-[#2563EB] text-[#F7F8F8]' : 'text-[#8A8F98]'}`}>Limit</button>
                             </div>
 
                             <div className="space-y-4">
                                 {orderType === 'limit' && (
                                     <div>
-                                        <label className="text-xs text-zinc-500 mb-1 block">Harga (IDR)</label>
-                                        <input type="number" value={limitPrice} onChange={(e) => setLimitPrice(e.target.value)} className="w-full px-4 py-3 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 focus:outline-none focus:ring-2 focus:ring-cyan-500/50" />
+                                        <label className="text-xs text-[#8A8F98] mb-1 block">Harga (IDR)</label>
+                                        <input type="number" value={limitPrice} onChange={(e) => setLimitPrice(e.target.value)} className="w-full px-4 py-3 rounded-lg bg-[#101112] border border-[#25272A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]" />
                                     </div>
                                 )}
                                 <div>
-                                    <label className="text-xs text-zinc-500 mb-1 block">Jumlah {selectedAsset?.symbol}</label>
-                                    <input type="number" value={tradeAmount} onChange={(e) => setTradeAmount(e.target.value)} placeholder="0.00" className="w-full px-4 py-3 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 focus:outline-none focus:ring-2 focus:ring-cyan-500/50" />
+                                    <label className="text-xs text-[#8A8F98] mb-1 block">Jumlah {selectedAsset?.symbol}</label>
+                                    <input type="number" value={tradeAmount} onChange={(e) => setTradeAmount(e.target.value)} placeholder="0.00" className="w-full px-4 py-3 rounded-lg bg-[#101112] border border-[#25272A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]" />
                                     <div className="flex gap-2 mt-2">
                                         {[25, 50, 75, 100].map((pct) => (
-                                            <button key={pct} onClick={() => handlePercentClick(pct)} className="flex-1 py-1 text-xs rounded bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors">{pct}%</button>
+                                            <button key={pct} onClick={() => handlePercentClick(pct)} className="flex-1 py-1 text-xs rounded bg-[#17181A] hover:bg-[#17181A] transition-colors">{pct}%</button>
                                         ))}
                                     </div>
                                 </div>
 
-                                <div className="bg-zinc-50 dark:bg-zinc-900/50 rounded-lg p-3 space-y-2 text-sm">                                    <div className="flex justify-between"><span className="text-zinc-500">Estimasi Total</span><span className="font-medium">Rp {estimatedTotal.toLocaleString('id-ID')}</span></div>
-                                    <div className="flex justify-between"><span className="text-zinc-500">Fee (0.1%)</span><span className="font-medium">Rp {fee.toLocaleString('id-ID')}</span></div>
-                                    <div className="flex justify-between border-t border-zinc-200 dark:border-zinc-800 pt-2">
-                                        <span className="text-zinc-500">{isBuying ? 'Diterima' : 'Total Diterima (IDR)'}</span>
-                                        <span className="font-bold text-cyan-500">
+                                <div className="bg-[#101112] rounded-lg p-3 space-y-2 text-sm">                                    <div className="flex justify-between"><span className="text-[#8A8F98]">Estimasi Total</span><span className="font-medium">Rp {estimatedTotal.toLocaleString('id-ID')}</span></div>
+                                    <div className="flex justify-between"><span className="text-[#8A8F98]">Fee (0.1%)</span><span className="font-medium">Rp {fee.toLocaleString('id-ID')}</span></div>
+                                    <div className="flex justify-between border-t border-[#25272A] pt-2">
+                                        <span className="text-[#8A8F98]">{isBuying ? 'Diterima' : 'Total Diterima (IDR)'}</span>
+                                        <span className="font-bold text-[#7FB2F0]">
                                             {isBuying ? `${(parseFloat(tradeAmount) || 0).toFixed(6)} ${selectedAsset?.symbol}` : `Rp ${(estimatedTotal - fee).toLocaleString('id-ID')}`}
                                         </span>
                                     </div>
                                 </div>
 
-                                <button onClick={handleTrade} disabled={isTrading || !selectedAsset} className={`w-full py-3.5 rounded-lg font-bold text-white transition-all disabled:opacity-50 ${isBuying ? 'bg-[#0ecb81] hover:bg-[#0ecb81]/90' : 'bg-[#f6465d] hover:bg-[#f6465d]/90'}`}>
+                                <button onClick={handleTrade} disabled={isTrading || !selectedAsset} className={`w-full py-3.5 rounded-lg font-bold text-[#F7F8F8] transition-all disabled:opacity-50${isBuying ? 'bg-[#0ecb81] hover:bg-[#0ecb81]/90' : 'bg-[#f6465d] hover:bg-[#f6465d]/90'}`}>
                                     {isTrading ? <Loader2 className="w-5 h-5 animate-spin mx-auto" /> : `Konfirmasi ${isBuying ? 'Pembelian' : 'Penjualan'}`}
                                 </button>
                             </div>
@@ -687,49 +687,49 @@ const handleTrade = async () => {
                     )}
 
                     {isGuest && (
-                        <div className="bg-cyan-500/10 border border-cyan-500/20 rounded-xl p-6 text-center">
-                            <p className="text-cyan-600 dark:text-cyan-400 font-bold mb-2">Mode Tamu Aktif</p>
-                            <p className="text-sm text-zinc-600 dark:text-zinc-400 mb-4">Login untuk mengakses fitur trading, portofolio, dan riwayat transaksi.</p>
-                            <button onClick={() => router.push('/login')} className="px-6 py-2.5 bg-cyan-500 text-white font-semibold rounded-lg hover:bg-cyan-600 transition-colors inline-flex items-center gap-2">
+                        <div className="bg-[#2563EB]/10 border border-[#2563EB] rounded-xl p-6 text-center">
+                            <p className="text-[#7FB2F0] font-bold mb-2">Mode Tamu Aktif</p>
+                            <p className="text-sm text-[#8A8F98] mb-4">Login untuk mengakses fitur trading, portofolio, dan riwayat transaksi.</p>
+                            <button onClick={() => router.push('/login')} className="px-6 py-2.5 bg-[#2563EB] text-[#F7F8F8] font-semibold rounded-lg hover:bg-[#1D4ED8] transition-colors inline-flex items-center gap-2">
                                 <LogIn className="w-4 h-4" /> Login Sekarang
                             </button>
                         </div>
                     )}
 
                     {!isGuest && (
-                        <div className="bg-white dark:bg-[#181A20] rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
-                            <div className="flex border-b border-zinc-200 dark:border-zinc-800">
-                                <button onClick={() => setActiveTab('open')} className={`flex-1 py-3 text-sm font-semibold transition-colors ${activeTab === 'open' ? 'text-cyan-500 border-b-2 border-cyan-500' : 'text-zinc-500'}`}>Open Orders ({openOrders.length})</button>
-                                <button onClick={() => setActiveTab('history')} className={`flex-1 py-3 text-sm font-semibold transition-colors ${activeTab === 'history' ? 'text-cyan-500 border-b-2 border-cyan-500' : 'text-zinc-500'}`}>Trade History</button>
+                        <div className="bg-[#101112] rounded-xl border border-[#25272A] overflow-hidden">
+                            <div className="flex border-b border-[#25272A]">
+                                <button onClick={() => setActiveTab('open')} className={`flex-1 py-3 text-sm font-semibold transition-colors${activeTab === 'open' ? 'text-[#7FB2F0] border-b-2 border-[#2563EB]' : 'text-[#8A8F98]'}`}>Open Orders ({openOrders.length})</button>
+                                <button onClick={() => setActiveTab('history')} className={`flex-1 py-3 text-sm font-semibold transition-colors${activeTab === 'history' ? 'text-[#7FB2F0] border-b-2 border-[#2563EB]' : 'text-[#8A8F98]'}`}>Trade History</button>
                             </div>
                             <div className="p-4">
                                 {activeTab === 'open' && (
                                     openOrders.length === 0 ? (
-                                        <div className="text-center py-8 text-zinc-500 text-sm">Tidak ada order terbuka</div>
+                                        <div className="text-center py-8 text-[#8A8F98] text-sm">Tidak ada order terbuka</div>
                                     ) : (
                                         <div className="space-y-2">
                                             {openOrders.map((order) => (
-                                                <div key={order.id} className="flex items-center justify-between p-3 bg-zinc-50 dark:bg-zinc-900/50 rounded-lg text-sm">
+                                                <div key={order.id} className="flex items-center justify-between p-3 bg-[#101112] rounded-lg text-sm">
                                                     <div className="flex items-center gap-3">
-                                                        <span className={`font-bold px-2 py-0.5 rounded text-xs ${order.side === 'buy' ? 'bg-[#0ecb81]/10 text-[#0ecb81]' : 'bg-[#f6465d]/10 text-[#f6465d]'}`}>
+                                                        <span className={`font-bold px-2 py-0.5 rounded text-xs${order.side === 'buy' ? 'bg-[#0ecb81]/10 text-[#0ecb81]' : 'bg-[#f6465d]/10 text-[#f6465d]'}`}>
                                                             {order.side === 'buy' ? 'BUY' : 'SELL'}
                                                         </span>
                                                         <div>
-                                                            <div className="font-medium">{order.symbol} <span className="text-zinc-500 text-xs">Limit</span></div>
-                                                            <div className="text-xs text-zinc-500">{order.time}</div>
+                                                            <div className="font-medium">{order.symbol} <span className="text-[#8A8F98] text-xs">Limit</span></div>
+                                                            <div className="text-xs text-[#8A8F98]">{order.time}</div>
                                                         </div>
                                                     </div>                                                    <div className="text-right">
                                                         <div className="font-medium">{order.amount} @ Rp {order.price.toLocaleString('id-ID')}</div>
-                                                        <div className="text-xs text-zinc-500">Total: Rp {order.total.toLocaleString('id-ID')}</div>
+                                                        <div className="text-xs text-[#8A8F98]">Total: Rp {order.total.toLocaleString('id-ID')}</div>
                                                     </div>
-                                                    <button onClick={() => cancelOrder(order.id)} className="p-2 text-zinc-500 hover:text-red-500 transition-colors"><X className="w-4 h-4" /></button>
+                                                    <button onClick={() => cancelOrder(order.id)} className="p-2 text-[#8A8F98] hover:text-red-500 transition-colors"><X className="w-4 h-4" /></button>
                                                 </div>
                                             ))}
                                         </div>
                                     )
                                 )}
                                 {activeTab === 'history' && (
-                                    <div className="text-center py-8 text-zinc-500 text-sm">Riwayat transaksi akan muncul di sini</div>
+                                    <div className="text-center py-8 text-[#8A8F98] text-sm">Riwayat transaksi akan muncul di sini</div>
                                 )}
                             </div>
                         </div>
@@ -737,8 +737,8 @@ const handleTrade = async () => {
                 </div>
 
                 <div className="lg:col-span-3 space-y-4">
-                    <div className="bg-white dark:bg-[#181A20] rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
-                        <div className="p-3 border-b border-zinc-200 dark:border-zinc-800 flex justify-between text-xs font-semibold text-zinc-500">
+                    <div className="bg-[#101112] rounded-xl border border-[#25272A] overflow-hidden">
+                        <div className="p-3 border-b border-[#25272A] flex justify-between text-xs font-semibold text-[#8A8F98]">
                             <span>Harga</span><span>Jumlah</span>
                         </div>
                         <div className="max-h-[180px] overflow-y-auto">
@@ -746,15 +746,15 @@ const handleTrade = async () => {
                                 const basePrice = selectedAsset?.price || 0;
                                 const price = basePrice + (i + 1) * basePrice * 0.001;
                                 return (
-                                    <div key={`ask-${i}`} className="flex justify-between px-3 py-1 text-xs hover:bg-zinc-50 dark:hover:bg-zinc-800/50 cursor-pointer relative">
+                                    <div key={`ask-${i}`} className="flex justify-between px-3 py-1 text-xs hover:bg-[#17181A] cursor-pointer relative">
                                         <div className="absolute right-0 top-0 bottom-0 bg-[#f6465d]/10" style={{ width: `${Math.random() * 60 + 10}%` }} />
                                         <span className="text-[#f6465d] relative z-10">{formatPrice(price)}</span>
-                                        <span className="text-zinc-600 dark:text-zinc-400 relative z-10">{(Math.random() * 2).toFixed(4)}</span>
+                                        <span className="text-[#8A8F98] relative z-10">{(Math.random() * 2).toFixed(4)}</span>
                                     </div>
                                 );
                             })}
                         </div>
-                        <div className="py-2 px-3 text-lg font-bold text-center border-y border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50">
+                        <div className="py-2 px-3 text-lg font-bold text-center border-y border-[#25272A] bg-[#101112]">
                             <span className={selectedAsset && selectedAsset.change >= 0 ? 'text-[#0ecb81]' : 'text-[#f6465d]'}>
                                 {formatPrice(selectedAsset?.price)}
                             </span>
@@ -764,28 +764,28 @@ const handleTrade = async () => {
                                 const basePrice = selectedAsset?.price || 0;
                                 const price = basePrice - (i + 1) * basePrice * 0.001;
                                 return (
-                                    <div key={`bid-${i}`} className="flex justify-between px-3 py-1 text-xs hover:bg-zinc-50 dark:hover:bg-zinc-800/50 cursor-pointer relative">
+                                    <div key={`bid-${i}`} className="flex justify-between px-3 py-1 text-xs hover:bg-[#17181A] cursor-pointer relative">
                                         <div className="absolute right-0 top-0 bottom-0 bg-[#0ecb81]/10" style={{ width: `${Math.random() * 60 + 10}%` }} />
                                         <span className="text-[#0ecb81] relative z-10">{formatPrice(price)}</span>
-                                        <span className="text-zinc-600 dark:text-zinc-400 relative z-10">{(Math.random() * 2).toFixed(4)}</span>                                    </div>
+                                        <span className="text-[#8A8F98] relative z-10">{(Math.random() * 2).toFixed(4)}</span>                                    </div>
                                 );
                             })}
                         </div>
                     </div>
 
-                    <div className="bg-white dark:bg-[#181A20] rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
-                        <div className="p-3 border-b border-zinc-200 dark:border-zinc-800 text-xs font-semibold text-zinc-500 flex items-center gap-2">
+                    <div className="bg-[#101112] rounded-xl border border-[#25272A] overflow-hidden">
+                        <div className="p-3 border-b border-[#25272A] text-xs font-semibold text-[#8A8F98] flex items-center gap-2">
                             <Activity className="w-3 h-3" /> Last Trades
                         </div>
                         <div className="max-h-[200px] overflow-y-auto">
                             {lastTrades.length === 0 ? (
-                                <div className="text-center py-4 text-zinc-500 text-xs">Belum ada transaksi</div>
+                                <div className="text-center py-4 text-[#8A8F98] text-xs">Belum ada transaksi</div>
                             ) : (
                                 lastTrades.map((trade) => (
-                                    <div key={trade.id} className="flex justify-between px-3 py-1.5 text-xs hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
+                                    <div key={trade.id} className="flex justify-between px-3 py-1.5 text-xs hover:bg-[#17181A]">
                                         <span className={trade.side === 'buy' ? 'text-[#0ecb81]' : 'text-[#f6465d]'}>{formatPrice(trade.price)}</span>
-                                        <span className="text-zinc-600 dark:text-zinc-400">{trade.amount}</span>
-                                        <span className="text-zinc-500">{trade.time}</span>
+                                        <span className="text-[#8A8F98]">{trade.amount}</span>
+                                        <span className="text-[#8A8F98]">{trade.time}</span>
                                     </div>
                                 ))
                             )}
@@ -793,11 +793,11 @@ const handleTrade = async () => {
                     </div>
 
                     {!isGuest && (
-                        <div className="bg-white dark:bg-[#181A20] rounded-xl border border-zinc-200 dark:border-zinc-800 p-4">
+                        <div className="bg-[#101112] rounded-xl border border-[#25272A] p-4">
                             <h3 className="font-semibold mb-3 flex items-center gap-2 text-sm"><Wallet className="w-4 h-4" /> Saldo & Aset</h3>
                             <div className="space-y-3">
-                                <div className="flex justify-between items-center p-3 bg-zinc-50 dark:bg-zinc-900/50 rounded-lg">
-                                    <span className="text-sm text-zinc-500">Saldo IDR</span>
+                                <div className="flex justify-between items-center p-3 bg-[#101112] rounded-lg">
+                                    <span className="text-sm text-[#8A8F98]">Saldo IDR</span>
                                     <span className="font-bold">Rp {balance.toLocaleString('id-ID')}</span>
                                 </div>
                                 {portfolio.filter((p) => p.amount > 0).map((p) => {
@@ -807,13 +807,13 @@ const handleTrade = async () => {
                                     const pnl = currentValue - (p.amount * p.buyPrice);
                                     const pnlPercent = p.buyPrice > 0 ? ((asset.price - p.buyPrice) / p.buyPrice) * 100 : 0;
                                     return (
-                                        <div key={p.id} className="flex justify-between items-center p-3 bg-zinc-50 dark:bg-zinc-900/50 rounded-lg">
+                                        <div key={p.id} className="flex justify-between items-center p-3 bg-[#101112] rounded-lg">
                                             <div>
                                                 <div className="flex items-center gap-2">
                                                     <span className="font-bold text-sm">{p.symbol}</span>
-                                                    <span className="text-xs text-zinc-500">{p.amount.toFixed(4)}</span>
+                                                    <span className="text-xs text-[#8A8F98]">{p.amount.toFixed(4)}</span>
                                                 </div>
-                                                <div className={`text-xs font-medium ${pnl >= 0 ? 'text-[#0ecb81]' : 'text-[#f6465d]'}`}>
+                                                <div className={`text-xs font-medium${pnl >= 0 ? 'text-[#0ecb81]' : 'text-[#f6465d]'}`}>
                                                     {pnl >= 0 ? '+' : ''}{pnlPercent.toFixed(2)}% (Rp {pnl.toLocaleString('id-ID')})
                                                 </div>
                                             </div>                                            <span className="font-medium text-sm">Rp {currentValue.toLocaleString('id-ID')}</span>

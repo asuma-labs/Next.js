@@ -52,7 +52,7 @@ export default function UserPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 animate-spin text-zinc-400" />
+        <Loader2 className="w-8 h-8 animate-spin text-[#8A8F98]" />
       </div>
     );
   }
@@ -63,7 +63,7 @@ export default function UserPage() {
         <p className="text-red-500 font-medium">{error}</p>
         <button 
           onClick={() => router.push('/')}
-          className="px-6 py-2.5 bg-zinc-900 text-white font-medium rounded-xl"
+          className="px-6 py-2.5 bg-[#101112] text-[#F7F8F8] font-medium rounded-xl"
         >
           Kembali ke Beranda
         </button>
