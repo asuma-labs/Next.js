@@ -12,6 +12,8 @@ const KNOWN_TOP_LEVEL = new Set([
   'jadibot',
   'login',
   'offline',
+  'settings',
+  'developer',
   'status',
   'trading',
   'vercel',
@@ -37,6 +39,10 @@ export function FloatingThemeToggle() {
     pathname === '/trading' ||
     pathname === '/dashboard' ||
     pathname.startsWith('/dashboard/') ||
+    pathname === '/settings' ||
+    pathname.startsWith('/settings/') ||
+    pathname === '/developer' ||
+    pathname.startsWith('/developer/') ||
     isUserPage;
 
   if (hasOwnToggle) return null;

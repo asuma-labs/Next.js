@@ -93,8 +93,8 @@ export default function DashboardView({ userData }: { userData: any }) {
             <ActionRow
               icon={Settings}
               title="Pengaturan"
-              desc="Kelola bot dan akunmu di dashboard"
-              href="/dashboard"
+              desc="Pengaturan akun, keamanan, dan tampilan"
+              href="/settings"
             />
           </div>
         </section>
