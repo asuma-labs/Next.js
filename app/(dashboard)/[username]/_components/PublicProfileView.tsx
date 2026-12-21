@@ -12,7 +12,16 @@ function formatNumber(value: unknown) {
 
 export default function PublicProfileView({ userData }: { userData: any }) {
   const { profile, economy, games, social } = userData;
-  const initial = (String(profile.name ?? "A").trim().charAt(0) || "A").toUpperCase();
+  const displayName =
+    String(profile.displayName ?? "").trim() || String(profile.name ?? "");
+  const initial = (displayName.trim().charAt(0) || "A").toUpperCase();
+  // Umur/gender hanya ditampilkan bila API mengirimnya (artinya publik).
+  const age =
+    typeof profile.age === "number" && profile.age > 0 ? profile.age : null;
+  const gender =
+    typeof profile.gender === "string" && profile.gender.trim()
+      ? profile.gender.trim()
+      : null;
 
   const stats = [
     { label: "Pengikut", value: social?.followers, icon: Users },
@@ -31,7 +40,7 @@ export default function PublicProfileView({ userData }: { userData: any }) {
     <div className="space-y-6">
       {/* Header profil */}
       <section
-        aria-label={`Profil ${profile.name}`}
+        aria-label={`Profil ${displayName}`}
         className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6"
       >
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
@@ -43,16 +52,35 @@ export default function PublicProfileView({ userData }: { userData: any }) {
           </div>
           <div className="min-w-0">
             <h1 className={`${display} flex flex-wrap items-center gap-2.5 text-2xl sm:text-3xl`}>
-              <span className="break-words">{profile.name}</span>
+              <span className="break-words">{displayName}</span>
               {profile.vip && (
                 <span className="rounded-md border border-yellow-500/40 bg-yellow-500/10 px-2 py-0.5 text-[11px] font-bold tracking-wide text-yellow-700 dark:text-yellow-400">
                   VIP
                 </span>
               )}
             </h1>
+            {profile.name && displayName !== profile.name && (
+              <p className={`${mono} mt-1 break-all text-sm text-[var(--muted)]`}>
+                @{profile.name}
+              </p>
+            )}
             <p className="mt-1 text-sm text-[var(--muted)]">
               {profile.bio || "Belum nulis bio."}
             </p>
+            {(age !== null || gender) && (
+              <p className="mt-2 flex flex-wrap gap-2 text-xs text-[var(--muted)]">
+                {age !== null && (
+                  <span className="rounded-md border border-[var(--border)] bg-[var(--surface-hover)] px-2 py-1">
+                    {age} tahun
+                  </span>
+                )}
+                {gender && (
+                  <span className="rounded-md border border-[var(--border)] bg-[var(--surface-hover)] px-2 py-1">
+                    {gender}
+                  </span>
+                )}
+              </p>
+            )}
           </div>
         </div>
 

@@ -7,11 +7,18 @@ import { apiFetch, getToken, isUnauthorized } from './auth';
 export interface MeData {
   profile?: {
     name?: string;
+    displayName?: string;
     bio?: string;
     vip?: boolean;
     serialNumber?: string;
     referralCode?: string;
     profileViews?: number;
+    birthDate?: string | null;
+    age?: number | null;
+    agePublic?: boolean;
+    gender?: string;
+    genderPublic?: boolean;
+    usernameChangedAt?: number | string | null;
   };
   economy?: { money?: number; level?: number; exp?: number };
   games?: { rpgWins?: number; dungeonWins?: number; casinoWins?: number };

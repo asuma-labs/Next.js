@@ -43,7 +43,7 @@ export default function DashboardView({ userData }: { userData: any }) {
       {/* Sapaan */}
       <div>
         <h1 className={`${display} flex flex-wrap items-center gap-2.5 text-2xl sm:text-3xl`}>
-          Halo, {profile.name}
+          Halo, {String(profile.displayName ?? "").trim() || profile.name}
           {profile.vip && (
             <span className="rounded-md border border-yellow-500/40 bg-yellow-500/10 px-2 py-0.5 text-[11px] font-bold tracking-wide text-yellow-700 dark:text-yellow-400">
               VIP

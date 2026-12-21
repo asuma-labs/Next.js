@@ -32,6 +32,17 @@ export default function UserPage() {
         if (!publicRes.ok) throw new Error('User not found');
         const publicData = await publicRes.json();
 
+        // Username lama: backend membalas redirectTo ke username baru.
+        const redirectTo = publicData?.data?.redirectTo ?? publicData?.redirectTo;
+        if (
+          typeof redirectTo === 'string' &&
+          redirectTo &&
+          redirectTo.toLowerCase() !== String(username).toLowerCase()
+        ) {
+          router.replace(`/${encodeURIComponent(redirectTo)}`);
+          return;
+        }
+
         if (token) {
           try {
             const privateRes = await apiFetch('/api/dashboard/me');
@@ -59,7 +70,7 @@ export default function UserPage() {
     };
 
     fetchData();
-  }, [username, reloadKey]);
+  }, [username, reloadKey, router]);
 
   const handleLogout = () => {
     removeToken();
@@ -125,7 +136,7 @@ export default function UserPage() {
   return (
     <AppShell
       username={username}
-      displayName={userData.profile?.name}
+      displayName={userData.profile?.displayName || userData.profile?.name}
       isOwner={isOwner}
       pageLabel={isOwner ? 'dashboard' : 'profil'}
       onLogout={isOwner ? handleLogout : undefined}

@@ -33,6 +33,7 @@ const mono = 'font-[family-name:var(--font-jetbrains)]';
 type DashboardData = {
   profile?: {
     name?: string;
+    displayName?: string;
     bio?: string;
     vip?: boolean;
     serialNumber?: string;
@@ -168,7 +169,8 @@ export default function DashboardOverviewPage() {
   const games = data.games ?? {};
   const social = data.social ?? {};
   const name = profile.name?.trim() || '-';
-  const greetingName = profile.name?.trim() || 'kamu';
+  const greetingName =
+    profile.displayName?.trim() || profile.name?.trim() || 'kamu';
   const profileHref = profile.name?.trim()
     ? `/${encodeURIComponent(profile.name.trim())}`
     : '/dashboard';
