@@ -72,25 +72,27 @@ export default function DashboardRedirect() {
 
   if (failed) {
     return (
-      <div className="flex min-h-screen items-center justify-center px-4">
+      <div className="flex min-h-[60vh] items-center justify-center px-4 py-10">
         <div className="w-full max-w-sm rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 text-center">
-          <h1 className="text-lg font-semibold text-[var(--text)]">
+          <h1 className="font-[family-name:var(--font-archivo)] text-xl font-bold tracking-tight text-[var(--text)]">
             Dashboard lagi nggak bisa dimuat
           </h1>
-          <p className="mt-2 text-sm text-[var(--muted)]">
+          <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
             Koneksinya lagi bermasalah, bukan sesi kamu yang habis. Coba lagi
             sebentar lagi.
           </p>
-          <div className="mt-5 flex gap-3">
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row">
             <button
+              type="button"
               onClick={resolveDashboard}
-              className="min-h-11 flex-1 rounded-lg bg-[#2563EB] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#1D4ED8]"
+              className="min-h-11 flex-1 rounded-lg bg-[#2563EB] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#1D4ED8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)]"
             >
               Coba lagi
             </button>
             <button
+              type="button"
               onClick={() => router.push('/')}
-              className="min-h-11 flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)]"
+              className="min-h-11 flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)]"
             >
               Ke Beranda
             </button>
@@ -101,8 +103,8 @@ export default function DashboardRedirect() {
   }
 
   return (
-    <div className="flex items-center justify-center min-h-screen">
-      <div className="animate-spin rounded-full h-8 w-8 border-2 border-[var(--border)] border-t-[var(--accent-text)]" />
+    <div className="flex min-h-[60vh] items-center justify-center px-4 py-10" role="status" aria-label="Memuat dashboard">
+      <div className="h-8 w-8 animate-spin rounded-full border-2 border-[var(--border)] border-t-[var(--accent-text)]" />
     </div>
   );
 }

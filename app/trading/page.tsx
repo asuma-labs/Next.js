@@ -12,7 +12,9 @@ import {
     ArrowDown,
     X,
     TrendingUp,
-    Activity
+    Activity,
+    AlertTriangle,
+    RefreshCw
 } from 'lucide-react';
 import { getToken } from '@/lib/auth';
 import { useTheme } from 'next-themes';
@@ -74,7 +76,8 @@ export default function TradingPage() {
     const [balance, setBalance] = useState(10000000);
     const [loading, setLoading] = useState(true);
     const [connected, setConnected] = useState(false);
-    const [error, setError] = useState<string | null>(null);
+    const [isDemo, setIsDemo] = useState(false);
+    const [chartEpoch, setChartEpoch] = useState(0);
     const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
 
     const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
@@ -99,34 +102,88 @@ export default function TradingPage() {
     const selectedAssetRef = useRef<Asset | null>(null);
     const candleDataRef = useRef<any[]>([]);
     const hasRealDataRef = useRef<boolean>(false);
+    const assetsRef = useRef<Asset[]>([]);
+    const isDemoRef = useRef<boolean>(false);
+    const reconnectAttemptRef = useRef(0);
+    const handshakeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const initTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const connectRef = useRef<(() => void) | null>(null);
+    const tradeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const messageTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const prevSelectedIdRef = useRef<string | null>(null);
+
+    // Status koneksi turunan: data asli / simulasi demo / lagi nyoba nyambung.
+    const connectionStatus: 'connected' | 'demo' | 'reconnecting' =
+        connected && !isDemo ? 'connected' : isDemo ? 'demo' : 'reconnecting';
+
+    // Pesan toast dengan satu timer bersama, biar pesan lama nggak menimpa yang baru.
+    const showMessage = (text: string, type: 'success' | 'error', duration = 4000) => {
+        if (messageTimerRef.current) clearTimeout(messageTimerRef.current);
+        setMessage({ text, type });
+        messageTimerRef.current = setTimeout(() => {
+            setMessage(null);
+            messageTimerRef.current = null;
+        }, duration);
+    };
+
+    const clearTradeTimeout = () => {
+        if (tradeTimeoutRef.current) {
+            clearTimeout(tradeTimeoutRef.current);
+            tradeTimeoutRef.current = null;
+        }
+    };
+
     useEffect(() => {
         selectedAssetRef.current = selectedAsset;
     }, [selectedAsset]);
 
     useEffect(() => {
+        assetsRef.current = assets;
+    }, [assets]);
+
+    useEffect(() => {
+        isDemoRef.current = isDemo;
+    }, [isDemo]);
+
+    // Bersihkan timer toast + timeout trade saat unmount.
+    useEffect(() => {
+        return () => {
+            if (messageTimerRef.current) clearTimeout(messageTimerRef.current);
+            if (tradeTimeoutRef.current) clearTimeout(tradeTimeoutRef.current);
+        };
+    }, []);
+
+    useEffect(() => {
         try {
             const t = getToken();
             if (!t) {
+                const mockAssets = MOCK_ASSETS.map((a) => ({ ...a }));
                 setIsGuest(true);
                 setToken(null);
+                isDemoRef.current = true;
+                setIsDemo(true);
                 setLoading(false);
-                setAssets(MOCK_ASSETS);
-                setSelectedAsset(MOCK_ASSETS[0]);
+                setAssets(mockAssets);
+                setSelectedAsset(mockAssets[0]);
                 return;
             }
             setToken(t);
             setIsGuest(false);
         } catch (err) {
             console.error('Auth error:', err);
+            const mockAssets = MOCK_ASSETS.map((a) => ({ ...a }));
             setIsGuest(true);
+            isDemoRef.current = true;
+            setIsDemo(true);
             setLoading(false);
-            setAssets(MOCK_ASSETS);
-            setSelectedAsset(MOCK_ASSETS[0]);
+            setAssets(mockAssets);
+            setSelectedAsset(mockAssets[0]);
         }
     }, []);
 
     useEffect(() => {
-        if (selectedAsset) {
+        if (selectedAsset && prevSelectedIdRef.current !== selectedAsset.id) {
+            prevSelectedIdRef.current = selectedAsset.id;
             setLimitPrice(selectedAsset.price.toString());
         }
     }, [selectedAsset]);
@@ -134,167 +191,330 @@ export default function TradingPage() {
     useEffect(() => {
         if (!token || isGuest) return;
 
-        const connectWebSocket = () => {
-            try {
-                const wsUrl = `wss://api.asuma.my.id?token=${token}`;
-                const ws = new WebSocket(wsUrl);
-                wsRef.current = ws;
+        let cancelled = false;
 
-                ws.onopen = () => {
-                    setConnected(true);
-                    setError(null);
-                };
+        // Masuk mode demo: harga simulasi dari MOCK_ASSETS (salinan, konstanta
+        // nggak dimutasi). Kalau sudah demo, jangan reset apa-apa biar simulasi
+        // dan chart yang lagi jalan nggak lompat tiap reconnect gagal.
+        function enterDemoMode() {
+            if (cancelled) return;
+            setLoading(false);
+            if (isDemoRef.current) return;
+            isDemoRef.current = true;
+            setIsDemo(true);
+            const mockAssets = MOCK_ASSETS.map((a) => ({ ...a }));
+            setAssets(mockAssets);
+            const prevId = selectedAssetRef.current?.id;
+            const chosen = mockAssets.find((a) => a.id === prevId) || mockAssets[0];
+            setSelectedAsset(chosen);
+            candleDataRef.current = [];
+            hasRealDataRef.current = false;
+            setPriceDirection('neutral');
+            setChartEpoch((e) => e + 1);
+        }
 
-                ws.onmessage = (event) => {
-                    try {
-                        const data = JSON.parse(event.data);
-                        if (data.type === 'init') {
-                            const assetsData = data.assets || [];
-                            setAssets(assetsData);
-                            setBalance(data.balance || 0);
-                            setPortfolio(data.portfolio || []);
-                            setLoading(false);
+        // Backoff reconnect: 3s, 6s, 12s, 24s, maks 30s. Counter direset
+        // saat init diterima atau user klik "Coba sambung lagi".
+        function scheduleReconnect() {
+            if (cancelled) return;
+            const delay = Math.min(3000 * 2 ** reconnectAttemptRef.current, 30000);
+            reconnectAttemptRef.current += 1;
+            if (reconnectTimeout.current) clearTimeout(reconnectTimeout.current);
+            reconnectTimeout.current = setTimeout(() => {
+                if (!cancelled) connectWebSocket();
+            }, delay);
+        }
 
-                            if (assetsData.length > 0) {
-                                const firstAsset = assetsData[0];
-                                setSelectedAsset(firstAsset);
-                                
-                                if (data.marketData && data.marketData[firstAsset.id]) {
-                                    const marketData = data.marketData[firstAsset.id];
-                                    if (marketData.history && marketData.history.length > 0) {
-                                        const candles = marketData.history.map((h: any) => ({
-                                            time: h.time as UTCTimestamp,
-                                            open: h.open || h.value || 0,
-                                            high: h.high || h.value || 0,
-                                            low: h.low || h.value || 0,
-                                            close: h.close || h.value || 0,
-                                        }));
-                                        candleDataRef.current = candles;
-                                        hasRealDataRef.current = true;
-                                    }
-                                }
-                            }
-                        }
-
-                        if (data.type === 'order_book_update') {
-                            if (data.assetId && data.depth) {
-                                const newPrice = data.depth.lastPrice;
-                                if (newPrice) {
-                                    setAssets(prev => prev.map(asset =>
-                                        asset.id === data.assetId
-                                            ? { ...asset, price: newPrice, volume24h: data.depth.volume24h || asset.volume24h }
-                                            : asset
-                                    ));
-
-                                    const currentSelected = selectedAssetRef.current;
-                                    if (currentSelected?.id === data.assetId) {
-                                        setSelectedAsset(prev => prev ? {
-                                            ...prev,
-                                            price: newPrice,
-                                            high24h: Math.max(prev.high24h || newPrice, newPrice),
-                                            low24h: Math.min(prev.low24h || newPrice, newPrice),
-                                        } : null);
-                                    }
-                                }
-                            }
-                        }
-                        if (data.type === 'new_trade') {
-                            if (data.trades && data.trades.length > 0) {
-                                const newTrades: TradeHistory[] = data.trades.map((t: any) => ({
-                                    id: t.id || Math.random().toString(36).substr(2, 9),
-                                    price: t.price,
-                                    amount: t.amount,
-                                    time: new Date(t.timestamp || Date.now()).toLocaleTimeString('id-ID'),
-                                    side: t.takerSide,
-                                }));
-                                setLastTrades(prev => [...newTrades, ...prev].slice(0, 15));
-                                
-                                const lastTrade = data.trades[data.trades.length - 1];
-                                if (data.assetId && lastTrade) {
-                                    setAssets(prev => prev.map(asset =>
-                                        asset.id === data.assetId
-                                            ? { ...asset, price: lastTrade.price }
-                                            : asset
-                                    ));
-
-                                    const currentSelected = selectedAssetRef.current;
-                                    if (currentSelected?.id === data.assetId) {
-                                        setSelectedAsset(prev => prev ? { ...prev, price: lastTrade.price } : null);
-                                    }
-                                }
-                            }
-                        }
-
-                        if (data.type === 'trade_executed') {
-                            setMessage({
-                                text: `Order ${data.trade?.takerSide === 'buy' ? 'beli' : 'jual'} berhasil dieksekusi!`,
-                                type: 'success',
-                            });
-                            setTimeout(() => setMessage(null), 4000);
-                            setIsTrading(false);
-                            
-                            if (data.portfolio) setPortfolio(data.portfolio);
-                            if (data.balance !== undefined) setBalance(data.balance);
-                        }
-
-                        if (data.type === 'order_placed') {
-                            if (data.order) {
-                                const newOrder: OpenOrder = {
-                                    id: data.order.id,
-                                    symbol: (data.order.assetId || '').toUpperCase(),
-                                    side: data.order.side,
-                                    type: data.order.type,
-                                    price: data.order.price,
-                                    amount: data.order.amount,
-                                    total: data.order.price * data.order.amount,                                    time: new Date(data.order.createdAt || Date.now()).toLocaleTimeString('id-ID'),
-                                };
-                                setOpenOrders(prev => [newOrder, ...prev]);
-                            }
-                            setMessage({ text: 'Order limit berhasil dibuat', type: 'success' });
-                            setTimeout(() => setMessage(null), 4000);
-                            setIsTrading(false);
-                        }
-
-                        if (data.type === 'trade_error') {
-                            setMessage({ text: data.error || 'Trading gagal', type: 'error' });
-                            setTimeout(() => setMessage(null), 4000);
-                            setIsTrading(false);
-                        }
-                    } catch (err) {
-                        console.error('Parse error:', err);
-                    }
-                };
-
-                ws.onclose = () => {
-                    setConnected(false);
-                    if (reconnectTimeout.current) clearTimeout(reconnectTimeout.current);
-                    reconnectTimeout.current = setTimeout(connectWebSocket, 3000);
-                };
-
-                ws.onerror = () => {
-                    setError('Koneksi WebSocket gagal');
-                    ws.close();
-                };
-            } catch (err) {
-                console.error('WebSocket connection error:', err);
-                setError('Gagal terhubung ke server');
-                setLoading(false);
-            }
-        };
-
-        connectWebSocket();
-
-        return () => {
-            if (wsRef.current) {
-                wsRef.current.close();
-                wsRef.current = null;
-            }
+        function connectWebSocket() {
+            if (cancelled) return;
             if (reconnectTimeout.current) {
                 clearTimeout(reconnectTimeout.current);
                 reconnectTimeout.current = null;
             }
+            if (handshakeTimeoutRef.current) clearTimeout(handshakeTimeoutRef.current);
+            if (initTimeoutRef.current) clearTimeout(initTimeoutRef.current);
+
+            // Tutup socket lama (mis. reconnect manual saat socket lagi
+            // connecting) tanpa memicu handler-nya, biar nggak dobel.
+            const oldWs = wsRef.current;
+            if (oldWs && (oldWs.readyState === WebSocket.CONNECTING || oldWs.readyState === WebSocket.OPEN)) {
+                oldWs.onopen = null;
+                oldWs.onmessage = null;
+                oldWs.onclose = null;
+                oldWs.onerror = null;
+                try { oldWs.close(); } catch { /* abaikan */ }
+            }
+            wsRef.current = null;
+
+            let ws: WebSocket;
+            try {
+                ws = new WebSocket(`wss://api.asuma.my.id?token=${token}`);
+            } catch (err) {
+                console.error('WebSocket connection error:', err);
+                enterDemoMode();
+                scheduleReconnect();
+                return;
+            }
+            wsRef.current = ws;
+
+            let opened = false;
+            let initReceived = false;
+            let failureHandled = false;
+
+            // Satu pintu kegagalan: timeout handshake/init, close, error.
+            // Gagal sebelum init -> mode demo. Putus setelah init -> data
+            // terakhir dipertahankan, status "Menyambung ulang".
+            const handleFailure = () => {
+                if (failureHandled) return;
+                failureHandled = true;
+                if (handshakeTimeoutRef.current) clearTimeout(handshakeTimeoutRef.current);
+                if (initTimeoutRef.current) clearTimeout(initTimeoutRef.current);
+                if (wsRef.current === ws) wsRef.current = null;
+                setConnected(false);
+                if (cancelled) return;
+                if (tradeTimeoutRef.current) {
+                    clearTradeTimeout();
+                    setIsTrading(false);
+                    showMessage('Koneksi terputus, order belum tentu terkirim. Cek riwayat dulu sebelum coba lagi.', 'error', 5000);
+                }
+                if (!initReceived) enterDemoMode();
+                scheduleReconnect();
+            };
+
+            const abortSocket = () => {
+                ws.onopen = null;
+                ws.onmessage = null;
+                ws.onclose = null;
+                ws.onerror = null;
+                try { ws.close(); } catch { /* abaikan */ }
+                handleFailure();
+            };
+
+            // Handshake nggak kelar dalam 6 detik -> anggap gagal, masuk demo.
+            handshakeTimeoutRef.current = setTimeout(() => {
+                if (!opened) abortSocket();
+            }, 6000);
+
+            ws.onopen = () => {
+                opened = true;
+                if (handshakeTimeoutRef.current) clearTimeout(handshakeTimeoutRef.current);
+                // Socket kebuka tapi init nggak datang-datang juga dianggap gagal.
+                initTimeoutRef.current = setTimeout(() => {
+                    if (!initReceived) abortSocket();
+                }, 10000);
+            };
+
+            ws.onmessage = (event) => {
+                try {
+                    const data = JSON.parse(event.data);
+
+                    if (data.type === 'init') {
+                        initReceived = true;
+                        if (initTimeoutRef.current) clearTimeout(initTimeoutRef.current);
+                        if (reconnectTimeout.current) clearTimeout(reconnectTimeout.current);
+                        reconnectAttemptRef.current = 0;
+                        isDemoRef.current = false;
+                        setIsDemo(false);
+                        setConnected(true);
+                        const assetsData: Asset[] = data.assets || [];
+                        setAssets(assetsData);
+                        setBalance(data.balance || 0);
+                        setPortfolio(data.portfolio || []);
+                        setLoading(false);
+
+                        if (assetsData.length > 0) {
+                            const prevId = selectedAssetRef.current?.id;
+                            const chosen = assetsData.find((a) => a.id === prevId) || assetsData[0];
+                            setSelectedAsset(chosen);
+
+                            const history = data.marketData?.[chosen.id]?.history;
+                            if (history && history.length > 0) {
+                                candleDataRef.current = history.map((h: any) => ({
+                                    time: h.time as UTCTimestamp,
+                                    open: h.open || h.value || 0,
+                                    high: h.high || h.value || 0,
+                                    low: h.low || h.value || 0,
+                                    close: h.close || h.value || 0,
+                                }));
+                                hasRealDataRef.current = true;
+                            } else {
+                                candleDataRef.current = [];
+                                hasRealDataRef.current = false;
+                            }
+                        } else {
+                            candleDataRef.current = [];
+                            hasRealDataRef.current = false;
+                        }
+                        // Paksa chart gambar ulang pakai data asli, walau aset
+                        // dan timeframe-nya sama kayak pas mode demo.
+                        setChartEpoch((e) => e + 1);
+                        return;
+                    }
+
+                    // Pesan lain baru bermakna setelah init diterima.
+                    if (!initReceived) return;
+
+                    if (data.type === 'order_book_update') {
+                        if (data.assetId && data.depth) {
+                            const newPrice = data.depth.lastPrice;
+                            if (newPrice) {
+                                setAssets(prev => prev.map(asset =>
+                                    asset.id === data.assetId
+                                        ? { ...asset, price: newPrice, volume24h: data.depth.volume24h || asset.volume24h, high24h: Math.max(asset.high24h || newPrice, newPrice), low24h: Math.min(asset.low24h || newPrice, newPrice) }
+                                        : asset
+                                ));
+
+                                const currentSelected = selectedAssetRef.current;
+                                if (currentSelected && currentSelected.id === data.assetId) {
+                                    setPriceDirection(newPrice > currentSelected.price ? 'up' : newPrice < currentSelected.price ? 'down' : 'neutral');
+                                    setSelectedAsset(prev => prev ? {
+                                        ...prev,
+                                        price: newPrice,
+                                        volume24h: data.depth.volume24h || prev.volume24h,
+                                        high24h: Math.max(prev.high24h || newPrice, newPrice),
+                                        low24h: Math.min(prev.low24h || newPrice, newPrice),
+                                    } : null);
+                                }
+                            }
+                        }
+                    }
+
+                    if (data.type === 'new_trade') {
+                        if (data.trades && data.trades.length > 0) {
+                            const newTrades: TradeHistory[] = data.trades.map((t: any) => ({
+                                id: t.id || Math.random().toString(36).substr(2, 9),
+                                price: t.price,
+                                amount: t.amount,
+                                time: new Date(t.timestamp || Date.now()).toLocaleTimeString('id-ID'),
+                                side: t.takerSide,
+                            }));
+                            setLastTrades(prev => [...newTrades, ...prev].slice(0, 15));
+
+                            const lastTrade = data.trades[data.trades.length - 1];
+                            if (data.assetId && lastTrade) {
+                                setAssets(prev => prev.map(asset =>
+                                    asset.id === data.assetId
+                                        ? { ...asset, price: lastTrade.price }
+                                        : asset
+                                ));
+
+                                const currentSelected = selectedAssetRef.current;
+                                if (currentSelected && currentSelected.id === data.assetId) {
+                                    setPriceDirection(lastTrade.price > currentSelected.price ? 'up' : lastTrade.price < currentSelected.price ? 'down' : 'neutral');
+                                    setSelectedAsset(prev => prev ? { ...prev, price: lastTrade.price } : null);
+                                }
+                            }
+                        }
+                    }
+
+                    if (data.type === 'trade_executed') {
+                        clearTradeTimeout();
+                        setIsTrading(false);
+                        showMessage(`Order ${data.trade?.takerSide === 'buy' ? 'beli' : 'jual'} berhasil dieksekusi!`, 'success');
+                        if (data.portfolio) setPortfolio(data.portfolio);
+                        if (data.balance !== undefined) setBalance(data.balance);
+                    }
+
+                    if (data.type === 'order_placed') {
+                        clearTradeTimeout();
+                        setIsTrading(false);
+                        if (data.order) {
+                            const newOrder: OpenOrder = {
+                                id: data.order.id,
+                                symbol: (data.order.assetId || '').toUpperCase(),
+                                side: data.order.side,
+                                type: data.order.type,
+                                price: data.order.price,
+                                amount: data.order.amount,
+                                total: data.order.price * data.order.amount,
+                                time: new Date(data.order.createdAt || Date.now()).toLocaleTimeString('id-ID'),
+                            };
+                            setOpenOrders(prev => [newOrder, ...prev]);
+                        }
+                        showMessage('Order limit berhasil dibuat', 'success');
+                    }
+
+                    if (data.type === 'trade_error') {
+                        clearTradeTimeout();
+                        setIsTrading(false);
+                        showMessage(data.error || 'Trading gagal', 'error');
+                    }
+                } catch (err) {
+                    console.error('Parse error:', err);
+                }
+            };
+
+            ws.onclose = () => {
+                handleFailure();
+            };
+
+            ws.onerror = () => {
+                try {
+                    ws.close();
+                } catch {
+                    handleFailure();
+                }
+            };
+        }
+
+        connectRef.current = connectWebSocket;
+        connectWebSocket();
+
+        return () => {
+            cancelled = true;
+            if (connectRef.current === connectWebSocket) connectRef.current = null;
+            if (reconnectTimeout.current) {
+                clearTimeout(reconnectTimeout.current);
+                reconnectTimeout.current = null;
+            }
+            if (handshakeTimeoutRef.current) clearTimeout(handshakeTimeoutRef.current);
+            if (initTimeoutRef.current) clearTimeout(initTimeoutRef.current);
+            if (wsRef.current) {
+                wsRef.current.onopen = null;
+                wsRef.current.onmessage = null;
+                wsRef.current.onclose = null;
+                wsRef.current.onerror = null;
+                try { wsRef.current.close(); } catch { /* abaikan */ }
+                wsRef.current = null;
+            }
         };
     }, [token, isGuest]);
+
+    // Simulasi harga mode demo/tamu: random walk kecil tiap ~2 detik biar
+    // halaman terasa hidup. Berhenti sendiri begitu data asli masuk.
+    useEffect(() => {
+        if (!isDemo && !isGuest) return;
+        const interval = setInterval(() => {
+            // Init bisa masuk di antara tick; jangan timpa data asli.
+            if (!isDemoRef.current && !isGuest) return;
+            const current = assetsRef.current;
+            if (current.length === 0) return;
+            const selectedId = selectedAssetRef.current?.id;
+            let direction: 'up' | 'down' | 'neutral' | null = null;
+            const next = current.map((asset) => {
+                const pct = (Math.random() - 0.5) * 0.003; // ±0,15%
+                const price = Math.max(1, Math.round(asset.price * (1 + pct)));
+                if (asset.id === selectedId) {
+                    direction = price > asset.price ? 'up' : price < asset.price ? 'down' : 'neutral';
+                }
+                return {
+                    ...asset,
+                    price,
+                    change: Math.round((asset.change + pct * 100) * 100) / 100,
+                    high24h: Math.max(asset.high24h, price),
+                    low24h: Math.min(asset.low24h, price),
+                    volume24h: asset.volume24h + Math.round(asset.volume24h * Math.random() * 0.001),
+                };
+            });
+            assetsRef.current = next;
+            setAssets(next);
+            const selected = next.find((a) => a.id === selectedId);
+            if (selected) setSelectedAsset(selected);
+            if (direction) setPriceDirection(direction);
+        }, 2000);
+        return () => clearInterval(interval);
+    }, [isDemo, isGuest]);
+
     useEffect(() => {
         if (!chartContainerRef.current) return;
 
@@ -412,7 +632,7 @@ export default function TradingPage() {
                 volumeSeriesRef.current = null;
             }
         };
-    }, [selectedAsset?.id, timeframe, resolvedTheme]);
+    }, [selectedAsset?.id, timeframe, resolvedTheme, chartEpoch]);
 
     useEffect(() => {
         if (!candleSeriesRef.current || !volumeSeriesRef.current || !selectedAsset) return;
@@ -454,6 +674,34 @@ export default function TradingPage() {
         updateData(selectedAsset.price);
     }, [selectedAsset?.price]);
 
+    const handleSelectAsset = (asset: Asset) => {
+        if (selectedAsset?.id === asset.id) return;
+        // Reset candle sebelum chart effect jalan, biar chart digambar dari
+        // harga aset yang baru dipilih, bukan sisa aset sebelumnya.
+        candleDataRef.current = [];
+        hasRealDataRef.current = false;
+        setPriceDirection('neutral');
+        setSelectedAsset(asset);
+    };
+
+    const handleTimeframeChange = (tf: string) => {
+        if (tf === timeframe) return;
+        if (isDemo || isGuest) {
+            candleDataRef.current = [];
+            hasRealDataRef.current = false;
+        }
+        setTimeframe(tf);
+    };
+
+    const handleManualReconnect = () => {
+        reconnectAttemptRef.current = 0;
+        if (reconnectTimeout.current) {
+            clearTimeout(reconnectTimeout.current);
+            reconnectTimeout.current = null;
+        }
+        connectRef.current?.();
+    };
+
     const handlePercentClick = (pct: number) => {
         if (!selectedAsset) return;
         if (isBuying) {
@@ -465,43 +713,35 @@ export default function TradingPage() {
         }
     };
 
-const handleTrade = async () => {
-    if (isGuest) {
-        setMessage({ text: 'Login terlebih dahulu untuk trading', type: 'error' });
-        setTimeout(() => setMessage(null), 4000);
-        return;
-    }
-    if (!selectedAsset || !tradeAmount) {
-        setMessage({ text: 'Pilih aset dan masukkan jumlah', type: 'error' });
-        setTimeout(() => setMessage(null), 4000);
-        return;
-    }
-    const amount = parseFloat(tradeAmount);
-    if (isNaN(amount) || amount <= 0) {
-        setMessage({ text: 'Masukkan jumlah yang valid', type: 'error' });
-        setTimeout(() => setMessage(null), 4000);
-        return;
-    }
-    if (orderType === 'limit' && (!limitPrice || parseFloat(limitPrice) <= 0)) {
-        setMessage({ text: 'Masukkan harga limit yang valid', type: 'error' });
-        setTimeout(() => setMessage(null), 4000);
-        return;
-    }
+    const handleTrade = () => {
+        if (isGuest) {
+            showMessage('Login terlebih dahulu untuk trading', 'error');
+            return;
+        }
+        if (isDemo) {
+            showMessage('Mode demo, order nggak dieksekusi.', 'error');
+            return;
+        }
+        if (!selectedAsset || !tradeAmount) {
+            showMessage('Pilih aset dan masukkan jumlah', 'error');
+            return;
+        }
+        const amount = parseFloat(tradeAmount);
+        if (isNaN(amount) || amount <= 0) {
+            showMessage('Masukkan jumlah yang valid', 'error');
+            return;
+        }
+        if (orderType === 'limit' && (!limitPrice || parseFloat(limitPrice) <= 0)) {
+            showMessage('Masukkan harga limit yang valid', 'error');
+            return;
+        }
 
-    setIsTrading(true);
+        const ws = wsRef.current;
+        if (!ws || ws.readyState !== WebSocket.OPEN) {
+            showMessage('Koneksi lagi nggak nyambung, order belum terkirim.', 'error');
+            return;
+        }
 
-    const ws = wsRef.current;
-    
-    setTimeout(() => {
-        setIsTrading(false);
-        setMessage({ 
-            text: 'Request timeout. Periksa koneksi atau coba lagi.', 
-            type: 'error' 
-        });
-        setTimeout(() => setMessage(null), 5000);
-    }, 15000);
-
-    if (ws && ws.readyState === WebSocket.OPEN) {
         const tradeMessage = {
             action: 'trade',
             assetId: selectedAsset.id,
@@ -510,27 +750,31 @@ const handleTrade = async () => {
             price: orderType === 'limit' ? parseFloat(limitPrice) : undefined,
             amount: amount,
         };
-        
+
         try {
             ws.send(JSON.stringify(tradeMessage));
         } catch (err) {
-            setIsTrading(false);
-            setMessage({ text: 'Gagal mengirim order', type: 'error' });
-            setTimeout(() => setMessage(null), 4000);
+            console.error('Send trade error:', err);
+            showMessage('Gagal mengirim order', 'error');
+            return;
         }
-    } else {
-        setIsTrading(false);
-        setMessage({ text: 'Koneksi WebSocket belum siap', type: 'error' });
-        setTimeout(() => setMessage(null), 4000);
-    }
 
-    setTradeAmount('');
-};
+        // Terkirim: baru kosongkan jumlah dan pasang timeout respons 15 detik.
+        // Timeout dibersihkan saat trade_executed/order_placed/trade_error
+        // diterima, jadi nggak akan menimpa hasil yang sudah datang.
+        setTradeAmount('');
+        setIsTrading(true);
+        clearTradeTimeout();
+        tradeTimeoutRef.current = setTimeout(() => {
+            tradeTimeoutRef.current = null;
+            setIsTrading(false);
+            showMessage('Request timeout. Periksa koneksi atau coba lagi.', 'error', 5000);
+        }, 15000);
+    };
 
     const cancelOrder = (id: string) => {
         setOpenOrders(prev => prev.filter(o => o.id !== id));
-        setMessage({ text: 'Order berhasil dibatalkan', type: 'success' });
-        setTimeout(() => setMessage(null), 4000);
+        showMessage('Order berhasil dibatalkan', 'success');
     };
 
     const estimatedTotal = useMemo(() => {
@@ -570,7 +814,7 @@ const handleTrade = async () => {
     return (
         <div className="min-h-screen bg-[var(--bg)] text-[var(--text)] transition-colors duration-300">
             {message && (
-                <div className={`fixed top-20 right-4 z-50 px-4 py-3 rounded-lg shadow-lg text-sm font-medium${
+                <div className={`fixed top-20 right-4 z-50 px-4 py-3 rounded-lg shadow-lg text-sm font-medium ${
                     message.type === 'success' ? 'bg-[#0ecb81] text-white' : 'bg-[#f6465d] text-white'
                 }`}>
                     {message.text}
@@ -582,7 +826,7 @@ const handleTrade = async () => {
                         <ArrowLeft className="w-5 h-5" />
                     </Link>
                     <div className="flex items-center gap-3">
-                        <div className={`p-1.5 rounded-lg${getAssetColor(selectedAsset?.id)}bg-[var(--surface-hover)]`}>
+                        <div className={`p-1.5 rounded-lg ${getAssetColor(selectedAsset?.id)} bg-[var(--surface-hover)]`}>
                             <TrendingUp className="w-5 h-5" />
                         </div>
                         <div>
@@ -593,47 +837,74 @@ const handleTrade = async () => {
                         </div>
                     </div>
                 </div>
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-3 sm:gap-4">
                     <ThemeToggle />
-                    {isGuest ? (
+                    <div className="flex items-center gap-2 text-sm">
+                        <span className={`w-2 h-2 rounded-full ${connectionStatus === 'connected' ? 'bg-green-500' : connectionStatus === 'demo' ? 'bg-amber-500' : 'bg-[var(--muted)] animate-pulse'}`} />
+                        <span className={connectionStatus === 'demo' ? 'text-amber-500 font-medium' : 'text-[var(--muted)]'}>
+                            {connectionStatus === 'connected' ? 'Terhubung' : connectionStatus === 'demo' ? 'Mode demo' : 'Menyambung ulang'}
+                        </span>
+                    </div>
+                    {isGuest && (
                         <button onClick={() => router.push('/login')} className="px-4 py-2 bg-[#2563EB] text-white text-sm font-semibold rounded-lg hover:bg-[#1D4ED8] transition-colors flex items-center gap-2">
                             <LogIn className="w-4 h-4" /> Login
                         </button>
-                    ) : (
-                        <div className="flex items-center gap-2 text-sm">
-                            <span className={`w-2 h-2 rounded-full${connected ? 'bg-green-500' : 'bg-red-500'}`} />
-                            <span className="text-[var(--muted)]">{connected ? 'Connected' : 'Disconnected'}</span>
-                        </div>
                     )}
                 </div>
             </div>
 
+            {isDemo && !isGuest && (
+                <div className="max-w-[1600px] mx-auto px-4 pt-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3">
+                        <p className="flex items-center gap-2 text-sm text-[var(--text)]">
+                            <AlertTriangle className="w-4 h-4 shrink-0 text-amber-500" />
+                            Mode demo — server trading lagi nggak nyambung, ini harga simulasi.
+                        </p>
+                        <button onClick={handleManualReconnect} className="inline-flex items-center gap-2 rounded-lg bg-[#2563EB] px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8]">
+                            <RefreshCw className="w-3.5 h-3.5" /> Coba sambung lagi
+                        </button>
+                    </div>
+                </div>
+            )}
+
             <div className="max-w-[1600px] mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
                 <div className="lg:col-span-9 space-y-4">
                     <div className="bg-[var(--surface)] rounded-xl border border-[var(--border)] p-4">
+                        <div className="flex flex-wrap gap-2 mb-4">
+                            {assets.map((asset) => (
+                                <button
+                                    key={asset.id}
+                                    onClick={() => handleSelectAsset(asset)}
+                                    className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${selectedAsset?.id === asset.id ? 'bg-[#2563EB] text-white' : 'bg-[var(--surface-hover)] text-[var(--muted)] hover:text-[var(--text)]'}`}
+                                >
+                                    {asset.symbol}
+                                    <span className="ml-2 font-normal opacity-80">Rp {formatPrice(asset.price)}</span>
+                                </button>
+                            ))}
+                        </div>
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-4">
                             <div className="flex items-baseline gap-3">
-                                <div className={`text-3xl font-bold transition-colors duration-300${
+                                <div className={`text-3xl font-bold transition-colors duration-300 ${
                                     priceDirection === 'up' ? 'text-[#0ecb81]' : priceDirection === 'down' ? 'text-[#f6465d]' : 'text-[var(--text)]'
                                 }`}>
                                     Rp {formatPrice(selectedAsset?.price)}
                                 </div>
-                                <div className={`flex items-center gap-1 text-sm font-medium${selectedAsset && selectedAsset.change >= 0 ? 'text-[#0ecb81]' : 'text-[#f6465d]'}`}>
+                                <div className={`flex items-center gap-1 text-sm font-medium ${selectedAsset && selectedAsset.change >= 0 ? 'text-[#0ecb81]' : 'text-[#f6465d]'}`}>
                                     {selectedAsset && selectedAsset.change >= 0 ? <ArrowUp className="w-4 h-4" /> : <ArrowDown className="w-4 h-4" />}
-                                    {Math.abs(selectedAsset?.change || 0)}%
+                                    {Math.abs(selectedAsset?.change || 0).toFixed(2)}%
                                 </div>
                             </div>
                             <div className="flex gap-6 text-xs">
-                                <div><span className="text-[var(--muted)] block">24h High</span><span className="font-semibold">Rp {formatPrice(selectedAsset?.high24h)}</span></div>                                <div><span className="text-[var(--muted)] block">24h Low</span><span className="font-semibold">Rp {formatPrice(selectedAsset?.low24h)}</span></div>
-                                <div><span className="text-[var(--muted)] block">24h Volume</span><span className="font-semibold">{selectedAsset ? (selectedAsset.volume24h / 1000000).toFixed(1) + 'M' : '0'}</span></div>
+                                <div><span className="text-[var(--muted)] block">Tertinggi 24j</span><span className="font-semibold">Rp {formatPrice(selectedAsset?.high24h)}</span></div>                                <div><span className="text-[var(--muted)] block">Terendah 24j</span><span className="font-semibold">Rp {formatPrice(selectedAsset?.low24h)}</span></div>
+                                <div><span className="text-[var(--muted)] block">Volume 24j</span><span className="font-semibold">{selectedAsset ? (selectedAsset.volume24h / 1000000).toFixed(1) + 'M' : '0'}</span></div>
                             </div>
                             <div className="flex bg-[var(--surface-hover)] rounded-lg p-1">
                                 {TIMEFRAMES.map((tf) => (
                                     <button
                                         key={tf}
-                                        onClick={() => setTimeframe(tf)}
-                                        className={`px-3 py-1 text-xs font-semibold rounded-md transition-all${
-                                            timeframe === tf ? 'bg-[var(--surface-hover)] text-[var(--text)] shadow-sm' : 'text-[var(--muted)] hover:text-[var(--muted)]'
+                                        onClick={() => handleTimeframeChange(tf)}
+                                        className={`px-3 py-1 text-xs font-semibold rounded-md transition-all ${
+                                            timeframe === tf ? 'bg-[#2563EB] text-white shadow-sm' : 'text-[var(--muted)] hover:text-[var(--text)]'
                                         }`}
                                     >
                                         {tf}
@@ -647,13 +918,13 @@ const handleTrade = async () => {
                     {!isGuest && (
                         <div className="bg-[var(--surface)] rounded-xl border border-[var(--border)] p-4">
                             <div className="flex gap-4 mb-4 border-b border-[var(--border)] pb-4">
-                                <button onClick={() => setIsBuying(true)} className={`flex-1 py-2 text-center font-bold rounded-lg transition-all${isBuying ? 'bg-[#0ecb81]/10 text-[#0ecb81]' : 'text-[var(--muted)]'}`}>Beli</button>
-                                <button onClick={() => setIsBuying(false)} className={`flex-1 py-2 text-center font-bold rounded-lg transition-all${!isBuying ? 'bg-[#f6465d]/10 text-[#f6465d]' : 'text-[var(--muted)]'}`}>Jual</button>
+                                <button onClick={() => setIsBuying(true)} className={`flex-1 py-2 text-center font-bold rounded-lg transition-all ${isBuying ? 'bg-[#0ecb81]/10 text-[#0ecb81]' : 'text-[var(--muted)]'}`}>Beli</button>
+                                <button onClick={() => setIsBuying(false)} className={`flex-1 py-2 text-center font-bold rounded-lg transition-all ${!isBuying ? 'bg-[#f6465d]/10 text-[#f6465d]' : 'text-[var(--muted)]'}`}>Jual</button>
                             </div>
 
                             <div className="flex gap-2 mb-4">
-                                <button onClick={() => setOrderType('market')} className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-all${orderType === 'market' ? 'bg-[#2563EB] text-white' : 'text-[var(--muted)]'}`}>Market</button>
-                                <button onClick={() => setOrderType('limit')} className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-all${orderType === 'limit' ? 'bg-[#2563EB] text-white' : 'text-[var(--muted)]'}`}>Limit</button>
+                                <button onClick={() => setOrderType('market')} className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-all ${orderType === 'market' ? 'bg-[#2563EB] text-white' : 'text-[var(--muted)]'}`}>Market</button>
+                                <button onClick={() => setOrderType('limit')} className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-all ${orderType === 'limit' ? 'bg-[#2563EB] text-white' : 'text-[var(--muted)]'}`}>Limit</button>
                             </div>
 
                             <div className="space-y-4">
@@ -683,7 +954,7 @@ const handleTrade = async () => {
                                     </div>
                                 </div>
 
-                                <button onClick={handleTrade} disabled={isTrading || !selectedAsset} className={`w-full py-3.5 rounded-lg font-bold text-white transition-all disabled:opacity-50${isBuying ? 'bg-[#0ecb81] hover:bg-[#0ecb81]/90' : 'bg-[#f6465d] hover:bg-[#f6465d]/90'}`}>
+                                <button onClick={handleTrade} disabled={isTrading || !selectedAsset} className={`w-full py-3.5 rounded-lg font-bold text-white transition-all disabled:opacity-50 ${isBuying ? 'bg-[#0ecb81] hover:bg-[#0ecb81]/90' : 'bg-[#f6465d] hover:bg-[#f6465d]/90'}`}>
                                     {isTrading ? <Loader2 className="w-5 h-5 animate-spin mx-auto" /> : `Konfirmasi ${isBuying ? 'Pembelian' : 'Penjualan'}`}
                                 </button>
                             </div>
@@ -703,8 +974,8 @@ const handleTrade = async () => {
                     {!isGuest && (
                         <div className="bg-[var(--surface)] rounded-xl border border-[var(--border)] overflow-hidden">
                             <div className="flex border-b border-[var(--border)]">
-                                <button onClick={() => setActiveTab('open')} className={`flex-1 py-3 text-sm font-semibold transition-colors${activeTab === 'open' ? 'text-[var(--accent-text)] border-b-2 border-[#2563EB]' : 'text-[var(--muted)]'}`}>Open Orders ({openOrders.length})</button>
-                                <button onClick={() => setActiveTab('history')} className={`flex-1 py-3 text-sm font-semibold transition-colors${activeTab === 'history' ? 'text-[var(--accent-text)] border-b-2 border-[#2563EB]' : 'text-[var(--muted)]'}`}>Trade History</button>
+                                <button onClick={() => setActiveTab('open')} className={`flex-1 py-3 text-sm font-semibold transition-colors ${activeTab === 'open' ? 'text-[var(--accent-text)] border-b-2 border-[#2563EB]' : 'text-[var(--muted)]'}`}>Order Terbuka ({openOrders.length})</button>
+                                <button onClick={() => setActiveTab('history')} className={`flex-1 py-3 text-sm font-semibold transition-colors ${activeTab === 'history' ? 'text-[var(--accent-text)] border-b-2 border-[#2563EB]' : 'text-[var(--muted)]'}`}>Riwayat Transaksi</button>
                             </div>
                             <div className="p-4">
                                 {activeTab === 'open' && (
@@ -715,7 +986,7 @@ const handleTrade = async () => {
                                             {openOrders.map((order) => (
                                                 <div key={order.id} className="flex items-center justify-between p-3 bg-[var(--surface)] rounded-lg text-sm">
                                                     <div className="flex items-center gap-3">
-                                                        <span className={`font-bold px-2 py-0.5 rounded text-xs${order.side === 'buy' ? 'bg-[#0ecb81]/10 text-[#0ecb81]' : 'bg-[#f6465d]/10 text-[#f6465d]'}`}>
+                                                        <span className={`font-bold px-2 py-0.5 rounded text-xs ${order.side === 'buy' ? 'bg-[#0ecb81]/10 text-[#0ecb81]' : 'bg-[#f6465d]/10 text-[#f6465d]'}`}>
                                                             {order.side === 'buy' ? 'BUY' : 'SELL'}
                                                         </span>
                                                         <div>
@@ -750,7 +1021,7 @@ const handleTrade = async () => {
                                 const basePrice = selectedAsset?.price || 0;
                                 const price = basePrice + (i + 1) * basePrice * 0.001;
                                 return (
-                                    <div key={`ask-${i}`} className="flex justify-between px-3 py-1 text-xs hover:bg-[var(--surface-hover)] cursor-pointer relative">
+                                    <div key={`ask- ${i}`} className="flex justify-between px-3 py-1 text-xs hover:bg-[var(--surface-hover)] cursor-pointer relative">
                                         <div className="absolute right-0 top-0 bottom-0 bg-[#f6465d]/10" style={{ width: `${Math.random() * 60 + 10}%` }} />
                                         <span className="text-[#f6465d] relative z-10">{formatPrice(price)}</span>
                                         <span className="text-[var(--muted)] relative z-10">{(Math.random() * 2).toFixed(4)}</span>
@@ -768,7 +1039,7 @@ const handleTrade = async () => {
                                 const basePrice = selectedAsset?.price || 0;
                                 const price = basePrice - (i + 1) * basePrice * 0.001;
                                 return (
-                                    <div key={`bid-${i}`} className="flex justify-between px-3 py-1 text-xs hover:bg-[var(--surface-hover)] cursor-pointer relative">
+                                    <div key={`bid- ${i}`} className="flex justify-between px-3 py-1 text-xs hover:bg-[var(--surface-hover)] cursor-pointer relative">
                                         <div className="absolute right-0 top-0 bottom-0 bg-[#0ecb81]/10" style={{ width: `${Math.random() * 60 + 10}%` }} />
                                         <span className="text-[#0ecb81] relative z-10">{formatPrice(price)}</span>
                                         <span className="text-[var(--muted)] relative z-10">{(Math.random() * 2).toFixed(4)}</span>                                    </div>
@@ -779,7 +1050,7 @@ const handleTrade = async () => {
 
                     <div className="bg-[var(--surface)] rounded-xl border border-[var(--border)] overflow-hidden">
                         <div className="p-3 border-b border-[var(--border)] text-xs font-semibold text-[var(--muted)] flex items-center gap-2">
-                            <Activity className="w-3 h-3" /> Last Trades
+                            <Activity className="w-3 h-3" /> Transaksi Terakhir
                         </div>
                         <div className="max-h-[200px] overflow-y-auto">
                             {lastTrades.length === 0 ? (
@@ -817,7 +1088,7 @@ const handleTrade = async () => {
                                                     <span className="font-bold text-sm">{p.symbol}</span>
                                                     <span className="text-xs text-[var(--muted)]">{p.amount.toFixed(4)}</span>
                                                 </div>
-                                                <div className={`text-xs font-medium${pnl >= 0 ? 'text-[#0ecb81]' : 'text-[#f6465d]'}`}>
+                                                <div className={`text-xs font-medium ${pnl >= 0 ? 'text-[#0ecb81]' : 'text-[#f6465d]'}`}>
                                                     {pnl >= 0 ? '+' : ''}{pnlPercent.toFixed(2)}% (Rp {pnl.toLocaleString('id-ID')})
                                                 </div>
                                             </div>                                            <span className="font-medium text-sm">Rp {currentValue.toLocaleString('id-ID')}</span>

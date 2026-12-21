@@ -1,25 +1,60 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { 
-  Bot, 
-  QrCode, 
-  MessageSquare, 
-  Settings, 
-  RefreshCw, 
-  Power, 
-  Key, 
-  CheckCircle, 
-  AlertTriangle, 
-  Hash, 
-  Sparkles,
+import {
+  Bot,
+  QrCode,
+  RefreshCw,
+  Power,
+  Key,
+  CheckCircle,
+  Hash,
   Smartphone,
-  Check,
-  Send,
   Sliders,
-  BellRing
 } from 'lucide-react';
+
+const display = 'font-[family-name:var(--font-archivo)]';
+const mono = 'font-[family-name:var(--font-jetbrains)]';
+const focusRing =
+  'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)]';
+const card = 'rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6';
+
+function Toggle({
+  label,
+  description,
+  value,
+  onChange,
+}: {
+  label: string;
+  description: string;
+  value: boolean;
+  onChange: (next: boolean) => void;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-4 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4">
+      <div className="min-w-0 space-y-0.5">
+        <span className="block text-sm font-semibold text-[var(--text)]">{label}</span>
+        <span className="block text-xs leading-relaxed text-[var(--muted)]">{description}</span>
+      </div>
+      <button
+        type="button"
+        aria-pressed={value}
+        aria-label={label}
+        onClick={() => onChange(!value)}
+        className={`relative flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${focusRing} ${
+          value ? 'bg-[#2563EB] hover:bg-[#1D4ED8]' : 'bg-[var(--border)] hover:bg-[var(--border-hover)]'
+        }`}
+      >
+        <motion.span
+          layout
+          className="absolute mx-1 h-5 w-5 rounded-full bg-white"
+          animate={{ x: value ? 20 : 0 }}
+        />
+      </button>
+    </div>
+  );
+}
 
 export default function BotConfigPage() {
   const [connectionStatus, setConnectionStatus] = useState<'disconnected' | 'connecting' | 'connected'>('disconnected');
@@ -29,7 +64,7 @@ export default function BotConfigPage() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [qrLoaded, setQrLoaded] = useState(false);
 
-  // Bot configuration settings
+  // Pengaturan bot (masih contoh tampilan, belum tersimpan ke server)
   const [prefix, setPrefix] = useState('!');
   const [autoDownloader, setAutoDownloader] = useState(true);
   const [welcomeMessage, setWelcomeMessage] = useState(true);
@@ -37,13 +72,13 @@ export default function BotConfigPage() {
 
   const startConnecting = () => {
     if (pairingMethod === 'code' && !phoneNumber) {
-      alert('Please enter your WhatsApp phone number first.');
+      alert('Isi nomor WhatsApp kamu dulu ya.');
       return;
     }
-    
+
     setIsGenerating(true);
     setConnectionStatus('connecting');
-    
+
     setTimeout(() => {
       setIsGenerating(false);
       if (pairingMethod === 'code') {
@@ -70,206 +105,238 @@ export default function BotConfigPage() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-8 w-full pb-20">
-      {/* Header */}
-      <motion.div 
+    <div className="w-full space-y-6 pb-10">
+      <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[var(--border)] pb-6"
+        className="flex flex-col gap-4 border-b border-[var(--border)] pb-6 md:flex-row md:items-center md:justify-between"
       >
         <div>
-          <h1 className="text-3xl tracking-tight font-bold flex items-center gap-2.5">
-            <Bot className="w-8 h-8 text-[var(--text)]" />
-            WhatsApp Bot Settings
+          <h1 className={`${display} flex items-center gap-2.5 text-2xl font-bold tracking-tight text-[var(--text)] md:text-3xl`}>
+            <Bot className="h-6 w-6 shrink-0 text-[var(--accent-text)]" />
+            Bot WhatsApp
           </h1>
-          <p className="text-[var(--muted)] mt-2">
-            Link and configure your Asuma Bot session
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--muted)]">
+            Atur sesi bot kamu di sini. Bagian tautkan perangkat di halaman ini masih
+            simulasi, jadi belum nyambung ke WhatsApp beneran.
           </p>
         </div>
-        
+
         <div className="flex items-center gap-3">
           {connectionStatus === 'connected' && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-sm font-semibold border border-emerald-500/20">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              Connected
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              Terhubung (simulasi)
             </span>
           )}
           {connectionStatus === 'connecting' && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 text-sm font-semibold border border-amber-500/20">
-              <span className="w-2 h-2 rounded-full bg-amber-500 animate-bounce" />
-              Pairing Pending
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-sm font-semibold text-amber-700 dark:text-amber-400">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-amber-500" />
+              Menunggu tautan
             </span>
           )}
           {connectionStatus === 'disconnected' && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--surface-hover)] text-[var(--muted)] text-sm font-semibold border border-[var(--border)]">
-              <span className="w-2 h-2 rounded-full bg-[var(--surface-hover)]" />
-              Disconnected
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm font-semibold text-[var(--muted)]">
+              <span className="h-2 w-2 rounded-full bg-[var(--muted)]" />
+              Belum terhubung
             </span>
           )}
         </div>
       </motion.div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Left: Device Linking Card */}
-        <motion.div 
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <motion.div
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="lg:col-span-2 space-y-6"
+          className="space-y-6 lg:col-span-2"
         >
-          <div className="p-8 rounded-3xl border border-[var(--border)] bg-[var(--surface)] shadow-sm relative overflow-hidden">
-            <h2 className="text-xl font-bold mb-2 flex items-center gap-2">
-              <Smartphone className="w-5 h-5 text-[var(--text)]" />
-              Link Device
+          <div className={card}>
+            <h2 className={`${display} flex items-center gap-2 text-lg font-bold text-[var(--text)]`}>
+              <Smartphone className="h-5 w-5 text-[var(--accent-text)]" />
+              Tautkan perangkat
             </h2>
-            <p className="text-[var(--muted)] text-sm mb-6">
-              Connect your WhatsApp number to Asuma Bot using a QR code or pairing code.
+            <p className="mb-6 mt-1.5 text-sm leading-relaxed text-[var(--muted)]">
+              Pilih caranya: pindai kode QR atau masukkan kode pairing. Dua-duanya
+              masih contoh tampilan di halaman ini.
             </p>
 
             <AnimatePresence mode="wait">
               {connectionStatus === 'disconnected' && (
-                <motion.div 
+                <motion.div
                   key="disconnected"
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
                   className="space-y-6"
                 >
-                  <div className="flex p-1 bg-[var(--surface)] rounded-xl relative w-fit">
-                    <button 
+                  <div className="grid w-full max-w-md grid-cols-2 gap-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-1">
+                    <button
+                      type="button"
+                      aria-pressed={pairingMethod === 'qr'}
                       onClick={() => setPairingMethod('qr')}
-                      className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all relative z-10${pairingMethod === 'qr' ? 'text-[var(--text)]' : 'text-[var(--muted)]'}`}
+                      className={`flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors ${focusRing} ${
+                        pairingMethod === 'qr'
+                          ? 'bg-[#2563EB] text-white hover:bg-[#1D4ED8]'
+                          : 'text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]'
+                      }`}
                     >
-                      <QrCode className="w-4 h-4" /> QR Code
+                      <QrCode className="h-4 w-4 shrink-0" /> Kode QR
                     </button>
-                    <button 
+                    <button
+                      type="button"
+                      aria-pressed={pairingMethod === 'code'}
                       onClick={() => setPairingMethod('code')}
-                      className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all relative z-10${pairingMethod === 'code' ? 'text-[var(--text)]' : 'text-[var(--muted)]'}`}
+                      className={`flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors ${focusRing} ${
+                        pairingMethod === 'code'
+                          ? 'bg-[#2563EB] text-white hover:bg-[#1D4ED8]'
+                          : 'text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]'
+                      }`}
                     >
-                      <Key className="w-4 h-4" /> Pairing Code
+                      <Key className="h-4 w-4 shrink-0" /> Kode pairing
                     </button>
-                    <motion.div 
-                      layoutId="pairing-pill" 
-                      className="absolute inset-y-1 bg-[var(--surface-hover)] rounded-lg shadow-sm border border-[var(--border)] z-0"
-                      animate={{
-                        left: pairingMethod === 'qr' ? '4px' : '108px',
-                        width: pairingMethod === 'qr' ? '100px' : '122px'
-                      }}
-                      transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-                    />
                   </div>
 
                   {pairingMethod === 'code' && (
-                    <motion.div 
+                    <motion.div
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: 'auto' }}
-                      className="space-y-3"
+                      className="space-y-2"
                     >
-                      <label className="text-sm font-semibold text-[var(--muted)] block">Phone Number</label>
-                      <div className="flex gap-3 max-w-md">
-                        <input 
-                          type="text" 
-                          placeholder="Convert: 628123456789" 
-                          value={phoneNumber}
-                          onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, ''))}
-                          className="flex-1 px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] focus:bg-[var(--surface)] focus:ring-2 focus:ring-[#2563EB] outline-none transition-all text-sm font-mono"
-                        />
-                      </div>
+                      <label htmlFor="bot-phone" className="block text-sm font-semibold text-[var(--text)]">
+                        Nomor WhatsApp
+                      </label>
+                      <input
+                        id="bot-phone"
+                        type="tel"
+                        inputMode="numeric"
+                        autoComplete="tel"
+                        placeholder="628123456789"
+                        value={phoneNumber}
+                        onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, ''))}
+                        className={`${mono} h-12 w-full max-w-md rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 text-sm text-[var(--text)] outline-none transition-colors placeholder:text-[var(--muted)] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]`}
+                      />
+                      <p className="text-xs text-[var(--muted)]">
+                        Format internasional tanpa tanda +, contohnya 62812xxxxxxx.
+                      </p>
                     </motion.div>
                   )}
 
-                  <button 
+                  <button
+                    type="button"
                     onClick={startConnecting}
                     disabled={isGenerating}
-                    className="h-12 px-6 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+                    className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-6 font-semibold text-white transition-colors hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto ${focusRing}`}
                   >
-                    {isGenerating ? 'Generating...' : 'Start Connecting'}
+                    {isGenerating ? 'Menyiapkan...' : 'Mulai tautkan (simulasi)'}
                   </button>
                 </motion.div>
               )}
 
               {connectionStatus === 'connecting' && (
-                <motion.div 
+                <motion.div
                   key="connecting"
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
-                  className="flex flex-col items-center justify-center text-center p-6 border border-[var(--border)] rounded-3xl bg-[var(--surface)]"
+                  className="flex flex-col items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg)] p-6 text-center"
                 >
                   {pairingMethod === 'qr' ? (
-                    <div className="space-y-6 flex flex-col items-center">
-                      <div className="relative w-48 h-48 bg-[#2563EB] border border-[var(--border)] rounded-2xl flex items-center justify-center p-3 shadow-md group overflow-hidden">
+                    <div className="flex flex-col items-center space-y-6">
+                      <div className="group relative flex h-48 w-48 items-center justify-center overflow-hidden rounded-xl border border-[var(--border)] bg-white p-3">
                         {qrLoaded ? (
                           <>
-                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=asuma-bot-premium-setup-2026" alt="QR Code" className="w-full h-full" />
-                            <div className="absolute inset-0 bg-[var(--surface)] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                              <span className="text-xs bg-[#2563EB] text-white w-fit px-2 py-1 rounded shadow-sm flex items-center gap-1 font-bold"><RefreshCw className="w-3 h-3 animate-spin" /> Live Sync</span>
+                            {/* QR contoh buat simulasi tampilan */}
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=asuma-bot-premium-setup-2026"
+                              alt="Kode QR contoh (simulasi)"
+                              className="h-full w-full"
+                            />
+                            <div className="absolute inset-0 flex items-center justify-center bg-black/60 opacity-0 transition-opacity group-hover:opacity-100">
+                              <span className="flex items-center gap-1.5 rounded-lg bg-black/60 px-2.5 py-1.5 text-xs font-bold text-white">
+                                <RefreshCw className="h-3.5 w-3.5" /> QR simulasi
+                              </span>
                             </div>
                           </>
                         ) : (
-                          <RefreshCw className="w-8 h-8 text-[var(--muted)] animate-spin" />
+                          <RefreshCw className="h-8 w-8 animate-spin text-neutral-500" />
                         )}
                       </div>
                       <div className="max-w-md space-y-2">
-                        <p className="font-bold text-sm">Scan QR Code from WhatsApp</p>
-                        <p className="text-xs text-[var(--muted)] leading-relaxed">
-                          Open WhatsApp on your phone, go to Menu or Settings &gt; Linked Devices &gt; Link a Device, and point your camera at this screen.
+                        <p className="text-sm font-bold text-[var(--text)]">Pindai kode QR dari WhatsApp</p>
+                        <p className="text-xs leading-relaxed text-[var(--muted)]">
+                          Biasanya caranya: buka WhatsApp, masuk ke Menu atau Pengaturan
+                          &gt; Perangkat tertaut &gt; Tautkan perangkat, lalu arahkan kamera
+                          ke layar ini. QR di atas cuma contoh, jadi belum bisa dipakai
+                          menautkan beneran.
                         </p>
                       </div>
                     </div>
                   ) : (
-                    <div className="space-y-6 flex flex-col items-center w-full">
-                      <div className="h-16 px-8 rounded-2xl bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center font-mono text-2xl font-black tracking-widest text-[var(--text)] shadow-inner">
+                    <div className="flex w-full flex-col items-center space-y-6">
+                      <div
+                        className={`${mono} flex h-16 max-w-full items-center justify-center overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--surface)] px-6 text-2xl font-bold tracking-[0.2em] text-[var(--text)] sm:px-8`}
+                      >
                         {pairingCode || '--------'}
                       </div>
                       <div className="max-w-md space-y-2">
-                        <p className="font-bold text-sm">Enter Pairing Code on WhatsApp</p>
-                        <p className="text-xs text-[var(--muted)] leading-relaxed">
-                          Go to Linked Devices on your mobile app, select &quot;Link with phone number instead&quot;, and enter this 8-digit code.
+                        <p className="text-sm font-bold text-[var(--text)]">Masukkan kode pairing di WhatsApp</p>
+                        <p className="text-xs leading-relaxed text-[var(--muted)]">
+                          Biasanya caranya: buka Perangkat tertaut di WhatsApp, pilih
+                          &quot;Tautkan dengan nomor telepon&quot;, lalu masukkan kode
+                          8 karakter ini. Kode di atas cuma contoh simulasi.
                         </p>
                       </div>
                     </div>
                   )}
 
-                  <div className="flex gap-3 mt-8">
-                    <button 
+                  <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+                    <button
+                      type="button"
                       onClick={simulateConnected}
-                      className="h-10 px-6 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm transition-all"
+                      disabled={isGenerating}
+                      className={`min-h-11 rounded-lg bg-emerald-600 px-6 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`}
                     >
-                      Simulate Link Success
+                      {isGenerating ? 'Memproses...' : 'Simulasikan berhasil'}
                     </button>
-                    <button 
+                    <button
+                      type="button"
                       onClick={disconnectBot}
-                      className="h-10 px-6 rounded-lg border border-[var(--border)] text-[var(--muted)] font-medium text-sm hover:bg-[var(--surface-hover)] transition-colors"
+                      className={`min-h-11 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-6 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)] ${focusRing}`}
                     >
-                      Cancel
+                      Batal
                     </button>
                   </div>
                 </motion.div>
               )}
 
               {connectionStatus === 'connected' && (
-                <motion.div 
+                <motion.div
                   key="connected"
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
-                  className="p-6 rounded-2xl border border-emerald-500/30 dark:border-emerald-950/50 bg-emerald-500/5 flex flex-col sm:flex-row items-center sm:items-start gap-4"
+                  className="flex flex-col items-center gap-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-6 sm:flex-row sm:items-start"
                 >
-                  <div className="w-12 h-12 rounded-full bg-emerald-500/15 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
-                    <CheckCircle className="w-6 h-6" />
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">
+                    <CheckCircle className="h-6 w-6" />
                   </div>
-                  <div className="flex-1 text-center sm:text-left space-y-2">
-                    <h3 className="font-bold text-emerald-600 dark:text-emerald-400">Connection Established</h3>
-                    <p className="text-sm text-emerald-500/90 leading-relaxed">
-                      Your WhatsApp application has successfully connected to Asuma server instance. Active commands and listeners are fully operational.
+                  <div className="flex-1 space-y-2 text-center sm:text-left">
+                    <h3 className="font-bold text-emerald-700 dark:text-emerald-400">
+                      Kelihatannya sudah terhubung (simulasi)
+                    </h3>
+                    <p className="text-sm leading-relaxed text-[var(--muted)]">
+                      Ini status contoh di halaman ini saja, bukan sesi WhatsApp asli.
+                      Jadi perintah bot belum jalan dari sini.
                     </p>
                     <div className="pt-2">
-                      <button 
+                      <button
+                        type="button"
                         onClick={disconnectBot}
-                        className="h-9 px-4 rounded-lg bg-red-650 hover:bg-red-700 text-white text-xs font-semibold flex items-center gap-1.5 justify-center"
+                        className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-red-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-red-700 ${focusRing}`}
                       >
-                        <Power className="w-3.5 h-3.5" /> Disconnect Bot
+                        <Power className="h-4 w-4" /> Putuskan bot
                       </button>
                     </div>
                   </div>
@@ -279,97 +346,64 @@ export default function BotConfigPage() {
           </div>
         </motion.div>
 
-        {/* Right SIDE: Configuration panel */}
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
           className="space-y-6"
         >
-          <div className="p-8 rounded-3xl border border-[var(--border)] bg-[var(--surface)] shadow-sm space-y-6">
-            <h2 className="text-xl font-bold flex items-center gap-2">
-              <Sliders className="w-5 h-5" />
-              Bot Config
+          <div className={`${card} space-y-6`}>
+            <h2 className={`${display} flex items-center gap-2 text-lg font-bold text-[var(--text)]`}>
+              <Sliders className="h-5 w-5 text-[var(--accent-text)]" />
+              Pengaturan bot
             </h2>
 
-            {/* Prefix */}
             <div className="space-y-2">
-              <label className="text-sm font-semibold flex items-center gap-1 text-[var(--muted)]">
-                <Hash className="w-4 h-4 text-[var(--muted)]" /> Command Prefix
+              <label htmlFor="bot-prefix" className="flex items-center gap-1.5 text-sm font-semibold text-[var(--text)]">
+                <Hash className="h-4 w-4 text-[var(--muted)]" /> Prefix perintah
               </label>
-              <input 
-                type="text" 
+              <input
+                id="bot-prefix"
+                type="text"
                 maxLength={4}
                 value={prefix}
                 onChange={(e) => setPrefix(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] focus:bg-[var(--surface)] focus:ring-2 focus:ring-[#2563EB] outline-none transition-all text-sm font-mono font-bold"
+                className={`${mono} h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 text-sm font-bold text-[var(--text)] outline-none transition-colors focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]`}
               />
-              <p className="text-xs text-[var(--muted)]">Character that starts bot commands (e.g. !help, .menu)</p>
+              <p className="text-xs leading-relaxed text-[var(--muted)]">
+                Karakter di awal perintah bot, misalnya{' '}
+                <span className={mono}>.menu</span> atau <span className={mono}>!help</span>.
+              </p>
             </div>
 
-            {/* Switches */}
-            <div className="space-y-4 pt-2">
-              {/* Welcome Msg */}
-              <div className="flex items-center justify-between p-3 rounded-2xl bg-[var(--surface)] border border-[var(--border)]">
-                <div className="space-y-0.5">
-                  <span className="text-sm font-semibold block">Welcome Message</span>
-                  <span className="text-xs text-[var(--muted)]">Greet new group members</span>
-                </div>
-                <button 
-                  onClick={() => setWelcomeMessage(!welcomeMessage)}
-                  className={`w-11 h-6 rounded-full transition-colors relative flex items-center${welcomeMessage ? 'bg-[#2563EB]' : 'bg-[var(--surface-hover)]'}`}
-                >
-                  <motion.div 
-                    layout
-                    className={`w-4 h-4 rounded-full bg-[var(--surface)] mx-1 absolute`} 
-                    animate={{ x: welcomeMessage ? 20 : 0 }}
-                  />
-                </button>
-              </div>
-
-              {/* Downloader Integration */}
-              <div className="flex items-center justify-between p-3 rounded-2xl bg-[var(--surface)] border border-[var(--border)]">
-                <div className="space-y-0.5">
-                  <span className="text-sm font-semibold block">Auto Downloader</span>
-                  <span className="text-xs text-[var(--muted)]">Convert links automatically in chats</span>
-                </div>
-                <button 
-                  onClick={() => setAutoDownloader(!autoDownloader)}
-                  className={`w-11 h-6 rounded-full transition-colors relative flex items-center${autoDownloader ? 'bg-[#2563EB]' : 'bg-[var(--surface-hover)]'}`}
-                >
-                  <motion.div 
-                    layout
-                    className={`w-4 h-4 rounded-full bg-[var(--surface)] mx-1 absolute`} 
-                    animate={{ x: autoDownloader ? 20 : 0 }}
-                  />
-                </button>
-              </div>
-
-              {/* Self mode */}
-              <div className="flex items-center justify-between p-3 rounded-2xl bg-[var(--surface)] border border-[var(--border)]">
-                <div className="space-y-0.5">
-                  <span className="text-sm font-semibold block">Self Mode</span>
-                  <span className="text-xs font-medium text-amber-600 dark:text-amber-400">Only respond to you</span>
-                </div>
-                <button 
-                  onClick={() => setSelfMode(!selfMode)}
-                  className={`w-11 h-6 rounded-full transition-colors relative flex items-center${selfMode ? 'bg-[#2563EB]' : 'bg-[var(--surface-hover)]'}`}
-                >
-                  <motion.div 
-                    layout
-                    className={`w-4 h-4 rounded-full bg-[var(--surface)] mx-1 absolute`} 
-                    animate={{ x: selfMode ? 20 : 0 }}
-                  />
-                </button>
-              </div>
+            <div className="space-y-3">
+              <Toggle
+                label="Pesan sambutan"
+                description="Sambut anggota grup yang baru masuk."
+                value={welcomeMessage}
+                onChange={setWelcomeMessage}
+              />
+              <Toggle
+                label="Unduh otomatis"
+                description="Link yang dikirim di chat langsung diunduhkan."
+                value={autoDownloader}
+                onChange={setAutoDownloader}
+              />
+              <Toggle
+                label="Mode sendiri"
+                description="Bot cuma merespons kamu, orang lain diabaikan."
+                value={selfMode}
+                onChange={setSelfMode}
+              />
             </div>
 
-            <div className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)] text-xs text-[var(--muted)] space-y-2">
-              <div className="flex items-center gap-1 text-[var(--muted)] font-bold">
-                <Sparkles className="w-3.5 h-3.5" />
-                Asuma Cloud Hosting
-              </div>
-              <p>Your WhatsApp Bot runs completely on our highly optimized server node clusters, so it remains online 24/7 even when your cellular network or mobile app is disconnected!</p>
+            <div className="space-y-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4 text-xs leading-relaxed text-[var(--muted)]">
+              <p className="font-bold text-[var(--text)]">Catatan jujur</p>
+              <p>
+                Pengaturan di halaman ini masih contoh tampilan dan belum tersimpan ke
+                server. Bot Asuma jalan di server yang Ditss sewa, jadi ketersediaannya
+                ngikutin server itu — bukan janji online terus-terusan.
+              </p>
             </div>
           </div>
         </motion.div>
