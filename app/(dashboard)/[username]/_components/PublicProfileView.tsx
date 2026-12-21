@@ -122,7 +122,7 @@ export default function PublicProfileView({ userData }: { userData: any }) {
         </button>
         {profile.name && (
           <Link
-            href={`/dashboard/dm?to=${encodeURIComponent(profile.name)}`}
+            href={`/dashboard/chat?to=${encodeURIComponent(profile.name)}`}
             className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-8 py-3 text-sm font-semibold text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)] sm:w-auto"
           >
             <Mail size={16} className="text-[var(--accent-text)]" aria-hidden="true" />

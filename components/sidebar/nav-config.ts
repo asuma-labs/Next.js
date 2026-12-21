@@ -6,7 +6,6 @@ import {
   Download,
   Github,
   LayoutDashboard,
-  Mail,
   MessageCircle,
   Palette,
   Settings,
@@ -55,11 +54,10 @@ export const dashboardNav: SidebarConfig = {
     {
       label: 'Komunitas',
       items: [
-        { href: '/dashboard/chat', label: 'Chat Global', icon: MessageCircle },
         {
-          href: '/dashboard/dm',
-          label: 'Pesan',
-          icon: Mail,
+          href: '/dashboard/chat',
+          label: 'Chat',
+          icon: MessageCircle,
           badgeKey: 'dm-unread',
         },
       ],
