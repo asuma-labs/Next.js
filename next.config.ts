@@ -14,6 +14,17 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async redirects() {
+    return [
+      {
+        // Pairing publik ditutup (di-spam sampai server down).
+        // Link lama diarahkan ke halaman bot yang terproteksi login.
+        source: '/jadibot',
+        destination: '/dashboard/bot',
+        permanent: true,
+      },
+    ];
+  },
   async rewrites() {
     return [
       {

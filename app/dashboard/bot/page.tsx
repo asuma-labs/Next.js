@@ -117,8 +117,10 @@ export default function BotConfigPage() {
             Bot WhatsApp
           </h1>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--muted)]">
-            Atur sesi bot kamu di sini. Bagian tautkan perangkat di halaman ini masih
-            simulasi, jadi belum nyambung ke WhatsApp beneran.
+            Hubungkan bot kamu dari sini, setelah login. Pairing publik sudah ditutup
+            karena di-spam sampai server down, jadi sekarang connect hanya lewat
+            dashboard ini. Backend pairing-nya belum tersambung, jadi bagian tautkan
+            perangkat di bawah masih simulasi dan belum nyambung ke WhatsApp beneran.
           </p>
         </div>
 

@@ -59,7 +59,6 @@ export const dashboardNav: SidebarConfig = {
       label: 'Bot Management',
       items: [
         { href: '/dashboard/bot', label: 'Bot WhatsApp', icon: Bot },
-        { href: '/jadibot', label: 'Jadibot', icon: Bot },
       ],
     },
     {

@@ -1,11 +1,10 @@
 // public/sw.js
-const CACHE_NAME = 'asuma-bot-v3'
+const CACHE_NAME = 'asuma-bot-v4'
 const OFFLINE_URL = '/offline'
 
 const STATIC_ASSETS = [
   '/',
   '/login',
-  '/jadibot',
   '/offline',
   '/icons/android-chrome-192x192.png',
   '/icons/android-chrome-512x512.png',

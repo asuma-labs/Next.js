@@ -47,7 +47,7 @@ export default function AppShell({
       active: true,
     },
     { label: "Trading", href: "/trading", icon: TrendingUp, active: false },
-    { label: "Jadibot", href: "/jadibot", icon: Bot, active: false },
+    { label: "Bot WhatsApp", href: "/dashboard/bot", icon: Bot, active: false },
     { label: "Status", href: "/status", icon: Activity, active: false },
     { label: "Beranda", href: "/", icon: Home, active: false },
   ];

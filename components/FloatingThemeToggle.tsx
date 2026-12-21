@@ -9,7 +9,6 @@ const KNOWN_TOP_LEVEL = new Set([
   'api',
   'contact',
   'dashboard',
-  'jadibot',
   'login',
   'offline',
   'settings',
@@ -35,7 +34,6 @@ export function FloatingThemeToggle() {
 
   const hasOwnToggle =
     pathname === '/' ||
-    pathname === '/jadibot' ||
     pathname === '/trading' ||
     pathname === '/dashboard' ||
     pathname.startsWith('/dashboard/') ||
