@@ -7,7 +7,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { ChevronDown, ChevronLeft, ExternalLink, LogOut, Menu, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ThemeToggle } from '@/components/ThemeToggle';
-import { getToken, removeToken } from '@/lib/auth';
+import { apiFetch, getToken, removeToken } from '@/lib/auth';
 import type { NavItem, SidebarConfig } from './nav-config';
 
 const focusRing =
@@ -40,6 +40,7 @@ export function AppSidebar({
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [hasToken, setHasToken] = useState(false);
+  const [dmUnread, setDmUnread] = useState(0);
 
   const activeSectionLabel = useMemo(() => {
     const section = config.sections.find((s) =>
@@ -60,6 +61,34 @@ export function AppSidebar({
   useEffect(() => {
     setHasToken(Boolean(getToken()));
   }, [pathname]);
+
+  // Badge unread DM: ambil sekali saat mount, sesudahnya halaman DM yang
+  // mengabari lewat event. Tanpa polling.
+  const hasDmBadge = config.sections.some((s) =>
+    s.items.some((item) => item.badgeKey === 'dm-unread')
+  );
+  useEffect(() => {
+    if (!hasDmBadge || !getToken()) return;
+    let cancelled = false;
+    apiFetch('/api/dm/conversations')
+      .then((res) => {
+        if (!cancelled && res?.success) {
+          setDmUnread(Number(res.data?.totalUnread || 0));
+        }
+      })
+      .catch(() => {
+        /* badge opsional, abaikan gagal */
+      });
+    const onUnread = (event: Event) => {
+      const detail = (event as CustomEvent<number>).detail;
+      if (typeof detail === 'number') setDmUnread(detail);
+    };
+    window.addEventListener('asuma:dm-unread', onUnread);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('asuma:dm-unread', onUnread);
+    };
+  }, [hasDmBadge]);
 
   const showLogout = logoutMode === 'always' || hasToken;
 
@@ -107,6 +136,18 @@ export function AppSidebar({
         >
           {item.label}
         </span>
+        {item.badgeKey === 'dm-unread' && dmUnread > 0 && (
+          <span
+            className={`inline-flex min-h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[#2563EB] px-1.5 text-[11px] font-bold text-white ${
+              isCollapsed
+                ? 'md:absolute md:right-1 md:top-1'
+                : 'md:absolute md:right-1 md:top-1 lg:static'
+            }`}
+            aria-label={`${dmUnread} pesan belum dibaca`}
+          >
+            {dmUnread > 99 ? '99+' : dmUnread}
+          </span>
+        )}
         {item.external && (
           <ExternalLink
             className={`w-3.5 h-3.5 shrink-0 text-[var(--muted)] ${

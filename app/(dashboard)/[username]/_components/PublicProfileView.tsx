@@ -1,6 +1,7 @@
 "use client";
 
-import { Eye, Gamepad2, Trophy, Users, Zap } from "lucide-react";
+import Link from "next/link";
+import { Eye, Gamepad2, Mail, Trophy, Users, Zap } from "lucide-react";
 
 const display =
   "font-[family-name:var(--font-archivo)] font-extrabold tracking-tight [font-stretch:112%]";
@@ -112,12 +113,23 @@ export default function PublicProfileView({ userData }: { userData: any }) {
         </div>
       </section>
 
-      <button
-        type="button"
-        className="min-h-11 w-full rounded-xl bg-[#2563EB] px-8 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)] sm:w-auto"
-      >
-        Ikuti Pengguna
-      </button>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <button
+          type="button"
+          className="min-h-11 w-full rounded-xl bg-[#2563EB] px-8 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)] sm:w-auto"
+        >
+          Ikuti Pengguna
+        </button>
+        {profile.name && (
+          <Link
+            href={`/dashboard/dm?to=${encodeURIComponent(profile.name)}`}
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-8 py-3 text-sm font-semibold text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)] sm:w-auto"
+          >
+            <Mail size={16} className="text-[var(--accent-text)]" aria-hidden="true" />
+            Kirim pesan
+          </Link>
+        )}
+      </div>
     </div>
   );
 }

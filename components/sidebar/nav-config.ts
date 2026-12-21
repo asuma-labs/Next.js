@@ -6,6 +6,7 @@ import {
   Download,
   Github,
   LayoutDashboard,
+  Mail,
   MessageCircle,
   Palette,
   Settings,
@@ -26,6 +27,8 @@ export interface NavItem {
   label: string;
   icon: LucideIcon;
   external?: boolean;
+  /** Kunci badge dinamis yang diisi AppSidebar (mis. unread DM). */
+  badgeKey?: 'dm-unread';
 }
 
 export interface NavSection {
@@ -53,6 +56,12 @@ export const dashboardNav: SidebarConfig = {
       label: 'Komunitas',
       items: [
         { href: '/dashboard/chat', label: 'Chat Global', icon: MessageCircle },
+        {
+          href: '/dashboard/dm',
+          label: 'Pesan',
+          icon: Mail,
+          badgeKey: 'dm-unread',
+        },
       ],
     },
     {
