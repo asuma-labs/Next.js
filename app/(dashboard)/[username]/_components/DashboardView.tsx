@@ -1,94 +1,227 @@
 "use client";
 
-import { Wallet, TrendingUp, Gift, Settings, LogOut } from "lucide-react";
-import { removeToken } from "@/lib/auth";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import {
+  Check,
+  ChevronRight,
+  Copy,
+  Eye,
+  Gift,
+  Settings,
+  TrendingUp,
+  Trophy,
+  Users,
+  Wallet,
+  Zap,
+} from "lucide-react";
+
+const display =
+  "font-[family-name:var(--font-archivo)] font-extrabold tracking-tight [font-stretch:112%]";
+const mono = "font-[family-name:var(--font-jetbrains)]";
+
+function formatNumber(value: unknown) {
+  return Number(value ?? 0).toLocaleString("id-ID");
+}
 
 export default function DashboardView({ userData }: { userData: any }) {
-  const router = useRouter();
-  const { profile, economy } = userData;
+  const { profile, economy, social } = userData;
 
-  const handleLogout = () => {
-    removeToken();
-    router.push("/login");
-  };
+  const stats = [
+    {
+      label: "Saldo Asuma",
+      value: `Rp ${formatNumber(economy?.money)}`,
+      icon: Wallet,
+    },
+    { label: "Level", value: formatNumber(economy?.level), icon: Trophy },
+    { label: "Total EXP", value: formatNumber(economy?.exp), icon: Zap },
+    { label: "Pengikut", value: formatNumber(social?.followers), icon: Users },
+  ];
 
   return (
-    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      {/* Welcome Banner */}
-      <div className="bg-[var(--surface)] rounded-3xl p-6 text-[var(--text)] shadow-xl">
-        <p className="text-[var(--accent-text)] text-sm font-medium">Selamat datang kembali,</p>
-        <h1 className="text-3xl font-bold mt-1">{profile.name}! 👋</h1>
-        <div className="mt-6 flex items-center justify-between bg-[var(--surface)] rounded-2xl p-4 border border-[var(--border)]">
-          <div>
-            <p className="text-[var(--accent-text)] text-xs">Saldo Asuma</p>
-            <p className="text-2xl font-bold">Rp {economy.money?.toLocaleString("id-ID") || 0}</p>
-          </div>
-          <Wallet className="w-8 h-8 text-[var(--text)]" />
-        </div>
+    <div className="space-y-6">
+      {/* Sapaan */}
+      <div>
+        <h1 className={`${display} flex flex-wrap items-center gap-2.5 text-2xl sm:text-3xl`}>
+          Halo, {profile.name}
+          {profile.vip && (
+            <span className="rounded-md border border-yellow-500/40 bg-yellow-500/10 px-2 py-0.5 text-[11px] font-bold tracking-wide text-yellow-700 dark:text-yellow-400">
+              VIP
+            </span>
+          )}
+        </h1>
+        <p className="mt-1 text-sm text-[var(--muted)]">
+          Ini ringkasan akunmu. Nggak ribet, yang penting kelihatan semua.
+        </p>
       </div>
 
-      {/* Quick Actions Grid */}
-      <div className="grid grid-cols-2 gap-4">
-        <ActionButton 
-          icon={<TrendingUp className="w-6 h-6 text-green-600 dark:text-green-400" />} 
-          title="Trading" 
-          desc="Belajar crypto real-time" 
-          onClick={() => router.push("/trading")} 
-        />
-        <ActionButton 
-          icon={<Gift className="w-6 h-6 text-orange-600 dark:text-orange-400" />} 
-          title="Daily Claim" 
-          desc="Ambil hadiah harianmu" 
-          onClick={() => alert("Fitur claim coming soon!")} 
-        />
-        <ActionButton 
-          icon={<Settings className="w-6 h-6 text-[var(--muted)]" />} 
-          title="Pengaturan" 
-          desc="Edit profil & password" 
-          onClick={() => router.push("/settings")} 
-        />
-        <button 
-          onClick={handleLogout}
-          className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)] hover:border-red-500/50 transition-all text-left group"
-        >
-          <div className="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-            <LogOut className="w-5 h-5 text-red-500" />
+      {/* Stat cards */}
+      <section aria-label="Ringkasan akun" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        {stats.map((stat) => (
+          <div
+            key={stat.label}
+            className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-medium text-[var(--muted)]">{stat.label}</p>
+              <stat.icon size={16} className="shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
+            </div>
+            <p className={`${mono} mt-2 truncate text-xl font-bold sm:text-2xl`}>{stat.value}</p>
           </div>
-          <p className="font-bold text-sm text-[var(--text)]">Keluar</p>
-          <p className="text-xs text-[var(--muted)] mt-1">Akhiri sesi ini</p>
-        </button>
-      </div>
+        ))}
+      </section>
 
-      {/* Info Card */}
-      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-4">
-        <h3 className="text-sm font-semibold text-[var(--muted)] mb-2">Info Akun</h3>
-        <div className="space-y-2 text-sm">
-          <div className="flex justify-between">
-            <span className="text-[var(--muted)]">Serial Number</span>
-            <span className="text-[var(--muted)] font-mono">{profile.serialNumber}</span>
+      <div className="grid gap-6 lg:grid-cols-5">
+        {/* Aksi cepat */}
+        <section aria-labelledby="aksi-cepat" className="lg:col-span-3">
+          <h2 id="aksi-cepat" className="mb-3 text-sm font-semibold">
+            Aksi cepat
+          </h2>
+          <div className="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+            <ActionRow
+              icon={TrendingUp}
+              title="Trading"
+              desc="Lihat pergerakan crypto real-time"
+              href="/trading"
+            />
+            <ActionRow
+              icon={Gift}
+              title="Daily Claim"
+              desc="Ambil hadiah harianmu"
+              onClick={() => alert("Fitur claim coming soon!")}
+            />
+            <ActionRow
+              icon={Settings}
+              title="Pengaturan"
+              desc="Kelola bot dan akunmu di dashboard"
+              href="/dashboard"
+            />
           </div>
-          <div className="flex justify-between">
-            <span className="text-[var(--muted)]">Referral Code</span>
-            <span className="text-[var(--accent-text)] font-mono cursor-pointer hover:underline">{profile.referralCode}</span>
+        </section>
+
+        {/* Info akun */}
+        <section aria-labelledby="info-akun" className="lg:col-span-2">
+          <h2 id="info-akun" className="mb-3 text-sm font-semibold">
+            Info akun
+          </h2>
+          <div className="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4">
+            <InfoRow label="Serial Number">
+              <span className={`${mono} break-all text-right text-sm`}>
+                {profile.serialNumber ?? "-"}
+              </span>
+            </InfoRow>
+            <InfoRow label="Referral Code">
+              <ReferralCode code={profile.referralCode} />
+            </InfoRow>
+            <InfoRow label="Status akun">
+              <span className="text-sm font-medium">
+                {profile.vip ? "VIP" : "Biasa"}
+              </span>
+            </InfoRow>
+            <InfoRow label="Profil dilihat">
+              <span className={`${mono} inline-flex items-center gap-1.5 text-sm`}>
+                <Eye size={14} className="text-[var(--muted)]" aria-hidden="true" />
+                {formatNumber(profile.profileViews)}
+              </span>
+            </InfoRow>
           </div>
-        </div>
+        </section>
       </div>
     </div>
   );
 }
 
-function ActionButton({ icon, title, desc, onClick }: any) {
-  return (
-    <button 
-      onClick={onClick}
-      className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)] hover:border-[#2563EB] transition-all text-left group"
-    >
-      <div className="w-10 h-10 rounded-xl bg-[var(--surface-hover)] flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-        {icon}
-      </div>
-      <p className="font-bold text-sm text-[var(--text)]">{title}</p>
-      <p className="text-xs text-[var(--muted)] mt-1">{desc}</p>
+function ActionRow({
+  icon: Icon,
+  title,
+  desc,
+  href,
+  onClick,
+}: {
+  icon: typeof TrendingUp;
+  title: string;
+  desc: string;
+  href?: string;
+  onClick?: () => void;
+}) {
+  const className =
+    "flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left transition-colors first:rounded-t-xl last:rounded-b-xl hover:bg-[var(--surface-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#2563EB]";
+  const content = (
+    <>
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-hover)] text-[var(--accent-text)]">
+        <Icon size={18} aria-hidden="true" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-semibold">{title}</span>
+        <span className="block truncate text-xs text-[var(--muted)]">{desc}</span>
+      </span>
+      <ChevronRight size={16} className="shrink-0 text-[var(--muted)]" aria-hidden="true" />
+    </>
+  );
+
+  return href ? (
+    <Link href={href} className={className}>
+      {content}
+    </Link>
+  ) : (
+    <button type="button" onClick={onClick} className={className}>
+      {content}
     </button>
+  );
+}
+
+function InfoRow({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex min-h-12 items-center justify-between gap-4 py-2.5">
+      <span className="shrink-0 text-sm text-[var(--muted)]">{label}</span>
+      {children}
+    </div>
+  );
+}
+
+function ReferralCode({ code }: { code?: string }) {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    []
+  );
+
+  if (!code) return <span className="text-sm text-[var(--muted)]">-</span>;
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+    } catch {
+      return;
+    }
+    setCopied(true);
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <span className="flex min-w-0 items-center gap-1.5">
+      <span className={`${mono} truncate text-sm text-[var(--accent-text)]`}>{code}</span>
+      <button
+        type="button"
+        onClick={copy}
+        aria-label={copied ? "Referral code tersalin" : "Salin referral code"}
+        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-[var(--muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+      >
+        {copied ? (
+          <Check size={16} className="text-green-600 dark:text-green-400" aria-hidden="true" />
+        ) : (
+          <Copy size={16} aria-hidden="true" />
+        )}
+      </button>
+      <span aria-live="polite" className="sr-only">
+        {copied ? "Tersalin" : ""}
+      </span>
+      {copied && <span className="text-xs font-medium text-green-600 dark:text-green-400">Tersalin</span>}
+    </span>
   );
 }
