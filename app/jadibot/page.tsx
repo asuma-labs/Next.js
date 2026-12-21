@@ -8,9 +8,9 @@ import {
   Search, Loader2, AlertCircle, CheckCircle,
   Copy, Check, Clock, AlertTriangle, Info,
   ChevronDown, ChevronUp, RefreshCw, Wifi, WifiOff,
-  AlertOctagon, HelpCircle, MessageCircle, Sun, Moon, Sparkles,
+  AlertOctagon, HelpCircle, MessageCircle, Sparkles,
 } from 'lucide-react';
-import { useTheme } from 'next-themes';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import toast, { Toaster } from 'react-hot-toast';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -58,15 +58,15 @@ const STATUS_CONFIG: {
   descriptions: Record<PairingStatusType, string>;
 } = {
   colors: {
-    pending: 'bg-amber-900/20 text-amber-400 border-amber-800',
-    processing: 'bg-[#2563EB]/20 text-[#7FB2F0] border-[#2563EB]',
-    pairing_code: 'bg-[#2563EB]/20 text-[#7FB2F0] border-[#2563EB]',
-    connected: 'bg-emerald-900/20 text-emerald-400 border-emerald-800',
-    existing: 'bg-orange-900/20 text-orange-400 border-orange-800',
-    expired: 'bg-red-900/20 text-red-400 border-red-800',
-    failed: 'bg-red-900/20 text-red-400 border-red-800',
-    logged_out: 'bg-[#101112] text-[#8A8F98] border-[#25272A]',
-    stopped: 'bg-[#101112] text-[#8A8F98] border-[#25272A]',
+    pending: 'bg-amber-500/10 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 border-amber-800',
+    processing: 'bg-[#2563EB]/20 text-[var(--accent-text)] border-[#2563EB]',
+    pairing_code: 'bg-[#2563EB]/20 text-[var(--accent-text)] border-[#2563EB]',
+    connected: 'bg-emerald-500/10 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 border-emerald-800',
+    existing: 'bg-orange-500/10 dark:bg-orange-900/20 text-orange-600 dark:text-orange-400 border-orange-800',
+    expired: 'bg-red-500/10 dark:bg-red-900/20 text-red-600 dark:text-red-400 border-red-800',
+    failed: 'bg-red-500/10 dark:bg-red-900/20 text-red-600 dark:text-red-400 border-red-800',
+    logged_out: 'bg-[var(--surface)] text-[var(--muted)] border-[var(--border)]',
+    stopped: 'bg-[var(--surface)] text-[var(--muted)] border-[var(--border)]',
   },
   texts: {
     pending: 'Menunggu diproses',
@@ -101,25 +101,6 @@ const FAQS = [
   { q: 'Berapa lama kode pairing berlaku?', a: 'Kode pairing berlaku 1 menit. Jika expired, request ulang untuk kode baru.' },
 ];
 
-function ThemeToggle() {
-  const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => setMounted(true), []);
-
-  if (!mounted) return <div className="w-9 h-9" />;
-
-  return (
-    <button
-      onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-      className="p-2 rounded-lg bg-[#17181A] text-[#8A8F98] hover:bg-[#17181A] transition"
-      aria-label="Toggle theme"
-    >
-      {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-    </button>
-  );
-}
-
 const getRawPhone = (formattedPhone: string) => formattedPhone.replace(/\D/g, '');
 
 const validatePhoneNumber = (rawNumber: string) => {
@@ -147,7 +128,7 @@ const PhoneInput = memo<PhoneInputProps>(({ phone, onPhoneChange, disabled }) =>
       value={phone}
       onChange={onPhoneChange}
       placeholder="6281234567890 atau 3112345678"
-      className="w-full px-4 py-3.5 bg-[#17181A] border border-[#25272A] rounded-xl focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB] text-[#F7F8F8] placeholder-[#8A8F98] transition"
+      className="w-full px-4 py-3.5 bg-[var(--surface-hover)] border border-[var(--border)] rounded-xl focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB] text-[var(--text)] placeholder-[var(--muted)] transition"
       disabled={disabled}
       autoComplete="off"
     />
@@ -160,7 +141,7 @@ const StatusDisplay = memo<StatusDisplayProps>(({ status, timeLeft, onCopy, copi
   const key = status?.status as PairingStatusType;
   const statusColor =
     STATUS_CONFIG.colors[key] ||
-    'bg-[#101112] text-[#8A8F98] border-[#25272A]';
+    'bg-[var(--surface)] text-[var(--muted)] border-[var(--border)]';
   const statusText = STATUS_CONFIG.texts[key] || status?.status;
   const statusDesc = STATUS_CONFIG.descriptions[key] || 'Status tidak diketahui';
 
@@ -193,7 +174,7 @@ const StatusDisplay = memo<StatusDisplayProps>(({ status, timeLeft, onCopy, copi
             <span className="font-semibold">{statusText}</span>
           </div>
           {timeLeft && status?.status === 'pairing_code' && (
-            <div className="flex items-center gap-1 text-orange-400 bg-orange-900/30 px-2 py-1 rounded-full">
+            <div className="flex items-center gap-1 text-orange-600 dark:text-orange-400 bg-orange-500/10 dark:bg-orange-900/30 px-2 py-1 rounded-full">
               <Clock className="w-3 h-3" />
               <span className="text-xs font-mono">{timeLeft.seconds}s</span>
             </div>
@@ -202,38 +183,38 @@ const StatusDisplay = memo<StatusDisplayProps>(({ status, timeLeft, onCopy, copi
         <p className="text-sm mt-2 opacity-80">{statusDesc}</p>
       </div>
 
-      <div className="mt-4 p-4 bg-[#17181A] rounded-xl border border-[#25272A]">
+      <div className="mt-4 p-4 bg-[var(--surface-hover)] rounded-xl border border-[var(--border)]">
         <div className="space-y-3 text-sm">
           <div className="flex justify-between items-center">
-            <span className="text-[#8A8F98]">Nomor WhatsApp</span>
-            <span className="text-[#F7F8F8] font-mono">{status.phone}</span>
+            <span className="text-[var(--muted)]">Nomor WhatsApp</span>
+            <span className="text-[var(--text)] font-mono">{status.phone}</span>
           </div>
 
           {status.code && (
             <div className="flex justify-between items-center bg-[#2563EB]/30 p-3 rounded-lg">
-              <span className="text-[#8A8F98] font-medium">Kode Pairing</span>
+              <span className="text-[var(--muted)] font-medium">Kode Pairing</span>
               <div className="flex items-center gap-2">
-                <span className="text-[#7FB2F0] font-mono font-bold text-xl tracking-wider">{status.code}</span>
+                <span className="text-[var(--accent-text)] font-mono font-bold text-xl tracking-wider">{status.code}</span>
                 <button
                   type="button"
                   onClick={() => onCopy(status.code!)}
                   className="p-1.5 hover:bg-[#1D4ED8] rounded-lg transition"
                 >
-                  {copied ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4 text-[#7FB2F0]" />}
+                  {copied ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4 text-[var(--accent-text)]" />}
                 </button>
               </div>
             </div>
           )}
 
           <div className="flex justify-between">
-            <span className="text-[#8A8F98]">Request dibuat</span>
-            <span className="text-[#8A8F98]">{new Date(status.requestedAt).toLocaleString('id-ID')}</span>
+            <span className="text-[var(--muted)]">Request dibuat</span>
+            <span className="text-[var(--muted)]">{new Date(status.requestedAt).toLocaleString('id-ID')}</span>
           </div>
 
           {status.updatedAt && (
             <div className="flex justify-between">
-              <span className="text-[#8A8F98]">Terakhir update</span>
-              <span className="text-[#8A8F98]">{new Date(status.updatedAt).toLocaleString('id-ID')}</span>
+              <span className="text-[var(--muted)]">Terakhir update</span>
+              <span className="text-[var(--muted)]">{new Date(status.updatedAt).toLocaleString('id-ID')}</span>
             </div>
           )}
         </div>
@@ -245,7 +226,7 @@ const StatusDisplay = memo<StatusDisplayProps>(({ status, timeLeft, onCopy, copi
             type="button"
             onClick={onRetry}
             disabled={retryCount >= 3}
-            className="bg-[#101112] flex-1 py-2.5 rounded-lg text-[#F7F8F8] font-medium text-sm hover:shadow-lg transition disabled:opacity-50"
+            className="bg-[var(--surface)] flex-1 py-2.5 rounded-lg text-[var(--text)] font-medium text-sm hover:shadow-lg transition disabled:opacity-50"
           >
             Clone Ulang {retryCount > 0 && `(${retryCount}/3)`}
           </button>
@@ -253,7 +234,7 @@ const StatusDisplay = memo<StatusDisplayProps>(({ status, timeLeft, onCopy, copi
         <button
           type="button"
           onClick={() => checkStatusManually(false)}
-          className="flex-1 py-2.5 bg-[#17181A] rounded-lg text-[#8A8F98] font-medium text-sm hover:bg-[#17181A] transition"
+          className="flex-1 py-2.5 bg-[var(--surface-hover)] rounded-lg text-[var(--muted)] font-medium text-sm hover:bg-[var(--surface-hover)] transition"
         >
           Refresh Status
         </button>
@@ -489,9 +470,9 @@ export default function JadibotPage() {
   ];
 
   return (
-    <div className="bg-[#08090A] min-h-screen relative overflow-x-hidden transition-colors duration-300">
+    <div className="bg-[var(--bg)] min-h-screen relative overflow-x-hidden transition-colors duration-300">
       <div className="fixed inset-0 -z-10 pointer-events-none">
-        <div className="absolute inset-0 bg-[radial-gradient(#25272A_0.8px,transparent_0.8px)] [background-size:28px_28px] opacity-30" />
+        <div className="absolute inset-0 bg-[radial-gradient(var(--border)_0.8px,transparent_0.8px)] [background-size:28px_28px] opacity-30" />
       </div>
 
       <AnimatePresence>
@@ -500,7 +481,7 @@ export default function JadibotPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-[#08090A] z-40 lg:hidden"
+            className="fixed inset-0 bg-[var(--bg)] z-40 lg:hidden"
             onClick={closeMenu}
           />
         )}
@@ -510,30 +491,30 @@ export default function JadibotPage() {
         initial={false}
         animate={{ x: isMenuOpen ? 0 : -320 }}
         transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-        className="fixed top-0 left-0 h-full w-72 bg-[#101112] shadow-2xl z-50 lg:hidden border-r border-[#25272A]"
+        className="fixed top-0 left-0 h-full w-72 bg-[var(--surface)] shadow-2xl z-50 lg:hidden border-r border-[var(--border)]"
       >
         <div className="p-6">
           <div className="flex items-center justify-between mb-8">
             <div className="flex items-center gap-3">
-              <div className="bg-[#101112] w-10 h-10 rounded-xl flex items-center justify-center shadow-lg overflow-hidden">
+              <div className="bg-[var(--surface)] w-10 h-10 rounded-xl flex items-center justify-center shadow-lg overflow-hidden">
                 <Image src="https://cdn.asuma.my.id/2c850e9e664ba0455.jpg" alt="Asuma" width={40} height={40} className="w-full h-full object-cover" unoptimized />
               </div>
-              <span className="text-[#F7F8F8] font-bold text-xl">Asuma</span>
+              <span className="text-[var(--text)] font-bold text-xl">Asuma</span>
             </div>
-            <button onClick={closeMenu} className="p-2 hover:bg-[#17181A] rounded-xl transition">
-              <X className="w-5 h-5 text-[#8A8F98]" />
+            <button onClick={closeMenu} className="p-2 hover:bg-[var(--surface-hover)] rounded-xl transition">
+              <X className="w-5 h-5 text-[var(--muted)]" />
             </button>
           </div>
 
           <div className="space-y-1">
             {menuItems.map((item, idx) => (
               <Link key={idx} href={item.href} onClick={closeMenu}>
-                <div className="flex items-center justify-between p-3 rounded-xl hover:bg-[#17181A] transition group">
+                <div className="flex items-center justify-between p-3 rounded-xl hover:bg-[var(--surface-hover)] transition group">
                   <div className="flex items-center gap-3">
-                    <item.icon className="w-5 h-5 text-[#7FB2F0]" />
-                    <span className="text-[#8A8F98] group-hover:text-[#7FB2F0]">{item.name}</span>
+                    <item.icon className="w-5 h-5 text-[var(--accent-text)]" />
+                    <span className="text-[var(--muted)] group-hover:text-[var(--accent-text)]">{item.name}</span>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-[#8A8F98] group-hover:text-[#7FB2F0]" />
+                  <ChevronRight className="w-4 h-4 text-[var(--muted)] group-hover:text-[var(--accent-text)]" />
                 </div>
               </Link>
             ))}
@@ -543,28 +524,28 @@ export default function JadibotPage() {
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-4 max-w-5xl relative">
         <nav className={`fixed top-0 left-0 right-0 z-30 transition-all duration-300${
-          scrolled ? 'bg-[#101112] shadow-sm border-b border-[#25272A]' : 'bg-transparent'
+          scrolled ? 'bg-[var(--surface)] shadow-sm border-b border-[var(--border)]' : 'bg-transparent'
         }`}>
           <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-4 max-w-5xl">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <Link href="/" onClick={scrollToTop}>
                   <div className="flex items-center gap-2 cursor-pointer">
-                    <div className="bg-[#101112] w-10 h-10 rounded-xl flex items-center justify-center shadow-md overflow-hidden">
+                    <div className="bg-[var(--surface)] w-10 h-10 rounded-xl flex items-center justify-center shadow-md overflow-hidden">
                       <Image src="https://cdn.asuma.my.id/2c850e9e664ba0455.jpg" alt="Asuma" width={40} height={40} className="w-full h-full object-cover" unoptimized />
                     </div>
-                    <span className="text-[#F7F8F8] font-bold text-xl">Asuma</span>
+                    <span className="text-[var(--text)] font-bold text-xl">Asuma</span>
                   </div>
                 </Link>
-                <div className="hidden sm:flex items-center gap-1 px-2 py-1 bg-emerald-900/30 rounded-full">
+                <div className="hidden sm:flex items-center gap-1 px-2 py-1 bg-emerald-500/10 dark:bg-emerald-900/30 rounded-full">
                   <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />
-                  <span className="text-emerald-400 text-xs font-medium">Online</span>
+                  <span className="text-emerald-600 dark:text-emerald-400 text-xs font-medium">Online</span>
                 </div>
               </div>
 
               <div className="hidden lg:flex items-center gap-6">
                 {menuItems.map((item, idx) => (
-                  <Link key={idx} href={item.href} className="text-[#8A8F98] hover:text-[#7FB2F0] transition text-sm font-medium">
+                  <Link key={idx} href={item.href} className="text-[var(--muted)] hover:text-[var(--accent-text)] transition text-sm font-medium">
                     {item.name}
                   </Link>
                 ))}
@@ -573,24 +554,24 @@ export default function JadibotPage() {
               <div className="flex items-center gap-3">
                 <ThemeToggle />
                 <Link href="/dashboard" className="hidden lg:block">
-                  <button className="bg-[#101112] px-5 py-2 rounded-full text-[#F7F8F8] text-sm font-semibold shadow-md hover:shadow-lg transition flex items-center gap-2">
+                  <button className="bg-[var(--surface)] px-5 py-2 rounded-full text-[var(--text)] text-sm font-semibold shadow-md hover:shadow-lg transition flex items-center gap-2">
                     <Smartphone className="w-4 h-4" />
                     Dashboard
                   </button>
                 </Link>
               </div>
 
-              <button onClick={() => setIsMenuOpen(true)} className="lg:hidden p-2 hover:bg-[#17181A] rounded-lg transition">
-                <Menu className="w-6 h-6 text-[#8A8F98]" />
+              <button onClick={() => setIsMenuOpen(true)} className="lg:hidden p-2 hover:bg-[var(--surface-hover)] rounded-lg transition">
+                <Menu className="w-6 h-6 text-[var(--muted)]" />
               </button>
             </div>
           </div>
         </nav>
 
         <div className="pt-28 sm:pt-32 lg:pt-36 text-center mb-8">
-          <div className="inline-flex items-center gap-2 bg-[#17181A] shadow-sm border border-[#25272A] rounded-full px-4 py-2 mb-6">
-            <Sparkles className="w-3.5 h-3.5 text-[#7FB2F0]" />
-            <span className="text-[#8A8F98] text-xs tracking-wide">CLONE BOT • WHATSAPP PAIRING CODE</span>
+          <div className="inline-flex items-center gap-2 bg-[var(--surface-hover)] shadow-sm border border-[var(--border)] rounded-full px-4 py-2 mb-6">
+            <Sparkles className="w-3.5 h-3.5 text-[var(--accent-text)]" />
+            <span className="text-[var(--muted)] text-xs tracking-wide">CLONE BOT • WHATSAPP PAIRING CODE</span>
           </div>
 
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight mb-4">
@@ -599,21 +580,21 @@ export default function JadibotPage() {
             </span>
           </h1>
 
-          <p className="text-[#8A8F98] text-base sm:text-lg max-w-2xl mx-auto px-4">
+          <p className="text-[var(--muted)] text-base sm:text-lg max-w-2xl mx-auto px-4">
             Dapatkan bot WhatsApp pribadi GRATIS dengan pairing code.<br />
             Clone dari bot utama Asuma, langsung terhubung ke WhatsApp kamu!
           </p>
         </div>
 
-        <div className="bg-[#17181A] rounded-2xl shadow-xl border border-[#25272A] overflow-hidden max-w-2xl mx-auto">
-          <div className="flex border-b border-[#25272A]">
+        <div className="bg-[var(--surface-hover)] rounded-2xl shadow-xl border border-[var(--border)] overflow-hidden max-w-2xl mx-auto">
+          <div className="flex border-b border-[var(--border)]">
             <button
               type="button"
               onClick={() => { setActiveTab('request'); setStatus(null); setAutoRefresh(false); }}
               className={`flex-1 px-4 sm:px-6 py-4 text-sm sm:text-base font-medium transition-all${
                 activeTab === 'request'
-                  ? 'text-[#7FB2F0] border-b-2 border-[#2563EB] bg-[#2563EB]/20'
-                  : 'text-[#8A8F98] hover:text-[#8A8F98]'
+                  ? 'text-[var(--accent-text)] border-b-2 border-[#2563EB] bg-[#2563EB]/20'
+                  : 'text-[var(--muted)] hover:text-[var(--muted)]'
               }`}
             >
               <Bot className="inline w-4 h-4 mr-2" />
@@ -624,8 +605,8 @@ export default function JadibotPage() {
               onClick={() => { setActiveTab('status'); setAutoRefresh(false); }}
               className={`flex-1 px-4 sm:px-6 py-4 text-sm sm:text-base font-medium transition-all${
                 activeTab === 'status'
-                  ? 'text-[#7FB2F0] border-b-2 border-[#2563EB] bg-[#2563EB]/20'
-                  : 'text-[#8A8F98] hover:text-[#8A8F98]'
+                  ? 'text-[var(--accent-text)] border-b-2 border-[#2563EB] bg-[#2563EB]/20'
+                  : 'text-[var(--muted)] hover:text-[var(--muted)]'
               }`}
             >
               <Search className="inline w-4 h-4 mr-2" />
@@ -636,11 +617,11 @@ export default function JadibotPage() {
           <div className="p-5 sm:p-8">
             <form onSubmit={activeTab === 'request' ? requestClone : handleCheckStatus} className="space-y-5">
               <div>
-                <label className="block text-sm font-medium text-[#8A8F98] mb-2">
+                <label className="block text-sm font-medium text-[var(--muted)] mb-2">
                   Nomor WhatsApp
                 </label>
                 <PhoneInput phone={phone} onPhoneChange={handlePhoneChange} disabled={loading} />
-                <p className="text-xs text-[#8A8F98] mt-2">
+                <p className="text-xs text-[var(--muted)] mt-2">
                   Masukkan nomor dengan kode negara. Contoh: 6281234567890 (Indonesia) atau 3112345678 (Belanda)
                 </p>
               </div>
@@ -648,7 +629,7 @@ export default function JadibotPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="bg-[#101112] w-full py-3.5 rounded-xl font-semibold text-[#F7F8F8] hover:shadow-lg transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+                className="bg-[var(--surface)] w-full py-3.5 rounded-xl font-semibold text-[var(--text)] hover:shadow-lg transition-all disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {loading ? (
                   <><Loader2 className="w-5 h-5 animate-spin" /> Memproses...</>
@@ -662,16 +643,16 @@ export default function JadibotPage() {
             </form>
 
             {status && ['pending', 'processing', 'pairing_code'].includes(status.status) && (
-              <div className="mt-4 flex items-center justify-between p-3 bg-[#17181A] rounded-xl">
+              <div className="mt-4 flex items-center justify-between p-3 bg-[var(--surface-hover)] rounded-xl">
                 <div className="flex items-center gap-2">
-                  <RefreshCw className={`w-4 h-4 text-[#8A8F98]${autoRefresh ? 'animate-spin' : ''}`} />
-                  <span className="text-sm text-[#8A8F98]">Auto refresh status</span>
+                  <RefreshCw className={`w-4 h-4 text-[var(--muted)]${autoRefresh ? 'animate-spin' : ''}`} />
+                  <span className="text-sm text-[var(--muted)]">Auto refresh status</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setAutoRefresh(!autoRefresh)}
                   className={`px-3 py-1 rounded-full text-xs font-medium transition${
-                    autoRefresh ? 'bg-[#2563EB]/50 text-[#7FB2F0]' : 'bg-[#17181A] text-[#8A8F98]'
+                    autoRefresh ? 'bg-[#2563EB]/50 text-[var(--accent-text)]' : 'bg-[var(--surface-hover)] text-[var(--muted)]'
                   }`}
                 >
                   {autoRefresh ? 'ON' : 'OFF'}
@@ -697,20 +678,20 @@ export default function JadibotPage() {
           <button
             type="button"
             onClick={() => setShowGuide(!showGuide)}
-            className="bg-[#101112] w-full flex items-center justify-between p-4 rounded-xl border border-[#2563EB]"
+            className="bg-[var(--surface)] w-full flex items-center justify-between p-4 rounded-xl border border-[#2563EB]"
           >
             <div className="flex items-center gap-2">
-              <HelpCircle className="w-5 h-5 text-[#7FB2F0]" />
-              <span className="font-semibold text-[#F7F8F8]">📖 Panduan Lengkap Clone Bot WhatsApp</span>
+              <HelpCircle className="w-5 h-5 text-[var(--accent-text)]" />
+              <span className="font-semibold text-[var(--text)]">📖 Panduan Lengkap Clone Bot WhatsApp</span>
             </div>
-            {showGuide ? <ChevronUp className="w-5 h-5 text-[#8A8F98]" /> : <ChevronDown className="w-5 h-5 text-[#8A8F98]" />}
+            {showGuide ? <ChevronUp className="w-5 h-5 text-[var(--muted)]" /> : <ChevronDown className="w-5 h-5 text-[var(--muted)]" />}
           </button>
 
           {showGuide && (
-            <div className="mt-3 bg-[#17181A] rounded-xl border border-[#25272A] p-5 space-y-5">
+            <div className="mt-3 bg-[var(--surface-hover)] rounded-xl border border-[var(--border)] p-5 space-y-5">
               <div>
-                <h3 className="font-bold text-[#F7F8F8] mb-3 flex items-center gap-2">
-                  <Bot className="w-5 h-5 text-[#7FB2F0]" />
+                <h3 className="font-bold text-[var(--text)] mb-3 flex items-center gap-2">
+                  <Bot className="w-5 h-5 text-[var(--accent-text)]" />
                   Cara Mendapatkan & Menggunakan Kode Pairing
                 </h3>
                 <div className="space-y-3">
@@ -725,20 +706,20 @@ export default function JadibotPage() {
                     { step: 8, title: 'Selesai!', desc: 'Bot akan otomatis terhubung. Selamat, bot WhatsApp pribadi Anda sudah aktif!' },
                   ].map((item) => (
                     <div key={item.step} className="flex gap-3">
-                      <div className="flex-shrink-0 w-6 h-6 bg-[#2563EB]/50 rounded-full flex items-center justify-center text-[#7FB2F0] font-bold text-xs">
+                      <div className="flex-shrink-0 w-6 h-6 bg-[#2563EB]/50 rounded-full flex items-center justify-center text-[var(--accent-text)] font-bold text-xs">
                         {item.step}
                       </div>
                       <div>
-                        <span className="font-medium text-[#F7F8F8] text-sm">{item.title}</span>
-                        <p className="text-[#8A8F98] text-xs">{item.desc}</p>
+                        <span className="font-medium text-[var(--text)] text-sm">{item.title}</span>
+                        <p className="text-[var(--muted)] text-xs">{item.desc}</p>
                       </div>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-[#25272A]">
-                <h3 className="font-bold text-[#F7F8F8] mb-3 flex items-center gap-2">
+              <div className="pt-4 border-t border-[var(--border)]">
+                <h3 className="font-bold text-[var(--text)] mb-3 flex items-center gap-2">
                   <WifiOff className="w-5 h-5 text-red-500" />
                   Cara Memutuskan Bot (Logout)
                 </h3>
@@ -751,21 +732,21 @@ export default function JadibotPage() {
                     { step: 5, desc: 'Klik Logout untuk memutuskan koneksi bot' },
                   ].map((item) => (
                     <div key={item.step} className="flex gap-3">
-                      <div className="flex-shrink-0 w-5 h-5 bg-red-900/50 rounded-full flex items-center justify-center text-red-500 text-xs font-bold">
+                      <div className="flex-shrink-0 w-5 h-5 bg-red-500/10 dark:bg-red-900/50 rounded-full flex items-center justify-center text-red-500 text-xs font-bold">
                         {item.step}
                       </div>
-                      <span className="text-[#8A8F98] text-sm">{item.desc}</span>
+                      <span className="text-[var(--muted)] text-sm">{item.desc}</span>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-[#25272A] bg-emerald-900/20 rounded-lg p-3">
-                <h3 className="font-bold text-emerald-400 text-sm mb-2 flex items-center gap-2">
+              <div className="pt-4 border-t border-[var(--border)] bg-emerald-500/10 dark:bg-emerald-900/20 rounded-lg p-3">
+                <h3 className="font-bold text-emerald-600 dark:text-emerald-400 text-sm mb-2 flex items-center gap-2">
                   <CheckCircle className="w-4 h-4" />
                   Catatan Penting
                 </h3>
-                <ul className="space-y-1 text-xs text-emerald-400">
+                <ul className="space-y-1 text-xs text-emerald-600 dark:text-emerald-400">
                   <li>✓ WhatsApp Messenger dan WhatsApp Business SAMA-SAMA SUPPORT pairing kode</li>
                   <li>✓ Kode pairing berlaku 1 MENIT, gunakan segera setelah muncul</li>
                   <li>✓ Satu kode pairing hanya bisa digunakan sekali</li>
@@ -777,12 +758,12 @@ export default function JadibotPage() {
         </div>
 
         <div className="mt-6 max-w-2xl mx-auto">
-          <div className="bg-amber-900/20 rounded-xl p-4 border border-amber-800">
+          <div className="bg-amber-500/10 dark:bg-amber-900/20 rounded-xl p-4 border border-amber-800">
             <div className="flex items-start gap-3">
-              <AlertTriangle className="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" />
+              <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
               <div>
-                <h4 className="font-semibold text-amber-400 text-sm">⚠️ Catatan Penggunaan</h4>
-                <ul className="mt-2 space-y-1 text-sm text-amber-300">
+                <h4 className="font-semibold text-amber-600 dark:text-amber-400 text-sm">⚠️ Catatan Penggunaan</h4>
+                <ul className="mt-2 space-y-1 text-sm text-amber-700 dark:text-amber-300">
                   <li>• Gunakan dengan wajar, hindari spam atau aktivitas berlebihan</li>
                   <li>• Jika nomor WhatsApp terblokir karena spam, itu di luar kendali kami</li>
                   <li>• Kami tidak bertanggung jawab atas penyalahgunaan layanan ini</li>
@@ -794,44 +775,44 @@ export default function JadibotPage() {
         </div>
 
         <div className="grid sm:grid-cols-2 gap-5 mt-8 max-w-2xl mx-auto">
-          <div className="bg-[#101112] rounded-xl p-5 border border-[#2563EB]">
+          <div className="bg-[var(--surface)] rounded-xl p-5 border border-[#2563EB]">
             <div className="flex items-center gap-3 mb-3">
               <div className="w-10 h-10 bg-[#2563EB]/50 rounded-xl flex items-center justify-center">
-                <Lock className="w-5 h-5 text-[#7FB2F0]" />
+                <Lock className="w-5 h-5 text-[var(--accent-text)]" />
               </div>
-              <h3 className="font-bold text-[#F7F8F8]">Session Terenkripsi</h3>
+              <h3 className="font-bold text-[var(--text)]">Session Terenkripsi</h3>
             </div>
-            <p className="text-[#8A8F98] text-sm">Data session Anda dienkripsi ujung ke ujung dan tidak disimpan di server kami. Keamanan prioritas utama.</p>
+            <p className="text-[var(--muted)] text-sm">Data session Anda dienkripsi ujung ke ujung dan tidak disimpan di server kami. Keamanan prioritas utama.</p>
           </div>
-          <div className="bg-[#101112] rounded-xl p-5 border border-emerald-800">
+          <div className="bg-[var(--surface)] rounded-xl p-5 border border-emerald-800">
             <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 bg-emerald-900/50 rounded-xl flex items-center justify-center">
+              <div className="w-10 h-10 bg-emerald-500/10 dark:bg-emerald-900/50 rounded-xl flex items-center justify-center">
                 <Bot className="w-5 h-5 text-emerald-500" />
               </div>
-              <h3 className="font-bold text-[#F7F8F8]">Multi-Device Support</h3>
+              <h3 className="font-bold text-[var(--text)]">Multi-Device Support</h3>
             </div>
-            <p className="text-[#8A8F98] text-sm">Menggunakan teknologi WhatsApp Multi-Device, bot tetap online meskipun HP mati atau tidak terkoneksi internet.</p>
+            <p className="text-[var(--muted)] text-sm">Menggunakan teknologi WhatsApp Multi-Device, bot tetap online meskipun HP mati atau tidak terkoneksi internet.</p>
           </div>
         </div>
 
         <div className="mt-10 max-w-2xl mx-auto">
           <div className="text-center mb-6">
-            <h3 className="text-xl font-bold text-[#F7F8F8]">Pertanyaan Umum</h3>
-            <p className="text-[#8A8F98] text-sm">Yang sering ditanyakan tentang Clone Bot Asuma</p>
+            <h3 className="text-xl font-bold text-[var(--text)]">Pertanyaan Umum</h3>
+            <p className="text-[var(--muted)] text-sm">Yang sering ditanyakan tentang Clone Bot Asuma</p>
           </div>
           <div className="space-y-3">
             {FAQS.map((faq, idx) => (
-              <div key={idx} className="bg-[#17181A] rounded-xl border border-[#25272A] overflow-hidden">
+              <div key={idx} className="bg-[var(--surface-hover)] rounded-xl border border-[var(--border)] overflow-hidden">
                 <button
                   type="button"
                   onClick={() => setExpandedFaq(expandedFaq === idx ? null : idx)}
-                  className="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-[#17181A] transition"
+                  className="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-[var(--surface-hover)] transition"
                 >
-                  <span className="font-medium text-[#F7F8F8]">{faq.q}</span>
+                  <span className="font-medium text-[var(--text)]">{faq.q}</span>
                   {expandedFaq === idx ? (
-                    <ChevronUp className="w-5 h-5 text-[#8A8F98]" />
+                    <ChevronUp className="w-5 h-5 text-[var(--muted)]" />
                   ) : (
-                    <ChevronDown className="w-5 h-5 text-[#8A8F98]" />
+                    <ChevronDown className="w-5 h-5 text-[var(--muted)]" />
                   )}
                 </button>
                 <AnimatePresence>
@@ -842,7 +823,7 @@ export default function JadibotPage() {
                       exit={{ opacity: 0, height: 0 }}
                       className="px-5 pb-4"
                     >
-                      <p className="text-[#8A8F98] text-sm">{faq.a}</p>
+                      <p className="text-[var(--muted)] text-sm">{faq.a}</p>
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -852,14 +833,14 @@ export default function JadibotPage() {
         </div>
 
         <div className="mt-10 max-w-2xl mx-auto text-center">
-          <div className="bg-[#17181A] rounded-xl p-5">
-            <p className="text-[#8A8F98] text-sm mb-3">
+          <div className="bg-[var(--surface-hover)] rounded-xl p-5">
+            <p className="text-[var(--muted)] text-sm mb-3">
               😕 Masih bingung atau butuh bantuan?
             </p>
             <button
               type="button"
               onClick={() => window.open('https://wa.me/6283113264512', '_blank')}
-              className="bg-[#101112] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-[#F7F8F8] font-medium text-sm hover:shadow-lg transition"
+              className="bg-[var(--surface)] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-[var(--text)] font-medium text-sm hover:shadow-lg transition"
             >
               <MessageCircle className="w-4 h-4" />
               Hubungi Support 24/7
@@ -867,24 +848,24 @@ export default function JadibotPage() {
           </div>
         </div>
 
-        <footer className="border-t border-[#25272A] pt-8 pb-6 mt-12">
+        <footer className="border-t border-[var(--border)] pt-8 pb-6 mt-12">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
             <div className="flex items-center gap-2">
-              <div className="bg-[#101112] w-8 h-8 rounded-lg flex items-center justify-center overflow-hidden">
+              <div className="bg-[var(--surface)] w-8 h-8 rounded-lg flex items-center justify-center overflow-hidden">
                 <Image src="https://cdn.asuma.my.id/2c850e9e664ba0455.jpg" alt="Logo" width={32} height={32} className="w-full h-full object-cover" unoptimized />
               </div>
-              <span className="text-[#8A8F98] text-sm">© 2026 Asuma Bot</span>
+              <span className="text-[var(--muted)] text-sm">© 2026 Asuma Bot</span>
             </div>
             <div className="flex gap-4">
               <button
                 type="button"
                 onClick={() => window.open('https://wa.me/6283113264512', '_blank')}
-                className="text-[#8A8F98] text-xs hover:text-[#7FB2F0] transition"
+                className="text-[var(--muted)] text-xs hover:text-[var(--accent-text)] transition"
               >
                 Need Help?
               </button>
-              <span className="text-[#8A8F98]">•</span>
-              <span className="text-[#8A8F98] text-xs">Pairing Code • Multi-Device</span>
+              <span className="text-[var(--muted)]">•</span>
+              <span className="text-[var(--muted)] text-xs">Pairing Code • Multi-Device</span>
             </div>
           </div>
         </footer>

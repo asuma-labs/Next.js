@@ -93,7 +93,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#08090A] text-[#F7F8F8] flex items-center justify-center p-6 sm:p-12 relative overflow-hidden">
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)] flex items-center justify-center p-6 sm:p-12 relative overflow-hidden">
 
       <motion.div 
         initial={{ opacity: 0, y: 20 }}
@@ -102,71 +102,71 @@ export default function LoginPage() {
         className="w-full max-w-[400px] flex flex-col gap-8 relative z-10"
       >
         <div className="flex flex-col gap-2 relative">
-            <Link href="/" className="absolute -top-12 left-0 inline-flex items-center gap-2 text-sm text-[#8A8F98] hover:text-[#8A8F98] transition-colors group">
+            <Link href="/" className="absolute -top-12 left-0 inline-flex items-center gap-2 text-sm text-[var(--muted)] hover:text-[var(--muted)] transition-colors group">
               <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" /> Back
             </Link>
-          <div className="w-12 h-12 bg-[#2563EB] text-[#F7F8F8] rounded-2xl flex items-center justify-center font-bold text-xl mb-2 shadow-lg">
+          <div className="w-12 h-12 bg-[#2563EB] text-white rounded-2xl flex items-center justify-center font-bold text-xl mb-2 shadow-lg">
             <Terminal strokeWidth={2.5} className="w-6 h-6" />
           </div>
           <h1 className="text-3xl font-bold tracking-tight">
             Sign In
           </h1>
-          <p className="text-[#8A8F98]">Access your Asuma Bot dashboard</p>
+          <p className="text-[var(--muted)]">Access your Asuma Bot dashboard</p>
         </div>
 
-        <div className="bg-[#101112] border border-[#25272A] rounded-3xl p-6 sm:p-8 shadow-black/20">
-          <div className="flex p-1 bg-[#101112] rounded-xl mb-6 relative">
+        <div className="bg-[var(--surface)] border border-[var(--border)] rounded-3xl p-6 sm:p-8 shadow-black/20">
+          <div className="flex p-1 bg-[var(--surface)] rounded-xl mb-6 relative">
             <button onClick={() => { setMethod('password'); setOtpSent(false); setError(''); }}
-              className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-medium transition-all relative z-10${method === 'password' ? 'text-[#F7F8F8]' : 'text-[#8A8F98] hover:text-[#8A8F98]'}`}>
+              className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-medium transition-all relative z-10${method === 'password' ? 'text-[var(--text)]' : 'text-[var(--muted)] hover:text-[var(--muted)]'}`}>
               <KeyRound className="w-4 h-4" /> Password
             </button>
             <button onClick={() => { setMethod('otp'); setOtpSent(false); setError(''); }}
-              className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-medium transition-all relative z-10${method === 'otp' ? 'text-[#F7F8F8]' : 'text-[#8A8F98] hover:text-[#8A8F98]'}`}>
+              className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-medium transition-all relative z-10${method === 'otp' ? 'text-[var(--text)]' : 'text-[var(--muted)] hover:text-[var(--muted)]'}`}>
               <Smartphone className="w-4 h-4" /> OTP
             </button>
-             <div className={`absolute top-1 bottom-1 w-[calc(50%-4px)] bg-[#17181A] rounded-lg shadow-sm border border-[#25272A] transition-all duration-300 ease-out${method === 'password' ? 'left-1' : 'left-[calc(50%+2px)]'}`} />
+             <div className={`absolute top-1 bottom-1 w-[calc(50%-4px)] bg-[var(--surface-hover)] rounded-lg shadow-sm border border-[var(--border)] transition-all duration-300 ease-out${method === 'password' ? 'left-1' : 'left-[calc(50%+2px)]'}`} />
           </div>
 
           <form onSubmit={handleLogin} className="space-y-5">
             <div className="space-y-1.5">
-              <label className="text-sm font-medium block text-[#8A8F98]">WhatsApp Number</label>
+              <label className="text-sm font-medium block text-[var(--muted)]">WhatsApp Number</label>
               <input type="text" placeholder="e.g. 62812..." value={phone}
                 onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
-                className="w-full px-4 py-3 rounded-xl border border-[#25272A] bg-[#101112] text-[#F7F8F8] placeholder:text-[#8A8F98] focus:bg-[#101112] focus:ring-2 focus:ring-[#2563EB] focus:border-transparent outline-none transition-all"
+                className="w-full px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] placeholder:text-[var(--muted)] focus:bg-[var(--surface)] focus:ring-2 focus:ring-[#2563EB] focus:border-transparent outline-none transition-all"
                 required />
             </div>
 
             {method === 'password' && (
               <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="space-y-1.5">
-                <label className="text-sm font-medium block text-[#8A8F98]">Password</label>
+                <label className="text-sm font-medium block text-[var(--muted)]">Password</label>
                 <input type="password" placeholder="••••••••" value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-[#25272A] bg-[#101112] text-[#F7F8F8] placeholder:text-[#8A8F98] focus:bg-[#101112] focus:ring-2 focus:ring-[#2563EB] focus:border-transparent outline-none transition-all"
+                  className="w-full px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] placeholder:text-[var(--muted)] focus:bg-[var(--surface)] focus:ring-2 focus:ring-[#2563EB] focus:border-transparent outline-none transition-all"
                   required />
               </motion.div>
             )}
 
             {method === 'otp' && otpSent && (
               <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="space-y-1.5">
-                <label className="text-sm font-medium block text-[#8A8F98]">Verification Code</label>
+                <label className="text-sm font-medium block text-[var(--muted)]">Verification Code</label>
                 <input type="text" placeholder="------" value={otp}
                   onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
                   maxLength={6}
-                  className="w-full px-4 py-3 rounded-xl border border-[#25272A] bg-[#101112] text-[#F7F8F8] placeholder:text-[#8A8F98] focus:bg-[#101112] focus:ring-2 focus:ring-[#2563EB] focus:border-transparent outline-none transition-all text-center tracking-[0.5em] font-mono text-xl"
+                  className="w-full px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] placeholder:text-[var(--muted)] focus:bg-[var(--surface)] focus:ring-2 focus:ring-[#2563EB] focus:border-transparent outline-none transition-all text-center tracking-[0.5em] font-mono text-xl"
                   required />
-                <p className="text-xs text-[#8A8F98] mt-2 text-center">Code sent via WhatsApp.</p>
+                <p className="text-xs text-[var(--muted)] mt-2 text-center">Code sent via WhatsApp.</p>
               </motion.div>
             )}
 
             {error && (
               <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
-                className="p-3 rounded-xl bg-red-950/30 border border-red-900/50 text-red-400 text-sm font-medium">
+                className="p-3 rounded-xl bg-red-500/10 dark:bg-red-950/30 border border-red-500/30 dark:border-red-900/50 text-red-600 dark:text-red-400 text-sm font-medium">
                 {error.replace(/_/g, ' ')}
               </motion.div>
             )}
 
             <button type="submit" disabled={isLoading}
-              className="w-full h-12 bg-[#2563EB] hover:bg-[#101112] text-[#F7F8F8] font-medium rounded-xl transition-all disabled:opacity-50 flex items-center justify-center gap-2">
+              className="w-full h-12 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-medium rounded-xl transition-all disabled:opacity-50 flex items-center justify-center gap-2">
               {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : (otpSent && method === 'otp' ? 'Complete Verification' : 'Continue')}
             </button>
           </form>

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { Archivo, Figtree, JetBrains_Mono } from "next/font/google";
 import {
   ArrowRight,
@@ -28,7 +29,7 @@ const sans = "font-[family-name:var(--font-figtree)]";
 const display = "font-[family-name:var(--font-archivo)] font-extrabold tracking-tight [font-stretch:112%]";
 const mono = "font-[family-name:var(--font-jetbrains)]";
 const focus =
-  "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7FB2F0]";
+  "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-text)]";
 
 const links = [
   { name: "Beranda", href: "/" },
@@ -171,9 +172,9 @@ function Logo() {
         alt="Logo Asuma"
         width={32}
         height={32}
-        className="h-8 w-8 rounded-lg ring-1 ring-[#25272A]"
+        className="h-8 w-8 rounded-lg ring-1 ring-[var(--border)]"
       />
-      <span className="text-[15px] font-semibold tracking-tight text-[#F7F8F8]">Asuma</span>
+      <span className="text-[15px] font-semibold tracking-tight text-[var(--text)]">Asuma</span>
     </Link>
   );
 }
@@ -182,7 +183,7 @@ function Navbar() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#25272A] bg-[#08090A]">
+    <header className="sticky top-0 z-50 border-b border-[var(--border)] bg-[var(--bg)]">
       <nav className="mx-auto max-w-6xl px-5 md:px-8">
         <div className="flex h-16 items-center justify-between">
           <Logo />
@@ -191,7 +192,7 @@ function Navbar() {
               <Link
                 key={link.name}
                 href={link.href}
-                className={`text-sm text-[#8A8F98] underline-offset-8 transition-colors hover:text-[#F7F8F8] hover:underline hover:decoration-[#2563EB] hover:decoration-2 ${focus}`}
+                className={`text-sm text-[var(--muted)] underline-offset-8 transition-colors hover:text-[var(--text)] hover:underline hover:decoration-[#2563EB] hover:decoration-2 ${focus}`}
               >
                 {link.name}
               </Link>
@@ -203,24 +204,28 @@ function Navbar() {
               Mulai pakai
               <ArrowRight size={15} />
             </Link>
+            <ThemeToggle />
           </div>
-          <button
+          <div className="flex items-center gap-2 md:hidden">
+            <ThemeToggle />
+            <button
             onClick={() => setOpen(!open)}
-            className={`flex h-10 w-10 items-center justify-center rounded-md border border-[#25272A] text-[#F7F8F8] transition-colors hover:bg-[#101112] md:hidden ${focus}`}
+            className={`flex h-10 w-10 items-center justify-center rounded-md border border-[var(--border)] text-[var(--text)] transition-colors hover:bg-[var(--surface)] md:hidden ${focus}`}
             aria-label={open ? "Tutup menu" : "Buka menu"}
             aria-expanded={open}
           >
-            {open ? <X size={19} /> : <Menu size={19} />}
-          </button>
+              {open ? <X size={19} /> : <Menu size={19} />}
+            </button>
+          </div>
         </div>
         {open && (
-          <div className="space-y-1 border-t border-[#25272A] py-4 md:hidden">
+          <div className="space-y-1 border-t border-[var(--border)] py-4 md:hidden">
             {links.map((link) => (
               <Link
                 key={link.name}
                 href={link.href}
                 onClick={() => setOpen(false)}
-                className="block rounded-md px-3 py-2.5 text-[15px] text-[#F7F8F8] transition-colors hover:bg-[#101112]"
+                className="block rounded-md px-3 py-2.5 text-[15px] text-[var(--text)] transition-colors hover:bg-[var(--surface)]"
               >
                 {link.name}
               </Link>
@@ -268,12 +273,12 @@ function DemoReply({ id }: { id: DemoId }) {
         <ul className={`mt-2.5 space-y-1.5 text-[13px] ${mono}`}>
           {rows.map(([cmd, desc]) => (
             <li key={cmd} className="flex gap-3">
-              <span className="w-16 shrink-0 text-[#7FB2F0]">{cmd}</span>
-              <span className="text-[#8A8F98]">{desc}</span>
+              <span className="w-16 shrink-0 text-[var(--accent-text)]">{cmd}</span>
+              <span className="text-[var(--muted)]">{desc}</span>
             </li>
           ))}
         </ul>
-        <p className={`mt-3 border-t border-[#25272A] pt-2.5 text-xs text-[#8A8F98] ${mono}`}>
+        <p className={`mt-3 border-t border-[var(--border)] pt-2.5 text-xs text-[var(--muted)] ${mono}`}>
           100+ perintah lainnya
         </p>
       </>
@@ -291,7 +296,7 @@ function DemoReply({ id }: { id: DemoId }) {
     return (
       <>
         <p className="font-medium">Rapat jam 8 malam ini, jangan telat.</p>
-        <p className="mt-1.5 text-[#8A8F98]">
+        <p className="mt-1.5 text-[var(--muted)]">
           Semua anggota grup sudah kesebut. Yang nggak bisa ikut, ngomong sekarang.
         </p>
       </>
@@ -301,11 +306,11 @@ function DemoReply({ id }: { id: DemoId }) {
     return (
       <>
         <p>Nih, audionya. Tinggal unduh.</p>
-        <div className="mt-3 flex items-center gap-3 border border-[#25272A] bg-[#08090A] px-3.5 py-3">
-          <Download size={18} className="shrink-0 text-[#7FB2F0]" />
+        <div className="mt-3 flex items-center gap-3 border border-[var(--border)] bg-[var(--bg)] px-3.5 py-3">
+          <Download size={18} className="shrink-0 text-[var(--accent-text)]" />
           <div className="min-w-0 leading-tight">
             <p className="truncate text-[13px] font-medium">audio.mp3</p>
-            <p className={`mt-0.5 text-xs text-[#8A8F98] ${mono}`}>MP3 · 320 kbps</p>
+            <p className={`mt-0.5 text-xs text-[var(--muted)] ${mono}`}>MP3 · 320 kbps</p>
           </div>
         </div>
       </>
@@ -314,9 +319,9 @@ function DemoReply({ id }: { id: DemoId }) {
   return (
     <>
       <p className="font-medium">Antilink nyala buat grup ini.</p>
-      <p className="mt-1.5 text-[#8A8F98]">
+      <p className="mt-1.5 text-[var(--muted)]">
         Link dari bukan admin bakal langsung dihapus. Mau matiin, tinggal{" "}
-        <span className={`text-[#7FB2F0] ${mono}`}>.antilink off</span>.
+        <span className={`text-[var(--accent-text)] ${mono}`}>.antilink off</span>.
       </p>
     </>
   );
@@ -326,21 +331,21 @@ function ChatPreview({ active, typing }: { active: DemoId; typing: boolean }) {
   const sent = demoCommands.find((c) => c.id === active)?.sent ?? ".menu";
 
   return (
-    <div className="border border-[#25272A] bg-[#101112]">
+    <div className="border border-[var(--border)] bg-[var(--surface)]">
       {/* Header chat */}
-      <div className="flex items-center gap-3 border-b border-[#25272A] px-5 py-3.5">
+      <div className="flex items-center gap-3 border-b border-[var(--border)] px-5 py-3.5">
         <Image
           src="/icons/android-chrome-192x192.png"
           alt="Logo Asuma"
           width={36}
           height={36}
-          className="h-9 w-9 rounded-full ring-1 ring-[#25272A]"
+          className="h-9 w-9 rounded-full ring-1 ring-[var(--border)]"
         />
         <div className="leading-tight">
-          <p className="text-sm font-medium text-[#F7F8F8]">Asuma</p>
-          <p className="mt-0.5 text-xs text-[#8A8F98]">online</p>
+          <p className="text-sm font-medium text-[var(--text)]">Asuma</p>
+          <p className="mt-0.5 text-xs text-[var(--muted)]">online</p>
         </div>
-        <p className={`ml-auto hidden text-[11px] uppercase tracking-[0.14em] text-[#8A8F98] sm:block ${mono}`}>
+        <p className={`ml-auto hidden text-[11px] uppercase tracking-[0.14em] text-[var(--muted)] sm:block ${mono}`}>
           demo
         </p>
       </div>
@@ -359,23 +364,23 @@ function ChatPreview({ active, typing }: { active: DemoId; typing: boolean }) {
 
         {typing ? (
           <div className="mt-4 flex justify-start" aria-hidden>
-            <div className="flex items-center gap-1.5 rounded-lg rounded-tl-none border border-[#25272A] bg-[#08090A] px-4 py-3.5">
-              <span className="typing-dot h-1.5 w-1.5 rounded-full bg-[#8A8F98]" />
+            <div className="flex items-center gap-1.5 rounded-lg rounded-tl-none border border-[var(--border)] bg-[var(--bg)] px-4 py-3.5">
+              <span className="typing-dot h-1.5 w-1.5 rounded-full bg-[var(--muted)]" />
               <span
-                className="typing-dot h-1.5 w-1.5 rounded-full bg-[#8A8F98]"
+                className="typing-dot h-1.5 w-1.5 rounded-full bg-[var(--muted)]"
                 style={{ animationDelay: "0.15s" }}
               />
               <span
-                className="typing-dot h-1.5 w-1.5 rounded-full bg-[#8A8F98]"
+                className="typing-dot h-1.5 w-1.5 rounded-full bg-[var(--muted)]"
                 style={{ animationDelay: "0.3s" }}
               />
             </div>
           </div>
         ) : (
           <div key={`reply-${active}`} className="chat-msg mt-4 flex justify-start">
-            <div className="max-w-[88%] rounded-lg rounded-tl-none border border-[#25272A] bg-[#08090A] px-4 pb-2.5 pt-3 leading-6 text-[#F7F8F8]">
+            <div className="max-w-[88%] rounded-lg rounded-tl-none border border-[var(--border)] bg-[var(--bg)] px-4 pb-2.5 pt-3 leading-6 text-[var(--text)]">
               <DemoReply id={active} />
-              <p className="mt-2 text-right text-[11px] text-[#8A8F98]">19.42</p>
+              <p className="mt-2 text-right text-[11px] text-[var(--muted)]">19.42</p>
             </div>
           </div>
         )}
@@ -412,14 +417,14 @@ function Hero() {
   };
 
   return (
-    <section className="border-b border-[#25272A]">
+    <section className="border-b border-[var(--border)]">
       <div className="mx-auto max-w-6xl px-5 md:px-8">
         <div className="grid gap-14 pb-16 pt-16 md:pt-24 lg:grid-cols-12 lg:gap-10 lg:pb-24">
           {/* Kolom teks, rata kiri */}
           <div className="lg:col-span-7">
             <Reveal>
               <h1
-                className={`text-[2.75rem] leading-[1.02] text-[#F7F8F8] sm:text-6xl lg:text-[4.35rem] ${display}`}
+                className={`text-[2.75rem] leading-[1.02] text-[var(--text)] sm:text-6xl lg:text-[4.35rem] ${display}`}
               >
                 Bot WhatsApp yang
                 <br />
@@ -427,12 +432,12 @@ function Hero() {
                 <br />
                 tiap hari, bukan
                 <br />
-                cuma <span className="text-[#7FB2F0]">demo.</span>
+                cuma <span className="text-[var(--accent-text)]">demo.</span>
               </h1>
             </Reveal>
 
             <Reveal delay={160}>
-              <p className="mt-7 max-w-lg text-pretty text-lg leading-8 text-[#8A8F98]">
+              <p className="mt-7 max-w-lg text-pretty text-lg leading-8 text-[var(--muted)]">
                 Asuma itu bot multi-device yang gue buat dan rawat sendiri. Ketik perintah
                 titik di chat, dia bales. Udah, sesimpel itu.
               </p>
@@ -449,7 +454,7 @@ function Hero() {
                 </Link>
                 <Link
                   href="/about"
-                  className={`inline-flex items-center justify-center rounded-md border border-[#25272A] px-7 py-3.5 text-[15px] font-medium text-[#F7F8F8] transition-colors hover:border-[#3A3D42] hover:bg-[#101112] ${focus}`}
+                  className={`inline-flex items-center justify-center rounded-md border border-[var(--border)] px-7 py-3.5 text-[15px] font-medium text-[var(--text)] transition-colors hover:border-[var(--border-hover)] hover:bg-[var(--surface)] ${focus}`}
                 >
                   Tentang Asuma
                 </Link>
@@ -457,8 +462,8 @@ function Hero() {
             </Reveal>
 
             <Reveal delay={320}>
-              <div className="mt-12 border-t border-[#25272A] pt-5">
-                <p className={`text-[11px] uppercase tracking-[0.16em] text-[#8A8F98] ${mono}`}>
+              <div className="mt-12 border-t border-[var(--border)] pt-5">
+                <p className={`text-[11px] uppercase tracking-[0.16em] text-[var(--muted)] ${mono}`}>
                   Coba perintah
                 </p>
                 <div className="mt-3.5 flex flex-wrap gap-2">
@@ -473,7 +478,7 @@ function Hero() {
                         className={`rounded-md border px-3.5 py-2 text-[13px] transition-colors ${mono} ${focus} ${
                           isActive
                             ? "border-[#2563EB] bg-[#2563EB] font-semibold text-white"
-                            : "border-[#25272A] bg-[#101112] text-[#8A8F98] hover:border-[#3A3D42] hover:text-[#F7F8F8]"
+                            : "border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] hover:border-[var(--border-hover)] hover:text-[var(--text)]"
                         }`}
                       >
                         {cmd.chip}
@@ -481,7 +486,7 @@ function Hero() {
                     );
                   })}
                 </div>
-                <p className="mt-3.5 text-[13px] text-[#8A8F98]">
+                <p className="mt-3.5 text-[13px] text-[var(--muted)]">
                   Klik aja perintahnya, lihat sendiri balasannya di sebelah.
                 </p>
               </div>
@@ -492,7 +497,7 @@ function Hero() {
           <div className="lg:col-span-5 lg:-mb-24 lg:pt-28">
             <Reveal delay={200}>
               <ChatPreview active={active} typing={typing} />
-              <p className={`mt-4 hidden text-[11px] uppercase tracking-[0.16em] text-[#8A8F98] lg:block ${mono}`}>
+              <p className={`mt-4 hidden text-[11px] uppercase tracking-[0.16em] text-[var(--muted)] lg:block ${mono}`}>
                 Fig. 01 — simulasi perintah
               </p>
             </Reveal>
@@ -517,16 +522,16 @@ function SectionHeading({
   return (
     <Reveal>
       <div className="grid gap-6 md:grid-cols-12">
-        <p className={`text-[13px] text-[#8A8F98] md:col-span-3 ${mono}`}>
-          <span className="text-[#7FB2F0]">{index}</span>
-          <span className="mx-2 text-[#25272A]">/</span>
+        <p className={`text-[13px] text-[var(--muted)] md:col-span-3 ${mono}`}>
+          <span className="text-[var(--accent-text)]">{index}</span>
+          <span className="mx-2 text-[var(--border)]">/</span>
           <span className="uppercase tracking-[0.16em]">{label}</span>
         </p>
         <div className="md:col-span-9">
-          <h2 className={`max-w-2xl text-balance text-4xl leading-[1.08] text-[#F7F8F8] md:text-5xl ${display}`}>
+          <h2 className={`max-w-2xl text-balance text-4xl leading-[1.08] text-[var(--text)] md:text-5xl ${display}`}>
             {title}
           </h2>
-          <p className="mt-5 max-w-xl text-base leading-7 text-[#8A8F98]">{text}</p>
+          <p className="mt-5 max-w-xl text-base leading-7 text-[var(--muted)]">{text}</p>
         </div>
       </div>
     </Reveal>
@@ -536,7 +541,7 @@ function SectionHeading({
 export default function Home() {
   return (
     <main
-      className={`${archivo.variable} ${figtree.variable} ${jetbrains.variable} ${sans} min-h-screen bg-[#08090A] text-[#F7F8F8] antialiased selection:bg-[#2563EB] selection:text-white`}
+      className={`${archivo.variable} ${figtree.variable} ${jetbrains.variable} ${sans} min-h-screen bg-[var(--bg)] text-white antialiased selection:bg-[#2563EB] selection:text-white`}
     >
       <style>{`
         @keyframes chat-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
@@ -562,23 +567,23 @@ export default function Home() {
             text="Semuanya lewat perintah titik. Ini yang paling sering kepakai, sisanya ada di .menu."
           />
 
-          <div className="mt-14 border-t border-[#25272A]">
+          <div className="mt-14 border-t border-[var(--border)]">
             {commands.map((item, index) => {
               const Icon = item.icon;
               return (
                 <Reveal key={item.group} delay={index * 60}>
-                  <article className="group grid gap-4 border-b border-[#25272A] py-8 transition-colors hover:bg-[#101112] md:grid-cols-12 md:items-baseline md:gap-6 md:px-4">
-                    <p className={`text-[13px] text-[#8A8F98] md:col-span-1 ${mono}`}>
+                  <article className="group grid gap-4 border-b border-[var(--border)] py-8 transition-colors hover:bg-[var(--surface)] md:grid-cols-12 md:items-baseline md:gap-6 md:px-4">
+                    <p className={`text-[13px] text-[var(--muted)] md:col-span-1 ${mono}`}>
                       {String(index + 1).padStart(2, "0")}
                     </p>
-                    <h3 className="flex items-center gap-3 text-xl font-semibold tracking-tight text-[#F7F8F8] md:col-span-3">
-                      <Icon size={19} className="shrink-0 text-[#7FB2F0]" />
+                    <h3 className="flex items-center gap-3 text-xl font-semibold tracking-tight text-[var(--text)] md:col-span-3">
+                      <Icon size={19} className="shrink-0 text-[var(--accent-text)]" />
                       {item.group}
                     </h3>
-                    <p className="max-w-md text-[15px] leading-7 text-[#8A8F98] md:col-span-5">
+                    <p className="max-w-md text-[15px] leading-7 text-[var(--muted)] md:col-span-5">
                       {item.text}
                     </p>
-                    <p className={`text-[13px] text-[#7FB2F0] md:col-span-3 md:text-right ${mono}`}>
+                    <p className={`text-[13px] text-[var(--accent-text)] md:col-span-3 md:text-right ${mono}`}>
                       {item.cmd}
                     </p>
                   </article>
@@ -590,7 +595,7 @@ export default function Home() {
       </section>
 
       {/* Ekosistem: baris tautan editorial */}
-      <section className="border-t border-[#25272A]">
+      <section className="border-t border-[var(--border)]">
         <div className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28">
           <SectionHeading
             index="02"
@@ -599,34 +604,34 @@ export default function Home() {
             text="Backend-nya sekalian gue buka. API, dashboard, sama GitHub-nya bisa kamu pakai juga."
           />
 
-          <div className="mt-14 border-t border-[#25272A]">
+          <div className="mt-14 border-t border-[var(--border)]">
             {ecosystem.map((item, index) => {
               const Icon = item.icon;
               const external = item.href.startsWith("http");
               const row = (
                 <>
-                  <p className={`text-[13px] text-[#8A8F98] md:col-span-1 ${mono}`}>
+                  <p className={`text-[13px] text-[var(--muted)] md:col-span-1 ${mono}`}>
                     {String(index + 1).padStart(2, "0")}
                   </p>
-                  <h3 className="flex items-center gap-3 text-xl font-semibold tracking-tight text-[#F7F8F8] md:col-span-3">
-                    <Icon size={19} className="shrink-0 text-[#7FB2F0]" />
+                  <h3 className="flex items-center gap-3 text-xl font-semibold tracking-tight text-[var(--text)] md:col-span-3">
+                    <Icon size={19} className="shrink-0 text-[var(--accent-text)]" />
                     {item.name}
                   </h3>
-                  <p className="max-w-md text-[15px] leading-7 text-[#8A8F98] md:col-span-5">
+                  <p className="max-w-md text-[15px] leading-7 text-[var(--muted)] md:col-span-5">
                     {item.text}
                   </p>
                   <p
-                    className={`flex items-center gap-2 text-[13px] text-[#8A8F98] transition-colors group-hover:text-[#F7F8F8] md:col-span-3 md:justify-end ${mono}`}
+                    className={`flex items-center gap-2 text-[13px] text-[var(--muted)] transition-colors group-hover:text-[var(--text)] md:col-span-3 md:justify-end ${mono}`}
                   >
                     {item.label}
                     <ArrowUpRight
                       size={15}
-                      className="text-[#7FB2F0] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0"
+                      className="text-[var(--accent-text)] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0"
                     />
                   </p>
                 </>
               );
-              const className = `group grid gap-4 border-b border-[#25272A] py-8 transition-colors hover:bg-[#101112] md:grid-cols-12 md:items-baseline md:gap-6 md:px-4 ${focus}`;
+              const className = `group grid gap-4 border-b border-[var(--border)] py-8 transition-colors hover:bg-[var(--surface)] md:grid-cols-12 md:items-baseline md:gap-6 md:px-4 ${focus}`;
               return (
                 <Reveal key={item.name} delay={index * 60}>
                   {external ? (
@@ -646,27 +651,27 @@ export default function Home() {
       </section>
 
       {/* Tentang pembuat: baris editorial, bukan card besar */}
-      <section className="border-t border-[#25272A]">
+      <section className="border-t border-[var(--border)]">
         <div className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-24">
           <Reveal>
             <div className="grid gap-8 md:grid-cols-12">
-              <p className={`text-[13px] text-[#8A8F98] md:col-span-3 ${mono}`}>
-                <span className="text-[#7FB2F0]">03</span>
-                <span className="mx-2 text-[#25272A]">/</span>
+              <p className={`text-[13px] text-[var(--muted)] md:col-span-3 ${mono}`}>
+                <span className="text-[var(--accent-text)]">03</span>
+                <span className="mx-2 text-[var(--border)]">/</span>
                 <span className="uppercase tracking-[0.16em]">Pembuat</span>
               </p>
               <div className="md:col-span-9">
                 <div className="flex items-start gap-5">
                   <span
-                    className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-lg rounded-bl-none border border-[#25272A] bg-[#101112] text-2xl text-[#7FB2F0] ${display}`}
+                    className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-lg rounded-bl-none border border-[var(--border)] bg-[var(--surface)] text-2xl text-[var(--accent-text)] ${display}`}
                   >
                     D
                   </span>
                   <div>
-                    <h2 className="text-3xl font-semibold tracking-tight text-[#F7F8F8] md:text-4xl">
+                    <h2 className="text-3xl font-semibold tracking-tight text-[var(--text)] md:text-4xl">
                       Dibuat sendirian oleh Ditss
                     </h2>
-                    <p className="mt-4 max-w-xl text-base leading-7 text-[#8A8F98]">
+                    <p className="mt-4 max-w-xl text-base leading-7 text-[var(--muted)]">
                       Asuma dibuat dan dirawat sendirian dari nol — bot-nya, backend-nya,
                       sampe website ini. Nggak ada tim besar. Cuma satu orang yang nerusin aja.
                       Awalnya buat kebutuhan sendiri, lama-lama kepakai juga sama orang lain.
@@ -676,7 +681,7 @@ export default function Home() {
                       href="https://github.com/asuma-labs"
                       target="_blank"
                       rel="noreferrer"
-                      className={`mt-6 inline-flex items-center gap-2 text-[15px] font-medium text-[#7FB2F0] underline-offset-8 transition-colors hover:text-[#A8C9F7] hover:underline ${focus}`}
+                      className={`mt-6 inline-flex items-center gap-2 text-[15px] font-medium text-[var(--accent-text)] underline-offset-8 transition-colors hover:text-[#A8C9F7] hover:underline ${focus}`}
                     >
                       <Github size={17} />
                       github.com/asuma-labs
@@ -691,20 +696,20 @@ export default function Home() {
       </section>
 
       {/* CTA: rata kiri, tanpa card dan glow */}
-      <section className="border-t border-[#25272A]">
+      <section className="border-t border-[var(--border)]">
         <div className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28">
           <Reveal>
             <div className="grid gap-10 md:grid-cols-12 md:items-end">
               <div className="md:col-span-8">
-                <p className={`text-[11px] uppercase tracking-[0.16em] text-[#8A8F98] ${mono}`}>
+                <p className={`text-[11px] uppercase tracking-[0.16em] text-[var(--muted)] ${mono}`}>
                   Nggak usah mikir lama
                 </p>
                 <h2
-                  className={`mt-5 max-w-xl text-balance text-4xl leading-[1.08] text-[#F7F8F8] md:text-5xl ${display}`}
+                  className={`mt-5 max-w-xl text-balance text-4xl leading-[1.08] text-[var(--text)] md:text-5xl ${display}`}
                 >
                   Coba aja dulu. Gratis.
                 </h2>
-                <p className="mt-5 max-w-md text-base leading-7 text-[#8A8F98]">
+                <p className="mt-5 max-w-md text-base leading-7 text-[var(--muted)]">
                   Pasang di grup, lihat sendiri. Kalau nggak cocok, tinggal keluarin lagi.
                   Nggak ada yang maksa.
                 </p>
@@ -724,29 +729,29 @@ export default function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-[#25272A]">
+      <footer className="border-t border-[var(--border)]">
         <div className="mx-auto max-w-6xl px-5 py-14 md:px-8">
           <div className="flex flex-col justify-between gap-12 md:flex-row">
             <div className="max-w-xs">
               <Logo />
-              <p className="mt-5 text-sm leading-7 text-[#8A8F98]">
+              <p className="mt-5 text-sm leading-7 text-[var(--muted)]">
                 Bot WhatsApp buat grup, unduhan, dan ngobrol. Dibuat sendirian, masih online.
               </p>
             </div>
             <div className="grid grid-cols-2 gap-12 sm:grid-cols-3">
               <div>
-                <h4 className={`mb-4 text-[11px] uppercase tracking-[0.16em] text-[#8A8F98] ${mono}`}>
+                <h4 className={`mb-4 text-[11px] uppercase tracking-[0.16em] text-[var(--muted)] ${mono}`}>
                   Platform
                 </h4>
-                <div className="space-y-3 text-sm text-[#8A8F98]">
-                  <Link className="block transition-colors hover:text-[#F7F8F8]" href="/">
+                <div className="space-y-3 text-sm text-[var(--muted)]">
+                  <Link className="block transition-colors hover:text-[var(--text)]" href="/">
                     Beranda
                   </Link>
-                  <Link className="block transition-colors hover:text-[#F7F8F8]" href="/about">
+                  <Link className="block transition-colors hover:text-[var(--text)]" href="/about">
                     Tentang
                   </Link>
                   <Link
-                    className="block transition-colors hover:text-[#F7F8F8]"
+                    className="block transition-colors hover:text-[var(--text)]"
                     href="/login"
                   >
                     Dashboard
@@ -754,24 +759,24 @@ export default function Home() {
                 </div>
               </div>
               <div>
-                <h4 className={`mb-4 text-[11px] uppercase tracking-[0.16em] text-[#8A8F98] ${mono}`}>
+                <h4 className={`mb-4 text-[11px] uppercase tracking-[0.16em] text-[var(--muted)] ${mono}`}>
                   Komunitas
                 </h4>
-                <div className="space-y-3 text-sm text-[#8A8F98]">
+                <div className="space-y-3 text-sm text-[var(--muted)]">
                   <a
-                    className="block transition-colors hover:text-[#F7F8F8]"
+                    className="block transition-colors hover:text-[var(--text)]"
                     href="https://github.com/asuma-labs"
                   >
                     GitHub
                   </a>
                   <a
-                    className="block transition-colors hover:text-[#F7F8F8]"
+                    className="block transition-colors hover:text-[var(--text)]"
                     href="https://tiktok.com/@asuma.id"
                   >
                     TikTok
                   </a>
                   <a
-                    className="block transition-colors hover:text-[#F7F8F8]"
+                    className="block transition-colors hover:text-[var(--text)]"
                     href="https://asuma.my.id"
                   >
                     Website
@@ -779,30 +784,30 @@ export default function Home() {
                 </div>
               </div>
               <div>
-                <h4 className={`mb-4 text-[11px] uppercase tracking-[0.16em] text-[#8A8F98] ${mono}`}>
+                <h4 className={`mb-4 text-[11px] uppercase tracking-[0.16em] text-[var(--muted)] ${mono}`}>
                   Sumber daya
                 </h4>
-                <div className="space-y-3 text-sm text-[#8A8F98]">
+                <div className="space-y-3 text-sm text-[var(--muted)]">
                   <a
-                    className="block transition-colors hover:text-[#F7F8F8]"
+                    className="block transition-colors hover:text-[var(--text)]"
                     href="https://api.asuma.my.id"
                   >
                     API
                   </a>
                   <a
-                    className="block transition-colors hover:text-[#F7F8F8]"
+                    className="block transition-colors hover:text-[var(--text)]"
                     href="https://github.com/asuma-labs"
                   >
                     Panduan
                   </a>
-                  <Link className="block transition-colors hover:text-[#F7F8F8]" href="/about">
+                  <Link className="block transition-colors hover:text-[var(--text)]" href="/about">
                     Kontak
                   </Link>
                 </div>
               </div>
             </div>
           </div>
-          <div className="mt-14 flex flex-col justify-between gap-3 border-t border-[#25272A] pt-8 text-[13px] text-[#8A8F98] sm:flex-row">
+          <div className="mt-14 flex flex-col justify-between gap-3 border-t border-[var(--border)] pt-8 text-[13px] text-[var(--muted)] sm:flex-row">
             <p>© {new Date().getFullYear()} Asuma.</p>
             <p className={mono}>dibuat oleh Ditss</p>
           </div>

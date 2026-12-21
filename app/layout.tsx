@@ -3,6 +3,7 @@ import { Archivo, Figtree, JetBrains_Mono } from "next/font/google";
 // import Script from "next/script"; <-- HAPUS ATAU KOMENTARI BARIS INI
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
+import { FloatingThemeToggle } from "@/components/FloatingThemeToggle";
 import StructuredData from "@/components/StructuredData";
 
 const archivo = Archivo({
@@ -22,7 +23,10 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#08090A",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F4F5F6" },
+    { media: "(prefers-color-scheme: dark)", color: "#08090A" },
+  ],
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -123,11 +127,12 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="id" className="dark" suppressHydrationWarning>
-      <body className={`${archivo.variable} ${figtree.variable} ${jetbrainsMono.variable} bg-[#08090A] font-[family-name:var(--font-figtree)] text-[#F7F8F8] antialiased`}>
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} forcedTheme="dark">
+    <html lang="id" suppressHydrationWarning>
+      <body className={`${archivo.variable} ${figtree.variable} ${jetbrainsMono.variable} bg-[var(--bg)] font-[family-name:var(--font-figtree)] text-[var(--text)] antialiased`}>
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange={false}>
           <StructuredData />
           {children}
+          <FloatingThemeToggle />
         </ThemeProvider>
         
         {/* --- BAGIAN INI SUDAH DIHAPUS --- */}

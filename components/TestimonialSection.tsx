@@ -18,21 +18,21 @@ function TestimonialCard({
       viewport={{ once: true, margin: '-60px' }}
       transition={{ duration: 0.5, delay }}
       whileHover={{ y: -6, transition: { duration: 0.2 } }}
-      className="relative p-6 sm:p-7 rounded-3xl border border-[#25272A] bg-[#101112] shadow-black/20 hover:shadow-2xl transition-all duration-300"
+      className="relative p-6 sm:p-7 rounded-3xl border border-[var(--border)] bg-[var(--surface)] shadow-black/20 hover:shadow-2xl transition-all duration-300"
     >
       <div className="flex gap-1 mb-4">
         {[...Array(rating)].map((_, i) => (
-          <Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+          <Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-600 dark:text-yellow-400" />
         ))}
       </div>
-      <p className="text-xs sm:text-sm text-[#8A8F98] leading-relaxed mb-6">"{content}"</p>
+      <p className="text-xs sm:text-sm text-[var(--muted)] leading-relaxed mb-6">"{content}"</p>
       <div className="flex items-center gap-3">
-        <div className="bg-[#101112] w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-[#F7F8F8] font-bold text-xs sm:text-sm">
+        <div className="bg-[var(--surface)] w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-[var(--text)] font-bold text-xs sm:text-sm">
           {name.charAt(0)}
         </div>
         <div>
-          <p className="font-semibold text-[#F7F8F8] text-xs sm:text-sm">{name}</p>
-          <p className="sm:text-xs text-[#8A8F98]">{role}</p>
+          <p className="font-semibold text-[var(--text)] text-xs sm:text-sm">{name}</p>
+          <p className="sm:text-xs text-[var(--muted)]">{role}</p>
         </div>
       </div>
     </motion.div>
@@ -41,7 +41,7 @@ function TestimonialCard({
 
 export default function TestimonialSection() {
   return (
-    <section className="py-20 sm:py-24 md:py-32 border-t border-white/[0.06]">
+    <section className="py-20 sm:py-24 md:py-32 border-t border-[var(--border)]">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -49,11 +49,11 @@ export default function TestimonialSection() {
         transition={{ duration: 0.6 }}
         className="text-center mb-12 sm:mb-16"
       >
-        <p className="text-xs font-bold uppercase tracking-widest text-[#7FB2F0] mb-4">Testimoni</p>
-        <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-[#F7F8F8]">
+        <p className="text-xs font-bold uppercase tracking-widest text-[var(--accent-text)] mb-4">Testimoni</p>
+        <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-[var(--text)]">
           Apa kata mereka tentang Asuma?
         </h2>
-        <p className="mt-4 sm:mt-5 text-base sm:text-lg text-[#8A8F98] max-w-lg mx-auto">Pengalaman nyata dari pengguna yang sudah merasakan manfaatnya.</p>
+        <p className="mt-4 sm:mt-5 text-base sm:text-lg text-[var(--muted)] max-w-lg mx-auto">Pengalaman nyata dari pengguna yang sudah merasakan manfaatnya.</p>
       </motion.div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">

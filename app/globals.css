@@ -2,30 +2,55 @@
 
 @variant dark (&:where(.dark, .dark *));
 
+/* Tema terang (pilihan user lewat toggle) */
 :root {
-  --asuma-bg: #08090a;
-  --asuma-surface: #101112;
-  --asuma-text: #f7f8f8;
-  --asuma-text-secondary: #8a8f98;
-  --asuma-border: #25272a;
-  --asuma-accent: #7fb2f0;
-  --asuma-accent-solid: #2563eb;
-  --asuma-accent-solid-hover: #1d4ed8;
+  --bg: #f4f5f6;
+  --surface: #ffffff;
+  --surface-hover: #ecedef;
+  --text: #0b0c0e;
+  --muted: #5c6169;
+  --border: #dddfe3;
+  --border-hover: #c4c7cc;
+  --accent-text: #1d4ed8;
+  --accent-solid: #2563eb;
+  --accent-solid-hover: #1d4ed8;
+  color-scheme: light;
+}
+
+/* Tema gelap (default, identitas brand ASUMA) */
+.dark {
+  --bg: #08090a;
+  --surface: #101112;
+  --surface-hover: #17181a;
+  --text: #f7f8f8;
+  --muted: #8a8f98;
+  --border: #25272a;
+  --border-hover: #3a3d42;
+  --accent-text: #7fb2f0;
+  --accent-solid: #2563eb;
+  --accent-solid-hover: #1d4ed8;
   color-scheme: dark;
 }
 
 html {
-  color-scheme: dark;
-  background-color: var(--asuma-bg);
+  background-color: var(--bg);
 }
 
 body {
-  background-color: var(--asuma-bg);
-  color: var(--asuma-text);
+  background-color: var(--bg);
+  color: var(--text);
   font-family: var(--font-figtree), system-ui, sans-serif;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  body,
+  body * {
+    transition-property: background-color, border-color, color, fill, stroke;
+    transition-duration: 150ms;
+  }
+}
+
 ::selection {
-  background-color: var(--asuma-accent-solid);
+  background-color: var(--accent-solid);
   color: #ffffff;
 }
