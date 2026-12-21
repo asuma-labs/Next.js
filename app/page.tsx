@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { Archivo, Figtree, JetBrains_Mono } from "next/font/google";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -16,8 +17,14 @@ import {
   Zap,
 } from "lucide-react";
 
-const sans = "font-[family-name:var(--font-geist-sans)]";
-const mono = "font-[family-name:var(--font-geist-mono)]";
+const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo" });
+const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree" });
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
+
+// Brand style "chat malam": hijau tua WhatsApp, aksen hijau solid, teks kertas hangat.
+const sans = "font-[family-name:var(--font-figtree)]";
+const display = "font-[family-name:var(--font-archivo)] font-extrabold tracking-tight [font-stretch:112%]";
+const mono = "font-[family-name:var(--font-jetbrains)]";
 const focus =
   "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300";
 
@@ -132,7 +139,7 @@ function Reveal({
 function Logo() {
   return (
     <Link href="/" className={`group flex items-center gap-2.5 rounded-full ${focus}`}>
-      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-b from-emerald-300 to-emerald-500 text-sm font-bold text-zinc-950 shadow-[0_0_24px_rgba(52,211,153,0.35)] transition-shadow group-hover:shadow-[0_0_32px_rgba(52,211,153,0.55)]">
+      <span className="flex h-8 w-8 items-center justify-center rounded-lg rounded-bl-none bg-[#25D366] text-sm font-bold text-[#07110C]">
         A
       </span>
       <span className="text-[15px] font-semibold tracking-tight text-white">Asuma</span>
@@ -210,7 +217,7 @@ function ChatPreview() {
       {/* Glow */}
       <div
         aria-hidden
-        className="absolute -inset-x-8 -top-10 bottom-0 bg-gradient-to-b from-emerald-400/[0.14] via-violet-500/[0.08] to-transparent blur-3xl"
+        className="absolute -inset-x-8 -top-10 bottom-0 bg-[#25D366]/[0.07] blur-3xl"
       />
       <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] shadow-[0_24px_80px_-24px_rgba(0,0,0,0.9)] backdrop-blur-xl">
         {/* Window chrome */}
@@ -220,15 +227,14 @@ function ChatPreview() {
             <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
             <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
           </div>
-          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-gradient-to-b from-emerald-300 to-emerald-500 text-xs font-bold text-zinc-950">
+          <span className="flex h-7 w-7 items-center justify-center rounded-md rounded-bl-none bg-[#25D366] text-xs font-bold text-[#07110C]">
             A
           </span>
           <div className="leading-tight">
             <p className="text-sm font-medium text-white">Asuma</p>
             <p className="flex items-center gap-1.5 text-xs text-zinc-500">
               <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60 motion-reduce:animate-none" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#25D366]" />
               </span>
               bot aktif
             </p>
@@ -290,7 +296,7 @@ function ChatPreview() {
 export default function Home() {
   return (
     <main
-      className={`${sans} min-h-screen bg-zinc-950 text-zinc-100 antialiased selection:bg-emerald-400 selection:text-zinc-950`}
+      className={`${archivo.variable} ${figtree.variable} ${jetbrains.variable} ${sans} min-h-screen bg-[#07110C] text-[#F2EFE6] antialiased selection:bg-[#25D366] selection:text-[#07110C]`}
     >
       <style>{`
         @keyframes chat-in { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
@@ -323,32 +329,24 @@ export default function Home() {
         {/* Ambient glow */}
         <div
           aria-hidden
-          className="absolute left-1/2 top-[-320px] h-[560px] w-[880px] -translate-x-1/2 rounded-full bg-emerald-400/[0.13] blur-[140px]"
-        />
-        <div
-          aria-hidden
-          className="absolute right-[-180px] top-40 h-[380px] w-[380px] rounded-full bg-violet-500/[0.1] blur-[120px]"
+          className="absolute left-1/2 top-[-320px] h-[560px] w-[880px] -translate-x-1/2 rounded-full bg-[#25D366]/[0.09] blur-[140px]"
         />
 
         <div className="relative mx-auto max-w-6xl px-5 pb-20 pt-20 text-center md:px-8 md:pb-28 md:pt-28">
           <Reveal>
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] py-1.5 pl-3 pr-4 text-[13px] text-zinc-300 backdrop-blur">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60 motion-reduce:animate-none" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-              </span>
-              Bot aktif — siap dipakai di grupmu
-            </span>
+            <p className={`flex items-center justify-center gap-2 text-[13px] text-[#9DB8A8] ${mono}`}>
+              <svg width="18" height="11" viewBox="0 0 18 11" fill="none" aria-hidden className="text-[#53BDEB]">
+                <path d="M1 6.5 4.5 10 11 1.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M7.5 6.5 11 10 17.5 1.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" transform="translate(-1.5 0)" />
+              </svg>
+              online, membalas perintah titik
+            </p>
           </Reveal>
 
           <Reveal delay={90}>
-            <h1 className="mx-auto mt-8 max-w-3xl text-balance text-5xl font-semibold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
-              <span className="bg-gradient-to-b from-white via-white to-zinc-500 bg-clip-text text-transparent">
-                Satu bot untuk mengurus grup, unduhan, dan{" "}
-              </span>
-              <span className="bg-gradient-to-r from-emerald-300 to-teal-400 bg-clip-text text-transparent">
-                obrolan.
-              </span>
+            <h1 className={`mx-auto mt-8 max-w-3xl text-balance text-5xl leading-[1.04] text-[#F2EFE6] sm:text-6xl lg:text-7xl ${display}`}>
+              Satu bot untuk mengurus grup, unduhan, dan{" "}
+              <span className="text-[#25D366]">obrolan.</span>
             </h1>
           </Reveal>
 
@@ -363,7 +361,7 @@ export default function Home() {
             <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link
                 href="/login"
-                className={`inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 text-[15px] font-medium text-zinc-950 shadow-[0_0_0_1px_rgba(255,255,255,0.1),0_12px_40px_-12px_rgba(255,255,255,0.45)] transition-all hover:bg-zinc-200 sm:w-auto ${focus}`}
+                className={`inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-7 py-3.5 text-[15px] font-semibold text-[#07110C] transition-colors hover:bg-[#1EBE5B] sm:w-auto ${focus}`}
               >
                 Buka Dashboard
                 <ArrowRight size={17} />
@@ -401,7 +399,7 @@ export default function Home() {
             <p className={`text-[13px] font-medium uppercase tracking-[0.18em] text-emerald-300 ${mono}`}>
               Fitur
             </p>
-            <h2 className="mt-4 max-w-2xl text-balance text-4xl font-semibold tracking-tight text-white md:text-5xl">
+            <h2 className={`mt-4 max-w-2xl text-balance text-4xl text-[#F2EFE6] md:text-5xl ${display}`}>
               Apa yang bisa dilakukan Asuma
             </h2>
             <p className="mt-5 max-w-xl text-base leading-7 text-zinc-400">
@@ -446,16 +444,12 @@ export default function Home() {
 
       {/* Ekosistem */}
       <section className="relative border-t border-white/[0.06]">
-        <div
-          aria-hidden
-          className="absolute left-1/2 top-0 h-[320px] w-[720px] -translate-x-1/2 rounded-full bg-violet-500/[0.07] blur-[130px]"
-        />
         <div className="relative mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28">
           <Reveal>
             <p className={`text-[13px] font-medium uppercase tracking-[0.18em] text-emerald-300 ${mono}`}>
               Ekosistem
             </p>
-            <h2 className="mt-4 max-w-2xl text-balance text-4xl font-semibold tracking-tight text-white md:text-5xl">
+            <h2 className={`mt-4 max-w-2xl text-balance text-4xl text-[#F2EFE6] md:text-5xl ${display}`}>
               Dibangun untuk dipakai juga oleh developer lain
             </h2>
             <p className="mt-5 max-w-xl text-base leading-7 text-zinc-400">
@@ -501,8 +495,8 @@ export default function Home() {
       {/* Tentang pembuat */}
       <section className="mx-auto max-w-6xl px-5 pb-20 md:px-8 md:pb-28">
         <Reveal>
-          <div className="grid items-center gap-8 rounded-3xl border border-white/[0.08] bg-gradient-to-b from-white/[0.04] to-white/[0.015] p-8 md:grid-cols-[auto_1fr] md:gap-12 md:p-12">
-            <span className="flex h-24 w-24 items-center justify-center rounded-3xl bg-gradient-to-b from-zinc-700 to-zinc-900 text-4xl font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.15)] ring-1 ring-white/10">
+          <div className="grid items-center gap-8 rounded-3xl border border-white/[0.08] bg-white/[0.03] p-8 md:grid-cols-[auto_1fr] md:gap-12 md:p-12">
+            <span className={`flex h-24 w-24 items-center justify-center rounded-3xl rounded-bl-none bg-[#123524] text-4xl text-[#25D366] ring-1 ring-[#25D366]/25 ${display}`}>
               D
             </span>
             <div>
@@ -538,10 +532,10 @@ export default function Home() {
             />
             <div
               aria-hidden
-              className="absolute left-1/2 top-[-180px] h-[320px] w-[560px] -translate-x-1/2 rounded-full bg-emerald-400/[0.16] blur-[110px]"
+              className="absolute left-1/2 top-[-180px] h-[320px] w-[560px] -translate-x-1/2 rounded-full bg-[#25D366]/[0.10] blur-[110px]"
             />
             <div className="relative">
-              <h2 className="mx-auto max-w-xl text-balance text-4xl font-semibold tracking-tight text-white md:text-5xl">
+              <h2 className={`mx-auto max-w-xl text-balance text-4xl text-[#F2EFE6] md:text-5xl ${display}`}>
                 Pasang Asuma di grupmu hari ini
               </h2>
               <p className="mx-auto mt-5 max-w-md text-base leading-7 text-zinc-400">
@@ -550,7 +544,7 @@ export default function Home() {
               </p>
               <Link
                 href="/login"
-                className={`mt-9 inline-flex items-center gap-2 rounded-full bg-white px-8 py-3.5 text-[15px] font-medium text-zinc-950 shadow-[0_12px_40px_-12px_rgba(255,255,255,0.45)] transition-colors hover:bg-zinc-200 ${focus}`}
+                className={`mt-9 inline-flex items-center gap-2 rounded-full bg-[#25D366] px-8 py-3.5 text-[15px] font-semibold text-[#07110C] transition-colors hover:bg-[#1EBE5B] ${focus}`}
               >
                 Buka Dashboard
                 <ArrowRight size={17} />
