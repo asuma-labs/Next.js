@@ -23,6 +23,7 @@ const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree" });
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
 
 // Brand Asuma: fondasi hitam-abu premium, satu aksen biru solid selaras logo dan maskot.
+// Komposisi editorial: hairline sebagai struktur, label mono teknis, rata kiri dominan.
 const sans = "font-[family-name:var(--font-figtree)]";
 const display = "font-[family-name:var(--font-archivo)] font-extrabold tracking-tight [font-stretch:112%]";
 const mono = "font-[family-name:var(--font-jetbrains)]";
@@ -42,28 +43,24 @@ const commands = [
     text: "Tanya apa saja, minta dibuatkan caption, ringkasan, atau terjemahan tanpa keluar dari WhatsApp.",
     cmd: ".ai buatkan caption jualan kopi",
     icon: MessageSquare,
-    span: "lg:col-span-2",
   },
   {
     group: "Kelola Grup",
     text: "Sebut semua anggota, keluarkan anggota, dan atur siapa yang boleh bicara dari satu perintah.",
     cmd: ".tagall rapat jam 8",
     icon: Users,
-    span: "",
   },
   {
     group: "Unduh Media",
     text: "Kirim tautan video atau lagu, bot membalas dengan filenya secara langsung.",
     cmd: ".ytmp3 https://youtu.be/...",
     icon: Download,
-    span: "",
   },
   {
     group: "Proteksi Grup",
     text: "Blokir tautan dan spam sebelum merusak obrolan grup secara otomatis.",
     cmd: ".antilink on",
     icon: Shield,
-    span: "lg:col-span-2",
   },
 ];
 
@@ -137,9 +134,38 @@ function Reveal({
   );
 }
 
+function DoubleCheck({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      width="16"
+      height="10"
+      viewBox="0 0 18 11"
+      fill="none"
+      aria-hidden
+      className={className}
+    >
+      <path
+        d="M1 6.5 4.5 10 11 1.5"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M7.5 6.5 11 10 17.5 1.5"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        transform="translate(-1.5 0)"
+      />
+    </svg>
+  );
+}
+
 function Logo() {
   return (
-    <Link href="/" className={`group flex items-center gap-2.5 rounded-full ${focus}`}>
+    <Link href="/" className={`flex items-center gap-2.5 ${focus}`}>
       <Image
         src="/icons/android-chrome-192x192.png"
         alt="Logo Asuma"
@@ -156,23 +182,23 @@ function Navbar() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#25272A] bg-[#08090A]/80 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-[#25272A] bg-[#08090A]">
       <nav className="mx-auto max-w-6xl px-5 md:px-8">
         <div className="flex h-16 items-center justify-between">
           <Logo />
-          <div className="hidden items-center gap-1 md:flex">
+          <div className="hidden items-center gap-7 md:flex">
             {links.map((link) => (
               <Link
                 key={link.name}
                 href={link.href}
-                className={`rounded-full px-3.5 py-2 text-sm text-[#8A8F98] transition-colors hover:bg-[#17181A] hover:text-[#F7F8F8] ${focus}`}
+                className={`text-sm text-[#8A8F98] underline-offset-8 transition-colors hover:text-[#F7F8F8] hover:underline hover:decoration-[#2563EB] hover:decoration-2 ${focus}`}
               >
                 {link.name}
               </Link>
             ))}
             <Link
               href="/login"
-              className={`ml-3 inline-flex items-center gap-1.5 rounded-full bg-[#2563EB] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#1D4ED8] ${focus}`}
+              className={`ml-2 inline-flex items-center gap-1.5 rounded-md bg-[#2563EB] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#1D4ED8] ${focus}`}
             >
               Mulai pakai
               <ArrowRight size={15} />
@@ -180,7 +206,7 @@ function Navbar() {
           </div>
           <button
             onClick={() => setOpen(!open)}
-            className={`flex h-10 w-10 items-center justify-center rounded-full border border-[#25272A] text-[#F7F8F8] transition-colors hover:bg-[#17181A] md:hidden ${focus}`}
+            className={`flex h-10 w-10 items-center justify-center rounded-md border border-[#25272A] text-[#F7F8F8] transition-colors hover:bg-[#101112] md:hidden ${focus}`}
             aria-label={open ? "Tutup menu" : "Buka menu"}
             aria-expanded={open}
           >
@@ -194,7 +220,7 @@ function Navbar() {
                 key={link.name}
                 href={link.href}
                 onClick={() => setOpen(false)}
-                className="block rounded-lg px-3 py-2.5 text-[15px] text-[#F7F8F8] transition-colors hover:bg-[#17181A] hover:text-[#F7F8F8]"
+                className="block rounded-md px-3 py-2.5 text-[15px] text-[#F7F8F8] transition-colors hover:bg-[#101112]"
               >
                 {link.name}
               </Link>
@@ -202,7 +228,7 @@ function Navbar() {
             <Link
               href="/login"
               onClick={() => setOpen(false)}
-              className="mt-2 flex items-center justify-center gap-1.5 rounded-full bg-[#2563EB] px-4 py-3 text-sm font-medium text-white"
+              className="mt-2 flex items-center justify-center gap-1.5 rounded-md bg-[#2563EB] px-4 py-3 text-sm font-medium text-white"
             >
               Mulai pakai
               <ArrowRight size={15} />
@@ -214,230 +240,360 @@ function Navbar() {
   );
 }
 
-function ChatPreview() {
-  const msg = "chat-msg";
+/* ------------------------------------------------------------------ */
+/* Demo perintah: chips di kolom teks menggerakkan preview chat.       */
+/* ------------------------------------------------------------------ */
+
+type DemoId = "menu" | "ai" | "tagall" | "ytmp3" | "antilink";
+
+const demoCommands: { id: DemoId; chip: string; sent: string }[] = [
+  { id: "menu", chip: ".menu", sent: ".menu" },
+  { id: "ai", chip: ".ai", sent: ".ai buatkan caption jualan kopi" },
+  { id: "tagall", chip: ".tagall", sent: ".tagall rapat jam 8" },
+  { id: "ytmp3", chip: ".ytmp3", sent: ".ytmp3 https://youtu.be/..." },
+  { id: "antilink", chip: ".antilink", sent: ".antilink on" },
+];
+
+function DemoReply({ id }: { id: DemoId }) {
+  if (id === "menu") {
+    const rows: [string, string][] = [
+      [".ai", "tanya asisten"],
+      [".grup", "kelola grup"],
+      [".unduh", "ambil media"],
+      [".game", "main bareng"],
+    ];
+    return (
+      <>
+        <p className="font-medium">Halo, ini menu Asuma.</p>
+        <ul className={`mt-2.5 space-y-1.5 text-[13px] ${mono}`}>
+          {rows.map(([cmd, desc]) => (
+            <li key={cmd} className="flex gap-3">
+              <span className="w-16 shrink-0 text-[#7FB2F0]">{cmd}</span>
+              <span className="text-[#8A8F98]">{desc}</span>
+            </li>
+          ))}
+        </ul>
+        <p className={`mt-3 border-t border-[#25272A] pt-2.5 text-xs text-[#8A8F98] ${mono}`}>
+          100+ perintah lainnya
+        </p>
+      </>
+    );
+  }
+  if (id === "ai") {
+    return (
+      <p>
+        Pagi yang baik dimulai dari kopi yang jujur. Sangrai segar, seduh perlahan, dan
+        biarkan aromanya yang bicara. Pesan hari ini, kami antar selagi hangat.
+      </p>
+    );
+  }
+  if (id === "tagall") {
+    return (
+      <>
+        <p className="font-medium">Rapat jam 8 malam ini.</p>
+        <p className="mt-1.5 text-[#8A8F98]">
+          Semua anggota grup sudah disebutkan. Yang berhalangan, kabari di sini ya.
+        </p>
+      </>
+    );
+  }
+  if (id === "ytmp3") {
+    return (
+      <>
+        <p>Audio siap diunduh.</p>
+        <div className="mt-3 flex items-center gap-3 border border-[#25272A] bg-[#08090A] px-3.5 py-3">
+          <Download size={18} className="shrink-0 text-[#7FB2F0]" />
+          <div className="min-w-0 leading-tight">
+            <p className="truncate text-[13px] font-medium">audio.mp3</p>
+            <p className={`mt-0.5 text-xs text-[#8A8F98] ${mono}`}>MP3 · 320 kbps</p>
+          </div>
+        </div>
+      </>
+    );
+  }
+  return (
+    <>
+      <p className="font-medium">Antilink aktif untuk grup ini.</p>
+      <p className="mt-1.5 text-[#8A8F98]">
+        Tautan dari anggota bukan admin akan dihapus otomatis. Matikan kapan saja dengan{" "}
+        <span className={`text-[#7FB2F0] ${mono}`}>.antilink off</span>.
+      </p>
+    </>
+  );
+}
+
+function ChatPreview({ active, typing }: { active: DemoId; typing: boolean }) {
+  const sent = demoCommands.find((c) => c.id === active)?.sent ?? ".menu";
 
   return (
-    <div className="relative mx-auto w-full max-w-xl">
-      {/* Glow */}
-      <div
-        aria-hidden
-        className="absolute -inset-x-8 -top-10 bottom-0 bg-[#2563EB]/[0.08] blur-3xl"
-      />
-      <div className="relative overflow-hidden rounded-2xl border border-[#25272A] bg-[#101112] shadow-[0_24px_80px_-24px_rgba(0,0,0,0.9)] backdrop-blur-xl">
-        {/* Window chrome */}
-        <div className="flex items-center gap-3 border-b border-[#25272A] px-5 py-3.5">
-          <div aria-hidden className="flex gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-            <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-            <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-          </div>
-          <Image
-            src="/icons/android-chrome-192x192.png"
-            alt="Logo Asuma"
-            width={28}
-            height={28}
-            className="h-7 w-7 rounded-md ring-1 ring-[#25272A]"
-          />
-          <div className="leading-tight">
-            <p className="text-sm font-medium text-[#F7F8F8]">Asuma</p>
-            <p className="flex items-center gap-1.5 text-xs text-[#8A8F98]">
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#7FB2F0]" />
-              </span>
-              bot aktif
+    <div className="border border-[#25272A] bg-[#101112]">
+      {/* Header chat */}
+      <div className="flex items-center gap-3 border-b border-[#25272A] px-5 py-3.5">
+        <Image
+          src="/icons/android-chrome-192x192.png"
+          alt="Logo Asuma"
+          width={36}
+          height={36}
+          className="h-9 w-9 rounded-full ring-1 ring-[#25272A]"
+        />
+        <div className="leading-tight">
+          <p className="text-sm font-medium text-[#F7F8F8]">Asuma</p>
+          <p className="mt-0.5 text-xs text-[#8A8F98]">online</p>
+        </div>
+        <p className={`ml-auto hidden text-[11px] uppercase tracking-[0.14em] text-[#8A8F98] sm:block ${mono}`}>
+          demo
+        </p>
+      </div>
+
+      {/* Isi chat, tinggi tetap supaya layout tidak lompat saat ganti perintah */}
+      <div className="flex h-[340px] flex-col px-5 py-6 text-sm sm:h-[360px]" aria-live="polite">
+        <div key={`sent-${active}`} className="chat-msg flex justify-end">
+          <div className="max-w-[85%] rounded-lg rounded-tr-none bg-[#2563EB] px-4 pb-2 pt-2.5 text-white">
+            <p className={`break-words font-medium ${mono}`}>{sent}</p>
+            <p className="mt-1 flex items-center justify-end gap-1.5 text-[11px] text-white/70">
+              19.42
+              <DoubleCheck className="text-[#A8C9F7]" />
             </p>
           </div>
         </div>
 
-        <div className="space-y-3.5 px-5 py-6 text-sm">
-          <div className={`flex justify-end ${msg}`} style={{ animationDelay: "0.35s" }}>
-            <p className={`max-w-[80%] rounded-2xl rounded-br-md bg-[#2563EB] px-4 py-2.5 font-medium text-white ${mono}`}>
-              .menu
-            </p>
-          </div>
-          <div className={`flex justify-start ${msg}`} style={{ animationDelay: "1.05s" }}>
-            <div className="max-w-[85%] rounded-2xl rounded-bl-md border border-[#25272A] bg-[#101112] px-4 py-3 text-[#F7F8F8]">
-              <p className="font-medium text-[#F7F8F8]">Halo, ini menu Asuma.</p>
-              <ul className={`mt-2 space-y-1 text-xs text-[#8A8F98] ${mono}`}>
-                <li>
-                  <span className="text-[#7FB2F0]">.ai</span>
-                  &nbsp;&nbsp;&nbsp;&nbsp;tanya asisten
-                </li>
-                <li>
-                  <span className="text-[#7FB2F0]">.grup</span>
-                  &nbsp;&nbsp;kelola grup
-                </li>
-                <li>
-                  <span className="text-[#7FB2F0]">.unduh</span>
-                  &nbsp;ambil media
-                </li>
-                <li>
-                  <span className="text-[#7FB2F0]">.game</span>
-                  &nbsp;&nbsp;main bareng
-                </li>
-              </ul>
-            </div>
-          </div>
-          <div className={`flex justify-end ${msg}`} style={{ animationDelay: "1.95s" }}>
-            <p className={`max-w-[80%] rounded-2xl rounded-br-md bg-[#2563EB] px-4 py-2.5 font-medium text-white ${mono}`}>
-              .ai ringkas catatan rapat
-            </p>
-          </div>
-          <div aria-hidden className="typing-bubble flex justify-start" style={{ animationDelay: "2.55s" }}>
-            <div className="flex items-center gap-1.5 rounded-2xl rounded-bl-md border border-[#25272A] bg-[#101112] px-4 py-3">
+        {typing ? (
+          <div className="mt-4 flex justify-start" aria-hidden>
+            <div className="flex items-center gap-1.5 rounded-lg rounded-tl-none border border-[#25272A] bg-[#08090A] px-4 py-3.5">
               <span className="typing-dot h-1.5 w-1.5 rounded-full bg-[#8A8F98]" />
-              <span className="typing-dot h-1.5 w-1.5 rounded-full bg-[#8A8F98]" style={{ animationDelay: "0.15s" }} />
-              <span className="typing-dot h-1.5 w-1.5 rounded-full bg-[#8A8F98]" style={{ animationDelay: "0.3s" }} />
+              <span
+                className="typing-dot h-1.5 w-1.5 rounded-full bg-[#8A8F98]"
+                style={{ animationDelay: "0.15s" }}
+              />
+              <span
+                className="typing-dot h-1.5 w-1.5 rounded-full bg-[#8A8F98]"
+                style={{ animationDelay: "0.3s" }}
+              />
             </div>
           </div>
-          <div className={`flex justify-start ${msg}`} style={{ animationDelay: "3.6s" }}>
-            <p className="max-w-[85%] rounded-2xl rounded-bl-md border border-[#25272A] bg-[#101112] px-4 py-3 text-[#F7F8F8]">
-              Kirim catatannya di sini, aku buatkan ringkasan lima poin.
-            </p>
+        ) : (
+          <div key={`reply-${active}`} className="chat-msg mt-4 flex justify-start">
+            <div className="max-w-[88%] rounded-lg rounded-tl-none border border-[#25272A] bg-[#08090A] px-4 pb-2.5 pt-3 leading-6 text-[#F7F8F8]">
+              <DemoReply id={active} />
+              <p className="mt-2 text-right text-[11px] text-[#8A8F98]">19.42</p>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Hero() {
+  const [active, setActive] = useState<DemoId>("menu");
+  const [typing, setTyping] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Simulasi awal: .menu terkirim, bot mengetik, lalu membalas.
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    setTyping(true);
+    timer.current = setTimeout(() => setTyping(false), 1100);
+    return () => {
+      if (timer.current) clearTimeout(timer.current);
+    };
+  }, []);
+
+  const runCommand = (id: DemoId) => {
+    if (id === active && !typing) return;
+    setActive(id);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setTyping(false);
+      return;
+    }
+    setTyping(true);
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setTyping(false), 750);
+  };
+
+  return (
+    <section className="border-b border-[#25272A]">
+      <div className="mx-auto max-w-6xl px-5 md:px-8">
+        <div className="grid gap-14 pb-16 pt-14 md:pt-20 lg:grid-cols-12 lg:gap-10 lg:pb-24">
+          {/* Kolom teks, rata kiri */}
+          <div className="lg:col-span-7">
+            <Reveal>
+              <div
+                className={`flex items-center justify-between gap-4 border-t border-[#25272A] pt-4 text-[11px] uppercase tracking-[0.16em] text-[#8A8F98] ${mono}`}
+              >
+                <span>Asuma — bot WhatsApp multi-device</span>
+                <span className="hidden sm:inline">100+ perintah</span>
+              </div>
+            </Reveal>
+
+            <Reveal delay={80}>
+              <h1
+                className={`mt-10 text-[2.75rem] leading-[1.02] text-[#F7F8F8] sm:text-6xl lg:text-[4.35rem] ${display}`}
+              >
+                Satu bot untuk
+                <br />
+                mengurus grup,
+                <br />
+                unduhan, dan <span className="text-[#7FB2F0]">obrolan.</span>
+              </h1>
+            </Reveal>
+
+            <Reveal delay={160}>
+              <p className="mt-7 max-w-lg text-pretty text-lg leading-8 text-[#8A8F98]">
+                Asuma adalah bot WhatsApp multi device. Ketik perintah di chat biasa, hasilnya
+                langsung dibalas tanpa pasang aplikasi tambahan.
+              </p>
+              <p
+                className={`mt-6 flex items-center gap-2 text-[13px] text-[#8A8F98] ${mono}`}
+              >
+                <DoubleCheck className="text-[#7FB2F0]" />
+                online, membalas perintah titik
+              </p>
+            </Reveal>
+
+            <Reveal delay={240}>
+              <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+                <Link
+                  href="/login"
+                  className={`inline-flex items-center justify-center gap-2 rounded-md bg-[#2563EB] px-7 py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-[#1D4ED8] ${focus}`}
+                >
+                  Buka Dashboard
+                  <ArrowRight size={17} />
+                </Link>
+                <Link
+                  href="/about"
+                  className={`inline-flex items-center justify-center rounded-md border border-[#25272A] px-7 py-3.5 text-[15px] font-medium text-[#F7F8F8] transition-colors hover:border-[#3A3D42] hover:bg-[#101112] ${focus}`}
+                >
+                  Tentang Asuma
+                </Link>
+              </div>
+            </Reveal>
+
+            <Reveal delay={320}>
+              <div className="mt-12 border-t border-[#25272A] pt-5">
+                <p className={`text-[11px] uppercase tracking-[0.16em] text-[#8A8F98] ${mono}`}>
+                  Coba perintah
+                </p>
+                <div className="mt-3.5 flex flex-wrap gap-2">
+                  {demoCommands.map((cmd) => {
+                    const isActive = cmd.id === active;
+                    return (
+                      <button
+                        key={cmd.id}
+                        type="button"
+                        aria-pressed={isActive}
+                        onClick={() => runCommand(cmd.id)}
+                        className={`rounded-md border px-3.5 py-2 text-[13px] transition-colors ${mono} ${focus} ${
+                          isActive
+                            ? "border-[#2563EB] bg-[#2563EB] font-semibold text-white"
+                            : "border-[#25272A] bg-[#101112] text-[#8A8F98] hover:border-[#3A3D42] hover:text-[#F7F8F8]"
+                        }`}
+                      >
+                        {cmd.chip}
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="mt-3.5 text-[13px] text-[#8A8F98]">
+                  Klik perintahnya, balasannya muncul di pratinjau chat.
+                </p>
+              </div>
+            </Reveal>
+          </div>
+
+          {/* Kolom chat, offset ke bawah dan menembus garis bawah section di desktop */}
+          <div className="lg:col-span-5 lg:-mb-24 lg:pt-28">
+            <Reveal delay={200}>
+              <ChatPreview active={active} typing={typing} />
+              <p className={`mt-4 hidden text-[11px] uppercase tracking-[0.16em] text-[#8A8F98] lg:block ${mono}`}>
+                Fig. 01 — simulasi perintah
+              </p>
+            </Reveal>
           </div>
         </div>
       </div>
-    </div>
+    </section>
+  );
+}
+
+function SectionHeading({
+  index,
+  label,
+  title,
+  text,
+}: {
+  index: string;
+  label: string;
+  title: string;
+  text: string;
+}) {
+  return (
+    <Reveal>
+      <div className="grid gap-6 md:grid-cols-12">
+        <p className={`text-[13px] text-[#8A8F98] md:col-span-3 ${mono}`}>
+          <span className="text-[#7FB2F0]">{index}</span>
+          <span className="mx-2 text-[#25272A]">/</span>
+          <span className="uppercase tracking-[0.16em]">{label}</span>
+        </p>
+        <div className="md:col-span-9">
+          <h2 className={`max-w-2xl text-balance text-4xl leading-[1.08] text-[#F7F8F8] md:text-5xl ${display}`}>
+            {title}
+          </h2>
+          <p className="mt-5 max-w-xl text-base leading-7 text-[#8A8F98]">{text}</p>
+        </div>
+      </div>
+    </Reveal>
   );
 }
 
 export default function Home() {
   return (
     <main
-      className={`${archivo.variable} ${figtree.variable} ${jetbrains.variable} ${sans} min-h-screen bg-[#08090A] text-[#F7F8F8] antialiased selection:bg-[#2563EB] selection:text-[#F7F8F8]`}
+      className={`${archivo.variable} ${figtree.variable} ${jetbrains.variable} ${sans} min-h-screen bg-[#08090A] text-[#F7F8F8] antialiased selection:bg-[#2563EB] selection:text-white`}
     >
       <style>{`
-        @keyframes chat-in { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
-        .chat-msg { opacity: 0; animation: chat-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
-        @keyframes typing-bubble {
-          0% { opacity: 0; transform: translateY(8px); max-height: 0; margin-bottom: -14px; }
-          15% { opacity: 1; transform: none; max-height: 48px; margin-bottom: 0; }
-          82% { opacity: 1; max-height: 48px; margin-bottom: 0; }
-          100% { opacity: 0; max-height: 0; margin-bottom: -14px; }
-        }
-        .typing-bubble { opacity: 0; overflow: hidden; animation: typing-bubble 1.15s ease-in-out both; }
+        @keyframes chat-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+        .chat-msg { animation: chat-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
         @keyframes typing-dot { 0%, 60%, 100% { transform: translateY(0); opacity: 0.4; } 30% { transform: translateY(-3px); opacity: 1; } }
         .typing-dot { animation: typing-dot 1s ease-in-out infinite; }
         @media (prefers-reduced-motion: reduce) {
-          .chat-msg { opacity: 1; animation: none; }
-          .typing-bubble { display: none; animation: none; }
+          .chat-msg { animation: none; }
           .typing-dot { animation: none; }
         }
       `}</style>
 
       <Navbar />
+      <Hero />
 
-      {/* Hero */}
-      <section className="relative overflow-hidden">
-        {/* Ambient glow */}
-        <div
-          aria-hidden
-          className="absolute left-1/2 top-[-320px] h-[560px] w-[880px] -translate-x-1/2 rounded-full bg-[#2563EB]/[0.10] blur-[140px]"
-        />
+      {/* Fitur: daftar editorial berbaris, bukan card */}
+      <section id="fitur" className="scroll-mt-20">
+        <div className="mx-auto max-w-6xl px-5 pb-20 pt-24 md:px-8 md:pb-28 md:pt-36">
+          <SectionHeading
+            index="01"
+            label="Fitur"
+            title="Apa yang bisa dilakukan Asuma"
+            text="Semua fitur dipanggil lewat perintah berawalan titik. Sistem dirancang agar tetap ringan dan responsif."
+          />
 
-        <div className="relative mx-auto max-w-6xl px-5 pb-20 pt-20 text-center md:px-8 md:pb-28 md:pt-28">
-          <Reveal>
-            <p className={`flex items-center justify-center gap-2 text-[13px] text-[#8A8F98] ${mono}`}>
-              <svg width="18" height="11" viewBox="0 0 18 11" fill="none" aria-hidden className="text-[#7FB2F0]">
-                <path d="M1 6.5 4.5 10 11 1.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M7.5 6.5 11 10 17.5 1.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" transform="translate(-1.5 0)" />
-              </svg>
-              online, membalas perintah titik
-            </p>
-          </Reveal>
-
-          <Reveal delay={90}>
-            <h1 className={`mx-auto mt-8 max-w-3xl text-balance text-5xl leading-[1.04] text-[#F7F8F8] sm:text-6xl lg:text-7xl ${display}`}>
-              Satu bot untuk mengurus grup, unduhan, dan{" "}
-              <span className="text-[#7FB2F0]">obrolan.</span>
-            </h1>
-          </Reveal>
-
-          <Reveal delay={180}>
-            <p className="mx-auto mt-7 max-w-xl text-pretty text-lg leading-8 text-[#8A8F98]">
-              Asuma adalah bot WhatsApp multi device. Ketik perintah di chat biasa, hasilnya
-              langsung dibalas tanpa pasang aplikasi tambahan.
-            </p>
-          </Reveal>
-
-          <Reveal delay={270}>
-            <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Link
-                href="/login"
-                className={`inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#2563EB] px-7 py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-[#1D4ED8] sm:w-auto ${focus}`}
-              >
-                Buka Dashboard
-                <ArrowRight size={17} />
-              </Link>
-              <Link
-                href="/about"
-                className={`inline-flex w-full items-center justify-center rounded-full border border-[#25272A] bg-[#101112] px-7 py-3.5 text-[15px] font-medium text-[#F7F8F8] backdrop-blur transition-colors hover:border-[#3A3D42] hover:bg-[#17181A] sm:w-auto ${focus}`}
-              >
-                Tentang Asuma
-              </Link>
-            </div>
-            <div className={`mt-9 flex flex-wrap items-center justify-center gap-2 text-xs text-[#8A8F98] ${mono}`}>
-              {[".ai", ".tagall", ".ytmp3", ".antilink"].map((cmd) => (
-                <span
-                  key={cmd}
-                  className="rounded-md border border-[#25272A] bg-[#101112] px-2.5 py-1"
-                >
-                  {cmd}
-                </span>
-              ))}
-              <span className="px-1">dan 100+ perintah lainnya</span>
-            </div>
-          </Reveal>
-
-          <Reveal delay={150} className="mt-16 md:mt-20">
-            <ChatPreview />
-          </Reveal>
-        </div>
-      </section>
-
-      {/* Fitur */}
-      <section id="fitur" className="relative scroll-mt-20 border-t border-[#25272A]">
-        <div className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28">
-          <Reveal>
-            <p className={`text-[13px] font-medium uppercase tracking-[0.18em] text-[#7FB2F0] ${mono}`}>
-              Fitur
-            </p>
-            <h2 className={`mt-4 max-w-2xl text-balance text-4xl text-[#F7F8F8] md:text-5xl ${display}`}>
-              Apa yang bisa dilakukan Asuma
-            </h2>
-            <p className="mt-5 max-w-xl text-base leading-7 text-[#8A8F98]">
-              Semua fitur dipanggil lewat perintah berawalan titik. Sistem dirancang agar tetap
-              ringan dan responsif.
-            </p>
-          </Reveal>
-
-          <div className="mt-14 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-14 border-t border-[#25272A]">
             {commands.map((item, index) => {
               const Icon = item.icon;
               return (
-                <Reveal key={item.group} delay={index * 90} className={item.span}>
-                  <article className="group relative h-full overflow-hidden rounded-2xl border border-[#25272A] bg-[#101112] p-7 transition-colors duration-300 hover:border-[#3A3D42] hover:bg-[#101112]">
-                    <div
-                      aria-hidden
-                      className="absolute -right-16 -top-16 h-40 w-40 rounded-full bg-[#2563EB]/[0.08] blur-3xl opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-                    />
-                    <div className="relative">
-                      <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#25272A] bg-[#101112] text-[#7FB2F0]">
-                        <Icon size={20} />
-                      </span>
-                      <h3 className="mt-6 text-xl font-semibold tracking-tight text-[#F7F8F8]">
-                        {item.group}
-                      </h3>
-                      <p className="mt-2.5 max-w-md text-[15px] leading-7 text-[#8A8F98]">
-                        {item.text}
-                      </p>
-                      <code
-                        className={`mt-6 inline-block rounded-lg border border-[#25272A] bg-[#08090A] px-3 py-1.5 text-[13px] text-[#7FB2F0] ${mono}`}
-                      >
-                        {item.cmd}
-                      </code>
-                    </div>
+                <Reveal key={item.group} delay={index * 60}>
+                  <article className="group grid gap-4 border-b border-[#25272A] py-8 transition-colors hover:bg-[#101112] md:grid-cols-12 md:items-baseline md:gap-6 md:px-4">
+                    <p className={`text-[13px] text-[#8A8F98] md:col-span-1 ${mono}`}>
+                      {String(index + 1).padStart(2, "0")}
+                    </p>
+                    <h3 className="flex items-center gap-3 text-xl font-semibold tracking-tight text-[#F7F8F8] md:col-span-3">
+                      <Icon size={19} className="shrink-0 text-[#7FB2F0]" />
+                      {item.group}
+                    </h3>
+                    <p className="max-w-md text-[15px] leading-7 text-[#8A8F98] md:col-span-5">
+                      {item.text}
+                    </p>
+                    <p className={`text-[13px] text-[#7FB2F0] md:col-span-3 md:text-right ${mono}`}>
+                      {item.cmd}
+                    </p>
                   </article>
                 </Reveal>
               );
@@ -446,49 +602,55 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Ekosistem */}
-      <section className="relative border-t border-[#25272A]">
-        <div className="relative mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28">
-          <Reveal>
-            <p className={`text-[13px] font-medium uppercase tracking-[0.18em] text-[#7FB2F0] ${mono}`}>
-              Ekosistem
-            </p>
-            <h2 className={`mt-4 max-w-2xl text-balance text-4xl text-[#F7F8F8] md:text-5xl ${display}`}>
-              Dibangun untuk dipakai juga oleh developer lain
-            </h2>
-            <p className="mt-5 max-w-xl text-base leading-7 text-[#8A8F98]">
-              Di luar bot, Asuma punya API dan dashboard yang bisa kamu pakai sendiri.
-            </p>
-          </Reveal>
+      {/* Ekosistem: baris tautan editorial */}
+      <section className="border-t border-[#25272A]">
+        <div className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28">
+          <SectionHeading
+            index="02"
+            label="Ekosistem"
+            title="Dibangun untuk dipakai juga oleh developer lain"
+            text="Di luar bot, Asuma punya API dan dashboard yang bisa kamu pakai sendiri."
+          />
 
-          <div className="mt-14 grid gap-4 md:grid-cols-3">
+          <div className="mt-14 border-t border-[#25272A]">
             {ecosystem.map((item, index) => {
               const Icon = item.icon;
-              return (
-                <Reveal key={item.name} delay={index * 90}>
-                  <a
-                    href={item.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className={`group flex h-full flex-col justify-between rounded-2xl border border-[#25272A] bg-[#101112] p-7 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#3A3D42] hover:bg-[#101112] motion-reduce:hover:translate-y-0 ${focus}`}
+              const external = item.href.startsWith("http");
+              const row = (
+                <>
+                  <p className={`text-[13px] text-[#8A8F98] md:col-span-1 ${mono}`}>
+                    {String(index + 1).padStart(2, "0")}
+                  </p>
+                  <h3 className="flex items-center gap-3 text-xl font-semibold tracking-tight text-[#F7F8F8] md:col-span-3">
+                    <Icon size={19} className="shrink-0 text-[#7FB2F0]" />
+                    {item.name}
+                  </h3>
+                  <p className="max-w-md text-[15px] leading-7 text-[#8A8F98] md:col-span-5">
+                    {item.text}
+                  </p>
+                  <p
+                    className={`flex items-center gap-2 text-[13px] text-[#8A8F98] transition-colors group-hover:text-[#F7F8F8] md:col-span-3 md:justify-end ${mono}`}
                   >
-                    <div>
-                      <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#25272A] bg-[#101112] text-[#F7F8F8]">
-                        <Icon size={20} />
-                      </span>
-                      <h3 className="mt-6 text-xl font-semibold tracking-tight text-[#F7F8F8]">
-                        {item.name}
-                      </h3>
-                      <p className="mt-2.5 text-[15px] leading-7 text-[#8A8F98]">{item.text}</p>
-                    </div>
-                    <p className={`mt-10 flex items-center justify-between text-[13px] text-[#8A8F98] transition-colors group-hover:text-[#F7F8F8] ${mono}`}>
-                      {item.label}
-                      <ArrowUpRight
-                        size={16}
-                        className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0"
-                      />
-                    </p>
-                  </a>
+                    {item.label}
+                    <ArrowUpRight
+                      size={15}
+                      className="text-[#7FB2F0] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0"
+                    />
+                  </p>
+                </>
+              );
+              const className = `group grid gap-4 border-b border-[#25272A] py-8 transition-colors hover:bg-[#101112] md:grid-cols-12 md:items-baseline md:gap-6 md:px-4 ${focus}`;
+              return (
+                <Reveal key={item.name} delay={index * 60}>
+                  {external ? (
+                    <a href={item.href} target="_blank" rel="noreferrer" className={className}>
+                      {row}
+                    </a>
+                  ) : (
+                    <Link href={item.href} className={className}>
+                      {row}
+                    </Link>
+                  )}
                 </Reveal>
               );
             })}
@@ -496,62 +658,81 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Tentang pembuat */}
-      <section className="mx-auto max-w-6xl px-5 pb-20 md:px-8 md:pb-28">
-        <Reveal>
-          <div className="grid items-center gap-8 rounded-3xl border border-[#25272A] bg-[#101112] p-8 md:grid-cols-[auto_1fr] md:gap-12 md:p-12">
-            <span className={`flex h-24 w-24 items-center justify-center rounded-3xl rounded-bl-none bg-[#101112] text-4xl text-[#7FB2F0] ring-1 ring-[#25272A] ${display}`}>
-              D
-            </span>
-            <div>
-              <h2 className="text-3xl font-semibold tracking-tight text-[#F7F8F8] md:text-4xl">
-                Dibuat sendirian oleh Ditss
-              </h2>
-              <p className="mt-4 max-w-xl text-base leading-7 text-[#8A8F98]">
-                Asuma dibangun dan dirawat secara mandiri, mulai dari bot WhatsApp, backend,
-                sampai web yang kamu lihat sekarang. Kode dan proyek lainnya ada di GitHub.
+      {/* Tentang pembuat: baris editorial, bukan card besar */}
+      <section className="border-t border-[#25272A]">
+        <div className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-24">
+          <Reveal>
+            <div className="grid gap-8 md:grid-cols-12">
+              <p className={`text-[13px] text-[#8A8F98] md:col-span-3 ${mono}`}>
+                <span className="text-[#7FB2F0]">03</span>
+                <span className="mx-2 text-[#25272A]">/</span>
+                <span className="uppercase tracking-[0.16em]">Pembuat</span>
               </p>
-              <a
-                href="https://github.com/asuma-labs"
-                target="_blank"
-                rel="noreferrer"
-                className={`mt-6 inline-flex items-center gap-2 rounded-full text-[15px] font-medium text-[#7FB2F0] transition-colors hover:text-[#A8C9F7] ${focus}`}
-              >
-                <Github size={17} />
-                github.com/asuma-labs
-                <ArrowUpRight size={15} />
-              </a>
+              <div className="md:col-span-9">
+                <div className="flex items-start gap-5">
+                  <span
+                    className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-lg rounded-bl-none border border-[#25272A] bg-[#101112] text-2xl text-[#7FB2F0] ${display}`}
+                  >
+                    D
+                  </span>
+                  <div>
+                    <h2 className="text-3xl font-semibold tracking-tight text-[#F7F8F8] md:text-4xl">
+                      Dibuat sendirian oleh Ditss
+                    </h2>
+                    <p className="mt-4 max-w-xl text-base leading-7 text-[#8A8F98]">
+                      Asuma dibangun dan dirawat secara mandiri, mulai dari bot WhatsApp,
+                      backend, sampai web yang kamu lihat sekarang. Kode dan proyek lainnya ada
+                      di GitHub.
+                    </p>
+                    <a
+                      href="https://github.com/asuma-labs"
+                      target="_blank"
+                      rel="noreferrer"
+                      className={`mt-6 inline-flex items-center gap-2 text-[15px] font-medium text-[#7FB2F0] underline-offset-8 transition-colors hover:text-[#A8C9F7] hover:underline ${focus}`}
+                    >
+                      <Github size={17} />
+                      github.com/asuma-labs
+                      <ArrowUpRight size={15} />
+                    </a>
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
-        </Reveal>
+          </Reveal>
+        </div>
       </section>
 
-      {/* CTA */}
-      <section className="mx-auto max-w-6xl px-5 pb-24 md:px-8 md:pb-32">
-        <Reveal>
-          <div className="relative overflow-hidden rounded-3xl border border-[#25272A] bg-[#101112] px-8 py-16 text-center md:py-20">
-            <div
-              aria-hidden
-              className="absolute left-1/2 top-[-180px] h-[320px] w-[560px] -translate-x-1/2 rounded-full bg-[#2563EB]/[0.10] blur-[110px]"
-            />
-            <div className="relative">
-              <h2 className={`mx-auto max-w-xl text-balance text-4xl text-[#F7F8F8] md:text-5xl ${display}`}>
-                Pasang Asuma di grupmu hari ini
-              </h2>
-              <p className="mx-auto mt-5 max-w-md text-base leading-7 text-[#8A8F98]">
-                Gratis, cepat, dan selalu online. Mulai dari dashboard, bot siap dipakai dalam
-                hitungan menit.
-              </p>
-              <Link
-                href="/login"
-                className={`mt-9 inline-flex items-center gap-2 rounded-full bg-[#2563EB] px-8 py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-[#1D4ED8] ${focus}`}
-              >
-                Buka Dashboard
-                <ArrowRight size={17} />
-              </Link>
+      {/* CTA: rata kiri, tanpa card dan glow */}
+      <section className="border-t border-[#25272A]">
+        <div className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28">
+          <Reveal>
+            <div className="grid gap-10 md:grid-cols-12 md:items-end">
+              <div className="md:col-span-8">
+                <p className={`text-[11px] uppercase tracking-[0.16em] text-[#8A8F98] ${mono}`}>
+                  Mulai sekarang
+                </p>
+                <h2
+                  className={`mt-5 max-w-xl text-balance text-4xl leading-[1.08] text-[#F7F8F8] md:text-5xl ${display}`}
+                >
+                  Pasang Asuma di grupmu hari ini
+                </h2>
+                <p className="mt-5 max-w-md text-base leading-7 text-[#8A8F98]">
+                  Gratis, cepat, dan selalu online. Mulai dari dashboard, bot siap dipakai dalam
+                  hitungan menit.
+                </p>
+              </div>
+              <div className="md:col-span-4 md:justify-self-end">
+                <Link
+                  href="/login"
+                  className={`inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#2563EB] px-8 py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-[#1D4ED8] sm:w-auto ${focus}`}
+                >
+                  Buka Dashboard
+                  <ArrowRight size={17} />
+                </Link>
+              </div>
             </div>
-          </div>
-        </Reveal>
+          </Reveal>
+        </div>
       </section>
 
       {/* Footer */}
@@ -566,7 +747,9 @@ export default function Home() {
             </div>
             <div className="grid grid-cols-2 gap-12 sm:grid-cols-3">
               <div>
-                <h4 className="mb-4 text-sm font-medium text-[#F7F8F8]">Platform</h4>
+                <h4 className={`mb-4 text-[11px] uppercase tracking-[0.16em] text-[#8A8F98] ${mono}`}>
+                  Platform
+                </h4>
                 <div className="space-y-3 text-sm text-[#8A8F98]">
                   <Link className="block transition-colors hover:text-[#F7F8F8]" href="/">
                     Beranda
@@ -583,7 +766,9 @@ export default function Home() {
                 </div>
               </div>
               <div>
-                <h4 className="mb-4 text-sm font-medium text-[#F7F8F8]">Komunitas</h4>
+                <h4 className={`mb-4 text-[11px] uppercase tracking-[0.16em] text-[#8A8F98] ${mono}`}>
+                  Komunitas
+                </h4>
                 <div className="space-y-3 text-sm text-[#8A8F98]">
                   <a
                     className="block transition-colors hover:text-[#F7F8F8]"
@@ -606,7 +791,9 @@ export default function Home() {
                 </div>
               </div>
               <div>
-                <h4 className="mb-4 text-sm font-medium text-[#F7F8F8]">Sumber daya</h4>
+                <h4 className={`mb-4 text-[11px] uppercase tracking-[0.16em] text-[#8A8F98] ${mono}`}>
+                  Sumber daya
+                </h4>
                 <div className="space-y-3 text-sm text-[#8A8F98]">
                   <a
                     className="block transition-colors hover:text-[#F7F8F8]"
@@ -629,7 +816,7 @@ export default function Home() {
           </div>
           <div className="mt-14 flex flex-col justify-between gap-3 border-t border-[#25272A] pt-8 text-[13px] text-[#8A8F98] sm:flex-row">
             <p>© {new Date().getFullYear()} Asuma. Hak cipta dilindungi.</p>
-            <p>Dibuat oleh Ditss</p>
+            <p className={mono}>dibuat oleh Ditss</p>
           </div>
         </div>
       </footer>
