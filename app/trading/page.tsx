@@ -103,6 +103,26 @@ function formatRupiah(value: number): string {
     return Math.floor(value).toLocaleString('id-ID');
 }
 
+// nextTopupAt dari server bisa epoch ms, epoch detik, atau string ISO.
+// Balikin epoch ms, atau null kalau nggak kebaca.
+function parseTimestampMs(value: any): number | null {
+    if (value === undefined || value === null || value === '') return null;
+    const n = Number(value);
+    if (Number.isFinite(n) && n > 0) return n < 1e12 ? n * 1000 : n;
+    const parsed = Date.parse(String(value));
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+}
+
+function formatRemaining(ms: number): string {
+    const totalSeconds = Math.max(0, Math.ceil(ms / 1000));
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    if (hours > 0) return `${hours} jam ${minutes} mnt`;
+    if (minutes > 0) return `${minutes} mnt ${seconds} dtk`;
+    return `${seconds} dtk`;
+}
+
 function waitingAsuma(): Asset {
     return {
         id: ASUMA_ID,
@@ -228,6 +248,9 @@ export default function TradingPage() {
     const [priceEngineFailed, setPriceEngineFailed] = useState(false);
     const [portfolio, setPortfolio] = useState<PortfolioAsset[]>([]);
     const [balance, setBalance] = useState<number | null>(null);
+    const [topupLoading, setTopupLoading] = useState(false);
+    const [nextTopupAt, setNextTopupAt] = useState<number | null>(null);
+    const [nowMs, setNowMs] = useState(() => Date.now());
     const [loading, setLoading] = useState(true);
     const [connected, setConnected] = useState(false);
     const [everConnected, setEverConnected] = useState(false);
@@ -280,6 +303,67 @@ export default function TradingPage() {
             messageTimerRef.current = null;
         }, duration);
     }, []);
+
+    // Hitung mundur cooldown topup, cuma jalan selama masih cooldown.
+    useEffect(() => {
+        if (!nextTopupAt || nextTopupAt <= Date.now()) return;
+        setNowMs(Date.now());
+        const timer = setInterval(() => setNowMs(Date.now()), 1000);
+        return () => clearInterval(timer);
+    }, [nextTopupAt]);
+
+    const topupCooldownMs = nextTopupAt ? nextTopupAt - nowMs : 0;
+    const topupOnCooldown = topupCooldownMs > 0;
+
+    // Isi saldo mainan: server yang menentukan nominal (+100.000) dan
+    // cooldown 1 jam. Saldo di UI cuma diperbarui dari respons server,
+    // nggak ditambah sendiri di klien.
+    const handleTopup = useCallback(async () => {
+        if (topupLoading) return;
+        let token: string | null = null;
+        try {
+            token = getToken();
+        } catch {
+            token = null;
+        }
+        if (!token) {
+            showMessage('Login dulu buat isi saldo mainan.', 'error');
+            return;
+        }
+        setTopupLoading(true);
+        try {
+            const res = await fetch(`${API_BASE}/api/trading/topup`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({}),
+            });
+            const json = await res.json().catch(() => null);
+            const payload = json?.data ?? json;
+            const nextAt = parseTimestampMs(payload?.nextTopupAt ?? json?.nextTopupAt);
+            if (nextAt) setNextTopupAt(nextAt);
+            if (res.ok && json?.success !== false && payload?.success !== false) {
+                const newBalance = Number(payload?.balance ?? json?.balance);
+                if (Number.isFinite(newBalance)) setBalance(newBalance);
+                showMessage(
+                    payload?.message || json?.message || 'Saldo mainan nambah Rp 100.000. Selamat latihan.',
+                    'success'
+                );
+            } else {
+                showMessage(
+                    payload?.message || json?.message || payload?.error || json?.error ||
+                        'Isi saldo mainan gagal. Coba lagi nanti ya.',
+                    'error'
+                );
+            }
+        } catch {
+            showMessage('Isi saldo mainan gagal, koneksi ke server bermasalah. Coba lagi nanti ya.', 'error');
+        } finally {
+            setTopupLoading(false);
+        }
+    }, [topupLoading, showMessage]);
 
     const clearTradeTimeout = () => {
         if (tradeTimeoutRef.current) {
@@ -492,6 +576,10 @@ export default function TradingPage() {
                         referencePriceRef.current = normalized.referencePrice;
                         setSelectedAsset(normalized);
                         setBalance(data.authenticated ? Number(data.balance ?? 0) : null);
+                        const initNextTopupAt = parseTimestampMs(
+                            data.nextTopupAt ?? data.topup?.nextTopupAt ?? data.topUp?.nextTopupAt
+                        );
+                        if (data.authenticated && initNextTopupAt) setNextTopupAt(initNextTopupAt);
                         setPortfolio(Array.isArray(data.portfolio) ? data.portfolio : []);
                         setLoading(false);
 
@@ -1431,6 +1519,25 @@ export default function TradingPage() {
                                         <span className="font-semibold">Rp {formatRupiah(heldInOrders)}</span>
                                     </div>
                                 )}
+                                <div>
+                                    <button
+                                        type="button"
+                                        onClick={handleTopup}
+                                        disabled={topupLoading || topupOnCooldown}
+                                        className="w-full px-4 py-2.5 bg-[#2563EB] text-white text-sm font-semibold rounded-lg hover:bg-[#1D4ED8] transition-colors inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#2563EB]"
+                                    >
+                                        {topupLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+                                        {topupLoading
+                                            ? 'Mengisi saldo…'
+                                            : topupOnCooldown
+                                                ? `Isi lagi dalam ${formatRemaining(topupCooldownMs)}`
+                                                : 'Isi saldo mainan +100.000'}
+                                    </button>
+                                    <p className="mt-1.5 text-xs text-[var(--muted)]">
+                                        Saldo simulasi buat latihan, bukan uang asli dan nggak bisa
+                                        ditukar apa pun. Bisa diisi lagi tiap 1 jam.
+                                    </p>
+                                </div>
                                 {portfolio.filter((p) => p.id === ASUMA_ID && p.amount > 0).map((p) => {
                                     const priceKnown = hasReferencePrice;
                                     const currentValue = priceKnown ? p.amount * selectedAsset.referencePrice : null;
