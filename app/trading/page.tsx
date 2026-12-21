@@ -133,7 +133,7 @@ export default function TradingPage() {
 
         const connectWebSocket = () => {
             try {
-                const wsUrl = `wss://db.asuma.my.id?token=${token}`;
+                const wsUrl = `wss://api.asuma.my.id?token=${token}`;
                 const ws = new WebSocket(wsUrl);
                 wsRef.current = ws;
 

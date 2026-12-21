@@ -69,7 +69,7 @@ export default function StatusPage() {
   const fetchStatus = async () => {
     setIsRefreshing(true);
     try {
-      const res = await fetch('https://db.asuma.my.id/api/status', {
+      const res = await fetch('https://api.asuma.my.id/api/status', {
         signal: AbortSignal.timeout(8000),
       });
       if (!res.ok) throw new Error(`Server responded with ${res.status}`);
@@ -164,7 +164,7 @@ export default function StatusPage() {
           <h1 className="text-4xl font-extrabold tracking-tight">API Server Down</h1>
 
           <p className="text-zinc-600 dark:text-zinc-400 max-w-md leading-relaxed">
-            Gagal terhubung ke <span className="font-mono">db.asuma.my.id</span>. Server mungkin lagi down, restart, atau tidak bisa dijangkau.
+            Gagal terhubung ke <span className="font-mono">api.asuma.my.id</span>. Server mungkin lagi down, restart, atau tidak bisa dijangkau.
           </p>
 
           {error && (

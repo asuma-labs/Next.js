@@ -59,8 +59,8 @@ const ecosystem = [
   {
     name: 'Dashboard',
     text: 'Panel untuk memantau dan mengatur bot dari browser.',
-    href: 'https://db.asuma.my.id',
-    label: 'db.asuma.my.id',
+    href: 'https://api.asuma.my.id',
+    label: 'api.asuma.my.id',
   },
   {
     name: 'Dokumentasi',

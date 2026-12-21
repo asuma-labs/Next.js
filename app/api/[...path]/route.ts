@@ -8,7 +8,7 @@ async function handleProxy(request: NextRequest, { params }: { params: Promise<{
   const relativePath = '/' + path.join('/');
   
   const searchParams = request.nextUrl.search;
-  const targetUrl = `https://db.asuma.my.id${relativePath}${searchParams}`;
+  const targetUrl = `https://api.asuma.my.id${relativePath}${searchParams}`;
 
   try {
     const headers = new Headers();
