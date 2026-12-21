@@ -208,7 +208,7 @@ export default function DashboardOverviewPage() {
     {
       icon: TrendingUp,
       title: 'Trading',
-      desc: 'Pantau chart dan coba trading. Kalau server lagi putus, tampil mode demo.',
+      desc: 'Simulator belajar trading pakai saldo mainan, datanya dari order book nyata antar pengguna.',
       href: '/trading',
     },
     {
