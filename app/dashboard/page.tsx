@@ -1,34 +1,108 @@
-// app/(dashboard)/dashboard/page.tsx
+// app/dashboard/page.tsx
 'use client';
 
-import { useEffect } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { getToken, apiFetch } from '@/lib/auth';
+import { getToken, apiFetch, isUnauthorized } from '@/lib/auth';
+
+const MAX_ATTEMPTS = 3;
+const RETRY_DELAYS_MS = [1000, 2000];
 
 export default function DashboardRedirect() {
   const router = useRouter();
+  const [failed, setFailed] = useState(false);
+  const cancelledRef = useRef(false);
 
-  useEffect(() => {
-    const token = getToken();
-    if (!token) {
+  const resolveDashboard = useCallback(async () => {
+    setFailed(false);
+
+    if (!getToken()) {
       router.push('/login');
       return;
     }
 
-    apiFetch('/api/dashboard/me')
-      .then(res => {
+    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+      try {
+        const res = await apiFetch('/api/dashboard/me');
+
         if (res.success && res.data?.profile?.name) {
           router.replace(`/${res.data.profile.name}`);
-        } else {
-          router.push('/login');
+          return;
         }
-      })
-      .catch(() => router.push('/login'));
+
+        // success:false tanpa 401 bukan bukti sesi habis — bisa gangguan
+        // sesaat di backend. Perlakukan sebagai error transien dan retry,
+        // kecuali pesannya jelas soal otorisasi.
+        const message = String(res.error || res.message || '').toLowerCase();
+        if (message.includes('unauthorized') || message.includes('token')) {
+          router.push('/login');
+          return;
+        }
+        throw new Error(res.error || 'Respons dashboard tidak valid');
+      } catch (error) {
+        if (cancelledRef.current) return;
+
+        // Hanya 401 yang berarti harus login ulang.
+        if (isUnauthorized(error)) {
+          router.push('/login');
+          return;
+        }
+
+        if (attempt < MAX_ATTEMPTS - 1) {
+          await new Promise((resolve) =>
+            setTimeout(resolve, RETRY_DELAYS_MS[attempt])
+          );
+          if (cancelledRef.current) return;
+          continue;
+        }
+
+        // Error transien setelah retry: tetap di halaman ini, token utuh.
+        setFailed(true);
+      }
+    }
   }, [router]);
+
+  useEffect(() => {
+    cancelledRef.current = false;
+    resolveDashboard();
+    return () => {
+      cancelledRef.current = true;
+    };
+  }, [resolveDashboard]);
+
+  if (failed) {
+    return (
+      <div className="flex min-h-screen items-center justify-center px-4">
+        <div className="w-full max-w-sm rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 text-center">
+          <h1 className="text-lg font-semibold text-[var(--text)]">
+            Dashboard lagi nggak bisa dimuat
+          </h1>
+          <p className="mt-2 text-sm text-[var(--muted)]">
+            Koneksinya lagi bermasalah, bukan sesi kamu yang habis. Coba lagi
+            sebentar lagi.
+          </p>
+          <div className="mt-5 flex gap-3">
+            <button
+              onClick={resolveDashboard}
+              className="min-h-11 flex-1 rounded-lg bg-[#2563EB] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#1D4ED8]"
+            >
+              Coba lagi
+            </button>
+            <button
+              onClick={() => router.push('/')}
+              className="min-h-11 flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)]"
+            >
+              Ke Beranda
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex items-center justify-center min-h-screen">
-      <div className="animate-spin rounded-full h-8 w-8 border-2 border-[var(--border)] border-t-zinc-900" />
+      <div className="animate-spin rounded-full h-8 w-8 border-2 border-[var(--border)] border-t-[var(--accent-text)]" />
     </div>
   );
 }

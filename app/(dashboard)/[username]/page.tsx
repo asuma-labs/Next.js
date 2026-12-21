@@ -33,12 +33,19 @@ export default function UserPage() {
         const publicData = await publicRes.json();
 
         if (token) {
-          const privateRes = await apiFetch('/api/dashboard/me');
-          if (privateRes.success && privateRes.data?.profile?.name === username) {
-            setIsOwner(true);
-            setUserData(privateRes.data);
-            setLoading(false);
-            return;
+          try {
+            const privateRes = await apiFetch('/api/dashboard/me');
+            if (privateRes.success && privateRes.data?.profile?.name === username) {
+              setIsOwner(true);
+              setUserData(privateRes.data);
+              setLoading(false);
+              return;
+            }
+          } catch {
+            // Owner-check gagal: 401 berarti token sudah dibersihkan
+            // apiFetch, error transien berarti backend lagi bermasalah.
+            // Dua-duanya bukan alasan redirect ke login — data publik
+            // sudah di tangan, tampilkan profil publik saja.
           }
         }
 
