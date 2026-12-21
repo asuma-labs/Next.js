@@ -23,7 +23,7 @@ export default function UserPage() {
       const username = params.username;
 
       try {
-        const publicRes = await fetch(`https://bot.asuma.my.id/api/profile/${username}`);
+        const publicRes = await fetch(`https://api.asuma.my.id/api/profile/${username}`);
         if (!publicRes.ok) throw new Error('User not found');
         const publicData = await publicRes.json();
 

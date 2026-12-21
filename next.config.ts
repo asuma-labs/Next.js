@@ -71,7 +71,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: '/api/:path*',
-        destination: 'https://bot.asuma.my.id/api/:path*',
+        destination: 'https://api.asuma.my.id/api/:path*',
       },
     ];
   },
