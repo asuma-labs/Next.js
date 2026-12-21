@@ -97,6 +97,12 @@ const ASUMA_ID = 'asuma';
 const displayFont = 'font-[family-name:var(--font-archivo)]';
 const monoFont = 'font-[family-name:var(--font-jetbrains)]';
 
+// Saldo tampil bulat tanpa desimal: 856,485 (desimal koma) gampang
+// kebaca jadi 856 ribu. Yang ditampilkan saldo bebas yang bisa dipakai.
+function formatRupiah(value: number): string {
+    return Math.floor(value).toLocaleString('id-ID');
+}
+
 function waitingAsuma(): Asset {
     return {
         id: ASUMA_ID,
@@ -887,6 +893,11 @@ export default function TradingPage() {
         ? parseFloat(limitPrice) || 0
         : marketReferencePrice;
     const amountNum = parseFloat(tradeAmount) || 0;
+    // Dana yang sedang ditahan order beli terbuka (sisa x harga + fee).
+    // Saldo bebas di atas sudah dikurangi ini oleh server.
+    const heldInOrders = openOrders
+        .filter((o) => o.side === 'buy')
+        .reduce((sum, o) => sum + o.amount * o.price * 1.001, 0);
     const estimatedTotal = amountNum * estimatePrice;
     const fee = estimatedTotal * 0.001;
     const buyNeeded = estimatedTotal + fee;
@@ -898,7 +909,7 @@ export default function TradingPage() {
             return `Aset nggak cukup. Kamu punya ${holding} ASUMA, mau jual ${amountNum}.`;
         }
         if (amountNum > 0 && estimatePrice > 0 && isBuying && balance !== null && buyNeeded > balance) {
-            return `Saldo nggak cukup. Butuh sekitar Rp ${Math.ceil(buyNeeded).toLocaleString('id-ID')} termasuk fee, saldo kamu Rp ${balance.toLocaleString('id-ID')}.`;
+            return `Saldo nggak cukup. Butuh sekitar Rp ${Math.ceil(buyNeeded).toLocaleString('id-ID')} termasuk fee, saldo bebas kamu Rp ${formatRupiah(balance)}.`;
         }
         // Market nggak diblokir cuma karena belum pernah ada trade
         // (lastPrice 0): yang penting ada lawan di order book atau harga
@@ -1224,7 +1235,7 @@ export default function TradingPage() {
                                     <label className="text-xs text-[var(--muted)] mb-1 block">
                                         Jumlah ASUMA
                                         {!isBuying ? ` · kamu punya ${holding}` : ''}
-                                        {isBuying && balance !== null ? ` · saldo Rp ${balance.toLocaleString('id-ID')}` : ''}
+                                        {isBuying && balance !== null ? ` · saldo bebas Rp ${formatRupiah(balance)}` : ''}
                                     </label>
                                     <input type="number" min="0" value={tradeAmount} onChange={(e) => setTradeAmount(e.target.value)} placeholder="0.00" className="w-full px-4 py-3 rounded-lg bg-[var(--surface)] border border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[#2563EB]" />
                                     <div className="flex gap-2 mt-2">
@@ -1411,9 +1422,15 @@ export default function TradingPage() {
                             <h3 className="font-semibold mb-3 flex items-center gap-2 text-sm"><Wallet className="w-4 h-4" /> Saldo & Aset</h3>
                             <div className="space-y-3">
                                 <div className="flex justify-between items-center p-3 bg-[var(--surface)] rounded-lg">
-                                    <span className="text-sm text-[var(--muted)]">Saldo mainan (IDR)</span>
-                                    <span className="font-bold">{balance !== null ? `Rp ${balance.toLocaleString('id-ID')}` : '—'}</span>
+                                    <span className="text-sm text-[var(--muted)]">Saldo bebas (IDR)</span>
+                                    <span className="font-bold">{balance !== null ? `Rp ${formatRupiah(balance)}` : '—'}</span>
                                 </div>
+                                {heldInOrders > 0 && (
+                                    <div className="flex justify-between items-center p-3 bg-[var(--surface)] rounded-lg">
+                                        <span className="text-sm text-[var(--muted)]">Tertahan di order terbuka</span>
+                                        <span className="font-semibold">Rp {formatRupiah(heldInOrders)}</span>
+                                    </div>
+                                )}
                                 {portfolio.filter((p) => p.id === ASUMA_ID && p.amount > 0).map((p) => {
                                     const priceKnown = hasReferencePrice;
                                     const currentValue = priceKnown ? p.amount * selectedAsset.referencePrice : null;
