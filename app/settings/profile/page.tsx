@@ -84,6 +84,10 @@ function ProfileSettings({ data }: { data: MeData }) {
   const [savedFields, setSavedFields] = useState<ProfileFields>(() =>
     fieldsFromProfile(profile)
   );
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(
+    profile.profilePic || profile.avatar || null
+  );
+  const [bannerUrl, setBannerUrl] = useState<string | null>(profile.banner || null);
   const [saving, setSaving] = useState(false);
   const [saveState, setSaveState] = useState<
     { kind: 'success' | 'error'; message: string } | null
@@ -180,14 +184,34 @@ function ProfileSettings({ data }: { data: MeData }) {
         desc="Atur bagaimana profilmu tampil ke orang lain. Tanggal lahir selalu privat, yang bisa tampil cuma umurnya, itu pun kalau kamu izinkan."
       />
 
-      <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
+      <section className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+        {bannerUrl && (
+          // URL banner dari Cloudinary, bukan aset Next.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={bannerUrl}
+            alt={`Banner ${displayName}`}
+            className="h-32 w-full object-cover sm:h-40"
+          />
+        )}
+        <div className="p-6">
         <div className="flex flex-wrap items-center gap-4">
-          <div
-            aria-hidden="true"
-            className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-[#2563EB] font-[family-name:var(--font-archivo)] text-2xl font-bold text-white"
-          >
-            {displayName.charAt(0).toUpperCase()}
-          </div>
+          {avatarUrl ? (
+            // URL avatar dari Cloudinary, bukan aset Next.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={avatarUrl}
+              alt={`Foto profil ${displayName}`}
+              className="h-16 w-16 shrink-0 rounded-xl object-cover"
+            />
+          ) : (
+            <div
+              aria-hidden="true"
+              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-[#2563EB] font-[family-name:var(--font-archivo)] text-2xl font-bold text-white"
+            >
+              {displayName.charAt(0).toUpperCase()}
+            </div>
+          )}
           <div className="min-w-0">
             <h2 className={`${heading} flex flex-wrap items-center gap-2 text-2xl text-[var(--text)]`}>
               <span className="break-words">{displayName}</span>
@@ -227,12 +251,15 @@ function ProfileSettings({ data }: { data: MeData }) {
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         )}
+        </div>
       </section>
 
       <PhotoSection
-        avatarUrl={profile.profilePic || profile.avatar || null}
-        bannerUrl={profile.banner || null}
+        avatarUrl={avatarUrl}
+        bannerUrl={bannerUrl}
         displayName={displayName}
+        onAvatarChange={setAvatarUrl}
+        onBannerChange={setBannerUrl}
       />
 
       <form
@@ -389,10 +416,14 @@ function PhotoSection({
   avatarUrl,
   bannerUrl,
   displayName,
+  onAvatarChange,
+  onBannerChange,
 }: {
   avatarUrl: string | null;
   bannerUrl: string | null;
   displayName: string;
+  onAvatarChange: (url: string) => void;
+  onBannerChange: (url: string) => void;
 }) {
   return (
     <section className="mt-6 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
@@ -407,12 +438,14 @@ function PhotoSection({
           title="Foto profil"
           currentUrl={avatarUrl}
           displayName={displayName}
+          onUploaded={onAvatarChange}
         />
         <ImageUploader
           kind="banner"
           title="Banner"
           currentUrl={bannerUrl}
           displayName={displayName}
+          onUploaded={onBannerChange}
         />
       </div>
     </section>
@@ -424,13 +457,15 @@ function ImageUploader({
   title,
   currentUrl,
   displayName,
+  onUploaded,
 }: {
   kind: 'avatar' | 'banner';
   title: string;
   currentUrl: string | null;
   displayName: string;
+  onUploaded: (url: string) => void;
 }) {
-  const [savedUrl, setSavedUrl] = useState<string | null>(currentUrl);
+  const savedUrl = currentUrl;
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -490,7 +525,7 @@ function ImageUploader({
       }
       const url =
         payload?.url || payload?.data?.url || payload?.data?.profilePic || payload?.data?.banner;
-      if (typeof url === 'string' && url) setSavedUrl(url);
+      if (typeof url === 'string' && url) onUploaded(url);
       setFile(null);
       setPreview(null);
       if (inputRef.current) inputRef.current.value = '';
