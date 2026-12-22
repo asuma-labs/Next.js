@@ -19,16 +19,6 @@ const ENDPOINTS = [
     path: '/api/status',
     desc: 'Status sistem dan uptime server. Publik, tanpa token.',
   },
-  {
-    method: 'GET',
-    path: '/api/profile/{username}',
-    desc: 'Profil publik user: nama, bio, statistik permainan, pengikut.',
-  },
-  {
-    method: 'GET',
-    path: '/api/dashboard/me',
-    desc: 'Data akun sendiri. Butuh header Authorization: Bearer <token> dari login OTP.',
-  },
 ];
 
 type ApiStatus = 'loading' | 'operational' | 'down';
@@ -59,7 +49,7 @@ export default function DeveloperPage() {
       <PageHeader
         label="Developer"
         title="API Asuma"
-        desc="Backend yang sama yang dipakai website dan bot ini. Endpoint di bawah yang memang ada dan terbukti jalan, bukan daftar karangan."
+        desc="API publik Asuma saat ini memang terbatas. Yang dibuka buat umum cuma status sistem, endpoint akun nggak didokumentasikan publik."
       />
 
       <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
@@ -105,7 +95,7 @@ export default function DeveloperPage() {
 
       <section aria-labelledby="endpoint" className="mt-8">
         <h2 id="endpoint" className={`${heading} text-xl text-[var(--text)]`}>
-          Endpoint
+          Yang dibuka publik
         </h2>
         <div className="mt-4 divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--surface)] px-6">
           {ENDPOINTS.map((endpoint) => (
@@ -123,14 +113,9 @@ export default function DeveloperPage() {
           ))}
         </div>
         <p className="mt-4 text-sm leading-relaxed text-[var(--muted)]">
-          Login pakai OTP WhatsApp di halaman{' '}
-          <Link
-            href="/login"
-            className={`font-medium text-[var(--accent-text)] underline-offset-4 hover:underline ${focusRing} rounded`}
-          >
-            /login
-          </Link>
-          , token-nya dikirim sebagai Bearer untuk endpoint akun.
+          Belum ada API key atau akses developer buat pihak luar. Kalau nanti
+          dibuka, dokumentasinya bakal nongol di halaman ini, bukan lewat
+          endpoint internal website.
         </p>
       </section>
 
