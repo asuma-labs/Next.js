@@ -36,10 +36,10 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.asuma.my.id"),
   title: {
-    default: "AsumaBot, Bot WhatsApp Buatan Ditss",
+    default: "AsumaBot, Bot WhatsApp buat Grup dan Chat Harian",
     template: "%s | AsumaBot",
   },
-  description: "AsumaBot itu bot WhatsApp buatan Ditss sendirian: perintah grup, downloader media, game, chat, dashboard, dan simulator trading buat belajar.",
+  description: "Bot WhatsApp buat grup dan chat harian: downloader media, game, chat antar pengguna, dashboard, dan simulator trading buat belajar.",
   keywords: [
     "whatsapp bot",
     "bot wa",    
@@ -60,21 +60,21 @@ export const metadata: Metadata = {
     locale: "id_ID",
     url: "https://www.asuma.my.id",
     siteName: "AsumaBot",
-    title: "AsumaBot, Bot WhatsApp Buatan Ditss",
-    description: "Bot WhatsApp buat grup dan chat harian: downloader, game, chat antar pengguna, dashboard, dan simulator trading. Dibuat sendirian oleh Ditss.",
+    title: "AsumaBot, Bot WhatsApp buat Grup dan Chat Harian",
+    description: "Bot WhatsApp buat grup dan chat harian: downloader media, game, chat antar pengguna, dashboard, dan simulator trading buat belajar.",
     images: [
       {
         url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: "AsumaBot, bot WhatsApp buatan Ditss",
+        alt: "Logo Asuma",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "AsumaBot, Bot WhatsApp Buatan Ditss",
-    description: "Bot WhatsApp buat grup dan chat harian, dibuat sendirian oleh Ditss.",
+    title: "AsumaBot, Bot WhatsApp buat Grup dan Chat Harian",
+    description: "Bot WhatsApp buat grup dan chat harian: downloader media, game, chat antar pengguna, dashboard, dan simulator trading buat belajar.",
     images: ["/opengraph-image"],
   },
   verification: {

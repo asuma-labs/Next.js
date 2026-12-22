@@ -311,7 +311,7 @@ function Navbar() {
           <div className="min-w-0 flex-1 leading-tight">
             <p className="text-base font-bold tracking-tight text-[var(--text)]">Asuma</p>
             <p className="truncate text-[13px] text-[var(--muted)]">
-              Bot WhatsApp, dibuat sendirian
+              Bot WhatsApp untuk grup dan chat harian
             </p>
           </div>
           <button
@@ -847,20 +847,19 @@ export default function Home() {
                   className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-3xl bg-[var(--accent-soft)] text-3xl text-[var(--accent-soft-text)] ${display}`}
                   aria-hidden
                 >
-                  D
+                  A
                 </span>
                 <div>
                   <h2
                     className={`text-balance text-3xl leading-[1.1] text-[var(--text)] md:text-4xl ${display}`}
                   >
-                    Dibuat sendirian oleh{" "}
-                    <span className="text-[var(--accent-text)]">Ditss</span>
+                    Satu bot, <span className="text-[var(--accent-text)]">banyak urusan beres</span>
                   </h2>
                   <p className="mt-4 max-w-2xl text-base leading-7 text-[var(--muted)]">
-                    Asuma dibuat dan dirawat sendirian dari nol, bot-nya, backend-nya,
-                    sampe website ini. Nggak ada tim besar. Cuma satu orang yang nerusin aja.
-                    Awalnya buat kebutuhan sendiri, lama-lama kepakai juga sama orang lain.
-                    Kalau ada yang error, ya gue juga yang benerin.
+                    Asuma jalan di WhatsApp dan web sekaligus. Perintah grup, downloader
+                    media, game, chat antar pengguna, profil, dan simulator trading buat
+                    belajar, semua nyambung ke satu akun. Pasang di grup, daftar di web,
+                    lanjut dari mana aja.
                   </p>
                   <a
                     href="https://github.com/asuma-labs"
@@ -939,7 +938,7 @@ export default function Home() {
             <div className="max-w-xs">
               <Logo />
               <p className="mt-5 text-sm leading-7 text-[var(--muted)]">
-                Bot WhatsApp buat grup, unduhan, dan ngobrol. Dibuat sendirian, masih online.
+                Bot WhatsApp buat grup dan chat harian: downloader media, game, chat antar pengguna, dashboard, dan simulator trading buat belajar.
               </p>
             </div>
             <div className="grid grid-cols-2 gap-12 sm:grid-cols-3">
@@ -1025,7 +1024,7 @@ export default function Home() {
           </div>
           <div className="mt-14 flex flex-col justify-between gap-3 border-t border-[var(--border)] pt-8 text-[13px] text-[var(--muted)] sm:flex-row">
             <p>© {new Date().getFullYear()} Asuma.</p>
-            <p className={mono}>dibuat oleh Ditss</p>
+            <p className={mono}>asuma.my.id</p>
           </div>
         </div>
       </footer>

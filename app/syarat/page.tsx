@@ -23,9 +23,8 @@ export default function SyaratPage() {
           body: (
             <p>
               Asuma adalah bot WhatsApp beserta dashboard webnya: ada profil, chat antar
-              pengguna, game, dan trading simulator. Layanan ini dibuat dan dijalankan
-              sendirian, jadi kadang ada fitur yang berubah, ditambah, atau dihentikan
-              kalau memang sudah tidak masuk akal dipertahankan.
+              pengguna, game, dan trading simulator. Fitur bisa berubah, ditambah, atau
+              dihentikan kalau memang sudah tidak masuk akal dipertahankan.
             </p>
           ),
         },

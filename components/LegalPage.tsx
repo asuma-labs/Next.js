@@ -100,7 +100,7 @@ export function LegalPage({
 
         <footer className="mt-14 flex flex-col items-center justify-between gap-3 border-t border-[var(--border)] pt-8 text-[13px] text-[var(--muted)] sm:flex-row">
           <p>© {new Date().getFullYear()} Asuma.</p>
-          <p className="font-[family-name:var(--font-jetbrains)]">dibuat oleh Ditss</p>
+          <p className="font-[family-name:var(--font-jetbrains)]">asuma.my.id</p>
         </footer>
       </div>
     </main>

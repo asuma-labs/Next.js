@@ -27,7 +27,7 @@ export function pageMetadata({
       title: fullTitle,
       description,
       url,
-      images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'AsumaBot, bot WhatsApp buatan Ditss' }],
+      images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'Logo Asuma' }],
     },
     twitter: {
       card: 'summary_large_image',

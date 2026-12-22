@@ -3,7 +3,7 @@ import { pageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Tentang Asuma',
-  description: 'AsumaBot itu bot WhatsApp buatan Ditss sendirian: perintah grup, downloader, game, chat, dan dashboard web. Ini cerita dan isinya.',
+  description: 'Bot WhatsApp buat grup dan chat harian: downloader media, game, chat antar pengguna, dashboard, dan simulator trading buat belajar.',
   path: '/about',
 });
 

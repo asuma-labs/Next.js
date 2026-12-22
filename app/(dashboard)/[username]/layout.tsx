@@ -12,7 +12,7 @@ export async function generateMetadata({
   const clean = decodeURIComponent(username).slice(0, 30);
   const fallback: Metadata = {
     title: `@${clean}`,
-    description: `Profil @${clean} di AsumaBot, bot WhatsApp buatan Ditss.`,
+    description: `Profil @${clean} di AsumaBot.`,
     alternates: { canonical: `${SITE_URL}/${encodeURIComponent(clean)}` },
   };
   try {
@@ -27,7 +27,7 @@ export async function generateMetadata({
     const display = profile.displayName || profile.name;
     const description = profile.bio
       ? String(profile.bio).slice(0, 160)
-      : `Profil ${display} (@${profile.name}) di AsumaBot, bot WhatsApp buatan Ditss.`;
+      : `Profil ${display} (@${profile.name}) di AsumaBot.`;
     return {
       title: `${display} (@${profile.name})`,
       description,
