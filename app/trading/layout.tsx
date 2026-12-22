@@ -1,5 +1,6 @@
 // app/trading/layout.tsx
 import type { Metadata } from "next";
+import { GlassNav } from "@/components/GlassNav";
 
 export const metadata: Metadata = {
     title: "Trading - Asuma Bot",
@@ -20,5 +21,13 @@ export default function TradingLayout({
 }: {
     children: React.ReactNode;
 }) {
-    return <>{children}</>;
+    return (
+        <>
+            {/* Ruang bawah di mobile supaya konten terakhir tidak
+                tertutup GlassNav; GlassNav sendiri hanya tampil
+                bila sudah login. */}
+            <div className="pb-24 md:pb-0">{children}</div>
+            <GlassNav />
+        </>
+    );
 }

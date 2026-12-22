@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { AppSidebar } from './AppSidebar';
+import { GlassNav } from '@/components/GlassNav';
 import {
   dashboardNav,
   developerNav,
@@ -52,9 +53,10 @@ export function SidebarShell({
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <AppSidebar config={CONFIGS[variant]} logoutMode={logoutMode} />
-      <main className="w-full transition-all duration-300 md:ml-20 lg:ml-64 px-4 pt-20 pb-6 md:p-10">
+      <main className="w-full transition-all duration-300 md:ml-20 lg:ml-64 px-4 pt-20 pb-32 md:p-10">
         <div className="mx-auto w-full max-w-6xl">{children}</div>
       </main>
+      <GlassNav />
     </div>
   );
 }
