@@ -2,34 +2,54 @@
 
 @variant dark (&:where(.dark, .dark *));
 
-/* Tema terang (pilihan user lewat toggle) */
+/*
+  Bahasa visual Asuma: charcoal gelap, satu biru royal jenuh dipakai berani
+  untuk aksi dan status aktif, permukaan berlapis yang terasa beda tingkatnya,
+  radius besar di kartu dan pill di tombol. Biru yang sama di kedua tema;
+  yang berubah hanya fondasi netralnya.
+*/
+
+/* Tema terang (pilihan user lewat toggle): biru-putih sangat pucat */
 :root {
-  --bg: #f4f5f6;
+  --bg: #f2f6fc;
   --surface: #ffffff;
-  --surface-hover: #ecedef;
-  --text: #0b0c0e;
-  --muted: #5c6169;
-  --border: #dddfe3;
-  --border-hover: #c4c7cc;
+  --surface-hover: #e8eff9;
+  --text: #0b1220;
+  --muted: #4b5563;
+  --border: #d9e2ef;
+  --border-hover: #b9c9de;
   --accent-text: #1d4ed8;
   --accent-solid: #2563eb;
   --accent-solid-hover: #1d4ed8;
+  --accent-soft: #dbeafe;
+  --accent-soft-text: #1d4ed8;
+  --shadow-card: 0 1px 2px rgb(11 18 32 / 0.05), 0 12px 32px -16px rgb(37 99 235 / 0.18);
+  --shadow-float: 0 8px 24px -8px rgb(11 18 32 / 0.16), 0 24px 48px -24px rgb(37 99 235 / 0.28);
   color-scheme: light;
 }
 
-/* Tema gelap (default, identitas brand ASUMA) */
+/* Tema gelap (default, identitas brand ASUMA): charcoal, bukan hitam pekat */
 .dark {
-  --bg: #08090a;
-  --surface: #101112;
-  --surface-hover: #17181a;
+  --bg: #0b0d10;
+  --surface: #14171c;
+  --surface-hover: #1c2027;
   --text: #f7f8f8;
-  --muted: #8a8f98;
-  --border: #25272a;
-  --border-hover: #3a3d42;
-  --accent-text: #7fb2f0;
+  --muted: #9aa3af;
+  --border: #262b33;
+  --border-hover: #39414d;
+  --accent-text: #8fbcf5;
   --accent-solid: #2563eb;
   --accent-solid-hover: #1d4ed8;
+  --accent-soft: rgb(37 99 235 / 0.16);
+  --accent-soft-text: #8fbcf5;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35), 0 16px 36px -20px rgb(0 0 0 / 0.65);
+  --shadow-float: 0 10px 28px -10px rgb(0 0 0 / 0.55), 0 28px 56px -28px rgb(37 99 235 / 0.4);
   color-scheme: dark;
+}
+
+:root {
+  --radius-card: 1.75rem;
+  --radius-control: 1rem;
 }
 
 html {
@@ -40,6 +60,20 @@ body {
   background-color: var(--bg);
   color: var(--text);
   font-family: var(--font-figtree), system-ui, sans-serif;
+}
+
+/* Kontrol yang bisa diklik harus terlihat bisa diklik */
+button,
+a[href],
+summary,
+select,
+label[for] {
+  cursor: pointer;
+}
+
+button:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
 }
 
 @media (prefers-reduced-motion: no-preference) {
