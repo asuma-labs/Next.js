@@ -27,7 +27,7 @@ export default function LoginPage() {
         const res = await fetch('/api/auth/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ phone, password }),
+          body: JSON.stringify({ identifier: phone.trim(), password }),
         });
         
         const contentType = res.headers.get('content-type');
@@ -129,9 +129,9 @@ export default function LoginPage() {
 
           <form onSubmit={handleLogin} className="space-y-5">
             <div className="space-y-1.5">
-              <label className="text-sm font-medium block text-[var(--muted)]">WhatsApp Number</label>
-              <input type="text" placeholder="e.g. 62812..." value={phone}
-                onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
+              <label className="text-sm font-medium block text-[var(--muted)]">{method === 'password' ? 'Nomor WhatsApp atau username' : 'Nomor WhatsApp'}</label>
+              <input type="text" placeholder={method === 'password' ? '62812... atau username' : '62812...'} value={phone}
+                onChange={(e) => setPhone(method === 'otp' ? e.target.value.replace(/\D/g, '') : e.target.value)}
                 className="w-full px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] placeholder:text-[var(--muted)] focus:bg-[var(--surface)] focus:ring-2 focus:ring-[#2563EB] focus:border-transparent outline-none transition-all"
                 required />
             </div>
@@ -171,6 +171,10 @@ export default function LoginPage() {
             </button>
           </form>
         </div>
+        <p className="text-sm text-[var(--muted)] text-center">
+          Belum punya akun?{' '}
+          <Link href="/register" className="text-[var(--accent-text)] font-medium">Daftar</Link>
+        </p>
       </motion.div>
     </div>
   );
