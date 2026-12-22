@@ -10,6 +10,9 @@ const KNOWN_TOP_LEVEL = new Set([
   'contact',
   'dashboard',
   'login',
+  'register',
+  'syarat',
+  'privasi',
   'offline',
   'settings',
   'developer',
@@ -34,6 +37,10 @@ export function FloatingThemeToggle() {
 
   const hasOwnToggle =
     pathname === '/' ||
+    pathname === '/login' ||
+    pathname === '/register' ||
+    pathname === '/syarat' ||
+    pathname === '/privasi' ||
     pathname === '/trading' ||
     pathname === '/dashboard' ||
     pathname.startsWith('/dashboard/') ||

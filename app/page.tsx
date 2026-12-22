@@ -1001,6 +1001,12 @@ export default function Home() {
                   <Link className="block transition-colors hover:text-[var(--text)]" href="/about">
                     Kontak
                   </Link>
+                  <Link className="block transition-colors hover:text-[var(--text)]" href="/syarat">
+                    Syarat &amp; Ketentuan
+                  </Link>
+                  <Link className="block transition-colors hover:text-[var(--text)]" href="/privasi">
+                    Kebijakan Privasi
+                  </Link>
                 </div>
               </div>
             </div>
