@@ -1,20 +1,14 @@
 // app/trading/layout.tsx
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { GlassNav } from "@/components/GlassNav";
 
-export const metadata: Metadata = {
-    title: "Trading - Asuma Bot",
-    description: "Trading aset virtual Asuma Bot secara real-time",
-    openGraph: {
-        title: "Trading - Asuma Bot",
-        description: "Trading aset virtual Asuma Bot secara real-time",
-        url: "https://asuma.my.id/trading",
-    },
-    robots: {
-        index: false,
-        follow: false,
-    },
-};
+export const metadata: Metadata = pageMetadata({
+  title: 'Trading ASUMA',
+  description:
+    'Simulator trading ASUMA di AsumaBot: order book dan matching beneran, saldo mainan dari game. Buat belajar, bukan investasi, tidak bisa dicairkan.',
+  path: '/trading',
+});
 
 export default function TradingLayout({
     children,

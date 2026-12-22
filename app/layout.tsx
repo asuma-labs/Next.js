@@ -34,12 +34,12 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://asuma.my.id"),
+  metadataBase: new URL("https://www.asuma.my.id"),
   title: {
-    default: "Asuma Bot - Smart WhatsApp Automation",
-    template: "%s | Asuma Bot",
+    default: "AsumaBot, Bot WhatsApp Buatan Ditss",
+    template: "%s | AsumaBot",
   },
-  description: "Asuma adalah bot WhatsApp multifungsi — AI assistant, manajemen grup, downloader media, RPG & games, dan lebih dari 100 perintah siap pakai.",
+  description: "AsumaBot itu bot WhatsApp buatan Ditss sendirian: perintah grup, downloader media, game, chat, dashboard, dan simulator trading buat belajar.",
   keywords: [
     "whatsapp bot",
     "bot wa",    
@@ -53,29 +53,29 @@ export const metadata: Metadata = {
     "ai assistant whatsapp",
     "group management bot",
   ],
-  authors: [{ name: "Ditss", url: "https://asuma.my.id/about/ditss" }],
+  authors: [{ name: "Ditss", url: "https://www.asuma.my.id/about" }],
   creator: "Ditss",
   openGraph: {
     type: "website",
     locale: "id_ID",
-    url: "https://asuma.my.id",
-    siteName: "Asuma Bot",
-    title: "Asuma Bot - Smart WhatsApp Automation",
-    description: "Bot WhatsApp multifungsi dengan AI assistant, downloader media, manajemen grup, dan 100+ perintah.",
+    url: "https://www.asuma.my.id",
+    siteName: "AsumaBot",
+    title: "AsumaBot, Bot WhatsApp Buatan Ditss",
+    description: "Bot WhatsApp buat grup dan chat harian: downloader, game, chat antar pengguna, dashboard, dan simulator trading. Dibuat sendirian oleh Ditss.",
     images: [
       {
-        url: "/icons/android-chrome-512x512.png",
-        width: 512,
-        height: 512,
-        alt: "Asuma Bot",
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "AsumaBot, bot WhatsApp buatan Ditss",
       },
     ],
   },
   twitter: {
-    card: "summary",
-    title: "Asuma Bot - Smart WhatsApp Automation",
-    description: "Bot WhatsApp multifungsi dengan 100+ perintah. Gratis, cepat, dan selalu online.",
-    images: ["/icons/android-chrome-512x512.png"],
+    card: "summary_large_image",
+    title: "AsumaBot, Bot WhatsApp Buatan Ditss",
+    description: "Bot WhatsApp buat grup dan chat harian, dibuat sendirian oleh Ditss.",
+    images: ["/opengraph-image"],
   },
   verification: {
     google: "hMmtzBFUiEDI1-fsDioUzB0VgKiARhdFCaAwKIBmEJw",
@@ -106,7 +106,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Asuma Bot",
+    title: "AsumaBot",
   },
   robots: {
     index: true,
@@ -119,7 +119,7 @@ export const metadata: Metadata = {
     },
   },
   alternates: {
-    canonical: "https://asuma.my.id",
+    canonical: "https://www.asuma.my.id",
   },
 };
 

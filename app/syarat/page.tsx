@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { LegalPage } from '@/components/LegalPage';
 
-export const metadata: Metadata = {
-  title: 'Syarat & Ketentuan | Asuma',
+export const metadata: Metadata = pageMetadata({
+  title: 'Syarat & Ketentuan',
   description:
-    'Syarat memakai Asuma: bot WhatsApp, dashboard, chat, dan trading simulator edukasi dengan saldo mainan.',
-};
+    'Syarat memakai AsumaBot: bot WhatsApp, dashboard, chat, dan trading simulator edukasi dengan saldo mainan yang tidak bisa dicairkan.',
+  path: '/syarat',
+});
 
 export default function SyaratPage() {
   return (

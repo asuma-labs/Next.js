@@ -1,23 +1,12 @@
-// app/status/layout.tsx
-import type { Metadata } from "next";
+import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: "Status - Asuma Bot",
-  description: "Cek status layanan Asuma Bot secara real-time. Pantau uptime, performa, dan ketersediaan bot WhatsApp.",
-  openGraph: {
-    title: "Status - Asuma Bot",
-    description: "Cek status layanan Asuma Bot secara real-time. Pantau uptime, performa, dan ketersediaan bot WhatsApp.",
-    url: "https://asuma.my.id/status",
-  },
-  alternates: {
-    canonical: "https://asuma.my.id/status",
-  },
-};
+export const metadata: Metadata = pageMetadata({
+  title: 'Status Layanan',
+  description: 'Cek AsumaBot lagi online atau tidak, langsung dari servernya. Kalau bot lagi gangguan, halaman ini yang pertama jujur.',
+  path: '/status',
+});
 
-export default function StatusLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function StatusLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }

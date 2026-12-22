@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { LegalPage } from '@/components/LegalPage';
 
-export const metadata: Metadata = {
-  title: 'Kebijakan Privasi | Asuma',
+export const metadata: Metadata = pageMetadata({
+  title: 'Kebijakan Privasi',
   description:
-    'Data apa saja yang disimpan Asuma, untuk apa dipakai, dan pilihan yang kamu punya atas datamu.',
-};
+    'Data apa yang disimpan AsumaBot, buat apa, dan hak kamu atas data itu. Tanggal lahir privat, foto di Cloudinary, data tidak dijual.',
+  path: '/privasi',
+});
 
 export default function PrivasiPage() {
   return (
