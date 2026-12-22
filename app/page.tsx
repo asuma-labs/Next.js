@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -10,6 +17,10 @@ import {
   ArrowUpRight,
   Download,
   Github,
+  Home as HomeIcon,
+  Info,
+  LayoutDashboard,
+  LayoutGrid,
   Menu,
   MessageSquare,
   Shield,
@@ -32,10 +43,10 @@ const focus =
   "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-text)]";
 
 const links = [
-  { name: "Beranda", href: "/" },
-  { name: "Fitur", href: "#fitur" },
-  { name: "Tentang", href: "/about" },
-  { name: "Dashboard", href: "/login" },
+  { name: "Beranda", href: "/", icon: HomeIcon },
+  { name: "Fitur", href: "#fitur", icon: LayoutGrid },
+  { name: "Tentang", href: "/about", icon: Info },
+  { name: "Dashboard", href: "/login", icon: LayoutDashboard },
 ];
 
 const commands = [
@@ -181,10 +192,48 @@ function Logo() {
 
 function Navbar() {
   const [open, setOpen] = useState(false);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  const close = useCallback(() => {
+    setOpen(false);
+    triggerRef.current?.focus();
+  }, []);
+
+  // Drawer modal: kunci scroll halaman, Escape menutup, Tab berputar di dalam.
+  useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+      if (e.key !== "Tab" || !drawerRef.current) return;
+      const focusables = drawerRef.current.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled])',
+      );
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open, close]);
 
   return (
     <header className="sticky top-3 z-50 px-3 sm:top-4 sm:px-5">
-      {/* Satu-satunya permukaan kaca di halaman: nav melayang di atas konten */}
+      {/* Permukaan kaca hanya dua: nav melayang dan drawer menu mobile */}
       <nav className="mx-auto max-w-6xl rounded-full border border-[var(--border)] bg-[var(--surface)]/75 shadow-[var(--shadow-float)] backdrop-blur-xl">
         <div className="flex h-16 items-center justify-between pl-4 pr-2.5 sm:pl-5">
           <Logo />
@@ -200,7 +249,7 @@ function Navbar() {
             ))}
             <Link
               href="/login"
-              className={`ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[var(--accent-solid)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-solid-hover)] ${focus}`}
+              className={`ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[var(--accent-solid)] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_10px_26px_-10px_rgb(37_99_235/0.65)] transition hover:-translate-y-0.5 hover:bg-[var(--accent-solid-hover)] active:translate-y-0 active:scale-[0.97] motion-reduce:hover:translate-y-0 ${focus}`}
             >
               Masuk
               <ArrowRight size={15} />
@@ -210,38 +259,115 @@ function Navbar() {
           <div className="flex items-center gap-2 md:hidden">
             <ThemeToggle />
             <button
-            onClick={() => setOpen(!open)}
-            className={`flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)] md:hidden ${focus}`}
-            aria-label={open ? "Tutup menu" : "Buka menu"}
-            aria-expanded={open}
-          >
-              {open ? <X size={19} /> : <Menu size={19} />}
+              ref={triggerRef}
+              type="button"
+              onClick={() => setOpen(true)}
+              className={`flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] text-[var(--text)] transition hover:bg-[var(--surface-hover)] active:scale-95 md:hidden ${focus}`}
+              aria-label="Buka menu"
+              aria-expanded={open}
+              aria-controls="menu-drawer"
+            >
+              <Menu size={19} aria-hidden />
             </button>
           </div>
         </div>
-        {open && (
-          <div className="space-y-1 px-3 pb-4 pt-1 md:hidden">
-            {links.map((link) => (
+      </nav>
+
+      {/* Drawer kanan seperti referensi user: kaca gradasi biru lembut,
+          item pill berikon lingkaran, aktif biru solid, dua tombol di bawah. */}
+      <div
+        aria-hidden={!open}
+        onClick={close}
+        className={`fixed inset-0 z-[60] bg-black/45 backdrop-blur-[2px] transition-opacity duration-300 motion-reduce:transition-none md:hidden ${
+          open ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
+      />
+      <div
+        ref={drawerRef}
+        id="menu-drawer"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menu Asuma"
+        inert={!open}
+        className={`fixed inset-y-0 right-0 z-[61] flex w-[min(86vw,22rem)] flex-col rounded-l-[2rem] border-l border-[var(--border)] shadow-[var(--shadow-float)] backdrop-blur-2xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none md:hidden ${
+          open ? "translate-x-0" : "translate-x-full"
+        }`}
+        style={{ background: "var(--drawer-bg)" }}
+      >
+        <div className="flex items-center gap-3 px-5 pb-2 pt-[max(1.25rem,env(safe-area-inset-top))]">
+          <Image
+            src="/icons/android-chrome-192x192.png"
+            alt="Logo Asuma"
+            width={40}
+            height={40}
+            className="h-10 w-10 rounded-2xl ring-1 ring-[var(--border)]"
+          />
+          <div className="min-w-0 flex-1 leading-tight">
+            <p className="text-base font-bold tracking-tight text-[var(--text)]">Asuma</p>
+            <p className="truncate text-[13px] text-[var(--muted)]">
+              Bot WhatsApp, dibuat sendirian
+            </p>
+          </div>
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={close}
+            aria-label="Tutup menu"
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--surface)] text-[var(--text)] shadow-[var(--shadow-card)] transition active:scale-95 ${focus}`}
+          >
+            <X size={19} aria-hidden />
+          </button>
+        </div>
+
+        <nav aria-label="Menu utama" className="flex-1 space-y-1.5 overflow-y-auto px-4 py-4">
+          {links.map((link, index) => {
+            const Icon = link.icon;
+            const isActive = index === 0;
+            return (
               <Link
                 key={link.name}
                 href={link.href}
                 onClick={() => setOpen(false)}
-                className="block rounded-full px-4 py-3 text-[15px] font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)]"
+                aria-current={isActive ? "page" : undefined}
+                className={`flex min-h-14 items-center gap-3.5 rounded-full px-3 py-2.5 text-[15px] font-semibold transition active:scale-[0.98] ${focus} ${
+                  isActive
+                    ? "bg-[var(--accent-solid)] text-white shadow-[0_12px_28px_-10px_rgb(37_99_235/0.65)]"
+                    : "text-[var(--text)] hover:bg-[var(--surface)]/70"
+                }`}
               >
+                <span
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
+                    isActive
+                      ? "bg-white/20 text-white ring-1 ring-white/30"
+                      : "bg-[var(--surface)] text-[var(--accent-text)] shadow-[var(--shadow-card)]"
+                  }`}
+                >
+                  <Icon size={19} aria-hidden />
+                </span>
                 {link.name}
               </Link>
-            ))}
-            <Link
-              href="/login"
-              onClick={() => setOpen(false)}
-              className="mt-2 flex min-h-12 items-center justify-center gap-1.5 rounded-full bg-[var(--accent-solid)] px-4 py-3 text-sm font-semibold text-white"
-            >
-              Masuk
-              <ArrowRight size={15} />
-            </Link>
-          </div>
-        )}
-      </nav>
+            );
+          })}
+        </nav>
+
+        <div className="space-y-2.5 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-2">
+          <Link
+            href="/login"
+            onClick={() => setOpen(false)}
+            className={`flex min-h-13 items-center justify-center gap-1.5 rounded-full bg-[var(--accent-solid)] px-4 py-3.5 text-[15px] font-bold text-white shadow-[0_14px_32px_-12px_rgb(37_99_235/0.7)] transition hover:bg-[var(--accent-solid-hover)] active:scale-[0.97] ${focus}`}
+          >
+            Masuk
+            <ArrowRight size={16} aria-hidden />
+          </Link>
+          <Link
+            href="/register"
+            onClick={() => setOpen(false)}
+            className={`flex min-h-13 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-3.5 text-[15px] font-bold text-[var(--text)] transition hover:bg-[var(--surface-hover)] active:scale-[0.97] ${focus}`}
+          >
+            Daftar
+          </Link>
+        </div>
+      </div>
     </header>
   );
 }
@@ -332,7 +458,7 @@ function ChatPreview({ active, typing }: { active: DemoId; typing: boolean }) {
   const sent = demoCommands.find((c) => c.id === active)?.sent ?? ".menu";
 
   return (
-    <div className="overflow-hidden rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-card)]">
+    <div className="overflow-hidden rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-lift)]">
       {/* Header chat */}
       <div className="flex items-center gap-3 border-b border-[var(--border)] px-5 py-4">
         <Image
@@ -385,6 +511,66 @@ function ChatPreview({ active, typing }: { active: DemoId; typing: boolean }) {
             </div>
           </div>
         )}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Kartu melayang 3D: miring halus mengikuti pointer mouse, lapisan di
+ * dalamnya (maskot, chip) terangkat lewat translateZ. Mati di sentuh,
+ * layar kecil, dan reduced-motion; transform saja, tanpa layout thrash.
+ */
+function TiltStage({ children }: { children: ReactNode }) {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const frame = useRef(0);
+
+  const onMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const el = stageRef.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const rect = el.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(() => {
+      el.style.transition = "transform 120ms ease-out";
+      el.style.transform = `rotateX(${(-py * 7).toFixed(2)}deg) rotateY(${(px * 9).toFixed(2)}deg)`;
+    });
+  };
+
+  const onLeave = () => {
+    const el = stageRef.current;
+    if (!el) return;
+    cancelAnimationFrame(frame.current);
+    el.style.transition = "transform 600ms cubic-bezier(0.22, 1, 0.36, 1)";
+    el.style.transform = "rotateX(0deg) rotateY(0deg)";
+  };
+
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+
+  return (
+    <div className="[perspective:1100px]" onPointerMove={onMove} onPointerLeave={onLeave}>
+      <div ref={stageRef} className="relative [transform-style:preserve-3d] will-change-transform">
+        {children}
+        {/* Chip perintah melayang di depan kartu */}
+        <span
+          aria-hidden
+          className={`float-slow absolute -left-3 top-10 hidden rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-[13px] font-medium text-[var(--accent-text)] shadow-[var(--shadow-lift)] [transform:translateZ(55px)] sm:block ${mono}`}
+        >
+          .antilink on
+        </span>
+        {/* Maskot Asuma melayang di sudut bawah, aset transparan 1200px */}
+        <Image
+          src="/icons/icon.webp"
+          alt=""
+          aria-hidden
+          width={176}
+          height={176}
+          className="float-slow pointer-events-none absolute -bottom-10 -right-2 w-28 select-none drop-shadow-[0_24px_28px_rgb(37_99_235/0.35)] [transform:translateZ(70px)] sm:-right-6 sm:w-36"
+          style={{ animationDelay: "1.2s" }}
+        />
       </div>
     </div>
   );
@@ -456,14 +642,14 @@ function Hero() {
               <div className="mt-9 flex flex-col gap-3 sm:flex-row">
                 <Link
                   href="/login"
-                  className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[var(--accent-solid)] px-8 py-3.5 text-[15px] font-semibold text-white shadow-[var(--shadow-float)] transition-colors hover:bg-[var(--accent-solid-hover)] ${focus}`}
+                  className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[var(--accent-solid)] px-8 py-3.5 text-[15px] font-semibold text-white shadow-[0_16px_36px_-12px_rgb(37_99_235/0.7)] transition hover:-translate-y-0.5 hover:bg-[var(--accent-solid-hover)] hover:shadow-[0_22px_44px_-14px_rgb(37_99_235/0.75)] active:translate-y-0 active:scale-[0.97] motion-reduce:hover:translate-y-0 ${focus}`}
                 >
                   Coba di dashboard
                   <ArrowRight size={17} />
                 </Link>
                 <Link
                   href="/about"
-                  className={`inline-flex min-h-12 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] px-8 py-3.5 text-[15px] font-semibold text-[var(--text)] transition-colors hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)] ${focus}`}
+                  className={`inline-flex min-h-12 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] px-8 py-3.5 text-[15px] font-semibold text-[var(--text)] shadow-[var(--shadow-card)] transition hover:-translate-y-0.5 hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)] hover:shadow-[var(--shadow-lift)] active:translate-y-0 active:scale-[0.97] motion-reduce:hover:translate-y-0 ${focus}`}
                 >
                   Tentang Asuma
                 </Link>
@@ -501,9 +687,11 @@ function Hero() {
           </div>
 
           {/* Kolom chat, offset ke bawah dan menembus garis bawah section di desktop */}
-          <div className="lg:col-span-5 lg:pt-10">
+          <div className="pb-10 lg:col-span-5 lg:pb-0 lg:pt-10">
             <Reveal delay={200}>
-              <ChatPreview active={active} typing={typing} />
+              <TiltStage>
+                <ChatPreview active={active} typing={typing} />
+              </TiltStage>
             </Reveal>
           </div>
         </div>
@@ -543,9 +731,13 @@ export default function Home() {
         .chat-msg { animation: chat-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
         @keyframes typing-dot { 0%, 60%, 100% { transform: translateY(0); opacity: 0.4; } 30% { transform: translateY(-3px); opacity: 1; } }
         .typing-dot { animation: typing-dot 1s ease-in-out infinite; }
+        /* Melayang pelan untuk lapisan 3D hero; gerak kecil, bukan bounce */
+        @keyframes float-slow { 0%, 100% { translate: 0 0; } 50% { translate: 0 -9px; } }
+        .float-slow { animation: float-slow 6s ease-in-out infinite; }
         @media (prefers-reduced-motion: reduce) {
           .chat-msg { animation: none; }
           .typing-dot { animation: none; }
+          .float-slow { animation: none; }
         }
       `}</style>
 
@@ -566,7 +758,7 @@ export default function Home() {
           <div className="mt-12 grid gap-5 sm:grid-cols-2">
             {commands.map((item, index) => (
               <Reveal key={item.group} delay={index * 60} className="h-full">
-                <article className="flex h-full flex-col rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-7 shadow-[var(--shadow-card)] transition-colors hover:border-[var(--border-hover)]">
+                <article className="flex h-full flex-col rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-7 shadow-[var(--shadow-card)] transition duration-300 hover:-translate-y-1.5 hover:border-[var(--border-hover)] hover:shadow-[var(--shadow-lift)] motion-reduce:hover:translate-y-0">
                   <IconBox icon={item.icon} />
                   <h3 className="mt-5 text-xl font-bold tracking-tight text-[var(--text)]">
                     {item.group}
@@ -621,7 +813,7 @@ export default function Home() {
                   </p>
                 </>
               );
-              const className = `group flex h-full flex-col rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-7 shadow-[var(--shadow-card)] transition-colors hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)] ${focus}`;
+              const className = `group flex h-full flex-col rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-7 shadow-[var(--shadow-card)] transition duration-300 hover:-translate-y-1.5 hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)] hover:shadow-[var(--shadow-lift)] active:scale-[0.99] motion-reduce:hover:translate-y-0 ${focus}`;
               return (
                 <Reveal key={item.name} delay={index * 60} className="h-full">
                   {external ? (
@@ -684,8 +876,26 @@ export default function Home() {
       <section>
         <div className="mx-auto max-w-6xl px-5 pb-24 md:px-8 md:pb-32">
           <Reveal>
-            <div className="grid gap-10 rounded-[var(--radius-card)] bg-[var(--accent-solid)] p-7 shadow-[var(--shadow-float)] sm:p-10 md:grid-cols-12 md:items-end md:p-12">
-              <div className="md:col-span-8">
+            {/* Blok CTA biru solid radius besar seperti referensi; lingkaran
+                kaca di sudut memberi kedalaman tanpa gradasi ungu-biru */}
+            <div className="relative grid gap-10 overflow-hidden rounded-[2rem] bg-[var(--accent-solid)] p-7 shadow-[0_32px_64px_-28px_rgb(37_99_235/0.65)] sm:p-10 md:grid-cols-12 md:items-end md:p-12">
+              <div
+                aria-hidden
+                className="pointer-events-none absolute -right-24 -top-32 h-80 w-80 rounded-full bg-white/10 blur-2xl"
+              />
+              <div
+                aria-hidden
+                className="pointer-events-none absolute -bottom-40 right-40 h-72 w-72 rounded-full border border-white/15"
+              />
+              <Image
+                src="/icons/icon.webp"
+                alt=""
+                aria-hidden
+                width={220}
+                height={220}
+                className="float-slow pointer-events-none absolute -bottom-6 right-6 hidden w-40 select-none drop-shadow-[0_28px_32px_rgb(0_0_0/0.35)] lg:block"
+              />
+              <div className="relative md:col-span-8">
                 <h2
                   className={`max-w-xl text-balance text-4xl leading-[1.08] text-white md:text-5xl ${display}`}
                 >
@@ -696,13 +906,19 @@ export default function Home() {
                   Nggak ada yang maksa.
                 </p>
               </div>
-              <div className="md:col-span-4 md:justify-self-end">
+              <div className="relative flex flex-col gap-3 md:col-span-4 md:justify-self-end">
                 <Link
                   href="/login"
-                  className={`inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-white px-8 py-3.5 text-[15px] font-bold text-[#1D4ED8] transition-colors hover:bg-blue-50 sm:w-auto ${focus}`}
+                  className={`inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-white px-8 py-3.5 text-[15px] font-bold text-[#1D4ED8] shadow-[0_18px_36px_-14px_rgb(0_0_0/0.45)] transition hover:-translate-y-0.5 hover:bg-blue-50 active:translate-y-0 active:scale-[0.97] motion-reduce:hover:translate-y-0 sm:w-auto ${focus}`}
                 >
                   Langsung coba
                   <ArrowRight size={17} aria-hidden />
+                </Link>
+                <Link
+                  href="/about"
+                  className={`inline-flex min-h-12 w-full items-center justify-center rounded-full border border-white/45 px-8 py-3.5 text-[15px] font-semibold text-white transition hover:-translate-y-0.5 hover:bg-white/10 active:translate-y-0 active:scale-[0.97] motion-reduce:hover:translate-y-0 sm:w-auto ${focus}`}
+                >
+                  Tentang Asuma
                 </Link>
               </div>
             </div>
