@@ -11,6 +11,16 @@ export default function StructuredData() {
         inLanguage: 'id-ID',
         description:
           'AsumaBot itu bot WhatsApp buatan Ditss sendirian: perintah grup, downloader media, game, chat, dashboard, dan simulator trading buat belajar.',
+        // Halaman utama situs, jujur sesuai route yang ada. Sinyal struktur
+        // buat Google; sitelink tetap dipilih Google sendiri.
+        hasPart: [
+          { '@type': 'WebPage', name: 'Login', url: 'https://www.asuma.my.id/login' },
+          { '@type': 'WebPage', name: 'Register', url: 'https://www.asuma.my.id/register' },
+          { '@type': 'WebPage', name: 'Trading', url: 'https://www.asuma.my.id/trading' },
+          { '@type': 'WebPage', name: 'Tentang', url: 'https://www.asuma.my.id/about' },
+          { '@type': 'WebPage', name: 'Status', url: 'https://www.asuma.my.id/status' },
+          { '@type': 'WebPage', name: 'Kontak', url: 'https://www.asuma.my.id/contact' },
+        ],
       },
       {
         '@type': 'SoftwareApplication',

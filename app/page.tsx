@@ -19,8 +19,8 @@ import {
   Github,
   Home as HomeIcon,
   Info,
-  LayoutDashboard,
   LayoutGrid,
+  ChartCandlestick,
   Menu,
   MessageSquare,
   Shield,
@@ -46,7 +46,7 @@ const links = [
   { name: "Beranda", href: "/", icon: HomeIcon },
   { name: "Fitur", href: "#fitur", icon: LayoutGrid },
   { name: "Tentang", href: "/about", icon: Info },
-  { name: "Dashboard", href: "/login", icon: LayoutDashboard },
+  { name: "Trading", href: "/trading", icon: ChartCandlestick },
 ];
 
 const commands = [
@@ -248,10 +248,16 @@ function Navbar() {
               </Link>
             ))}
             <Link
+              href="/register"
+              className={`rounded-full px-3.5 py-2 text-sm font-medium text-[var(--muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text)] ${focus}`}
+            >
+              Register
+            </Link>
+            <Link
               href="/login"
               className={`ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[var(--accent-solid)] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_10px_26px_-10px_rgb(37_99_235/0.65)] transition hover:-translate-y-0.5 hover:bg-[var(--accent-solid-hover)] active:translate-y-0 active:scale-[0.97] motion-reduce:hover:translate-y-0 ${focus}`}
             >
-              Masuk
+              Login
               <ArrowRight size={15} />
             </Link>
             <ThemeToggle />
@@ -356,7 +362,7 @@ function Navbar() {
             onClick={() => setOpen(false)}
             className={`flex min-h-13 items-center justify-center gap-1.5 rounded-full bg-[var(--accent-solid)] px-4 py-3.5 text-[15px] font-bold text-white shadow-[0_14px_32px_-12px_rgb(37_99_235/0.7)] transition hover:bg-[var(--accent-solid-hover)] active:scale-[0.97] ${focus}`}
           >
-            Masuk
+            Login
             <ArrowRight size={16} aria-hidden />
           </Link>
           <Link
@@ -364,7 +370,7 @@ function Navbar() {
             onClick={() => setOpen(false)}
             className={`flex min-h-13 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-3.5 text-[15px] font-bold text-[var(--text)] transition hover:bg-[var(--surface-hover)] active:scale-[0.97] ${focus}`}
           >
-            Daftar
+            Register
           </Link>
         </div>
       </div>
@@ -948,11 +954,20 @@ export default function Home() {
                   <Link className="block transition-colors hover:text-[var(--text)]" href="/about">
                     Tentang
                   </Link>
-                  <Link
-                    className="block transition-colors hover:text-[var(--text)]"
-                    href="/login"
-                  >
-                    Dashboard
+                  <Link className="block transition-colors hover:text-[var(--text)]" href="/login">
+                    Login
+                  </Link>
+                  <Link className="block transition-colors hover:text-[var(--text)]" href="/register">
+                    Register
+                  </Link>
+                  <Link className="block transition-colors hover:text-[var(--text)]" href="/trading">
+                    Trading
+                  </Link>
+                  <Link className="block transition-colors hover:text-[var(--text)]" href="/status">
+                    Status
+                  </Link>
+                  <Link className="block transition-colors hover:text-[var(--text)]" href="/contact">
+                    Kontak
                   </Link>
                 </div>
               </div>
@@ -998,9 +1013,6 @@ export default function Home() {
                   >
                     Panduan
                   </a>
-                  <Link className="block transition-colors hover:text-[var(--text)]" href="/about">
-                    Kontak
-                  </Link>
                   <Link className="block transition-colors hover:text-[var(--text)]" href="/syarat">
                     Syarat &amp; Ketentuan
                   </Link>
