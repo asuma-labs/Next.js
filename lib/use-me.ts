@@ -19,6 +19,9 @@ export interface MeData {
     gender?: string;
     genderPublic?: boolean;
     usernameChangedAt?: number | string | null;
+    profilePic?: string | null;
+    avatar?: string | null;
+    banner?: string | null;
   };
   economy?: { money?: number; level?: number; exp?: number };
   games?: { rpgWins?: number; dungeonWins?: number; casinoWins?: number };

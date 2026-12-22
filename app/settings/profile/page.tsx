@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, Check, Loader2, X } from 'lucide-react';
-import { apiFetch } from '@/lib/auth';
+import { ArrowUpRight, Camera, Check, ImagePlus, Loader2, X } from 'lucide-react';
+import { apiFetch, getToken } from '@/lib/auth';
 import { useMe, type MeData } from '@/lib/use-me';
 import {
   ErrorState,
@@ -229,6 +229,12 @@ function ProfileSettings({ data }: { data: MeData }) {
         )}
       </section>
 
+      <PhotoSection
+        avatarUrl={profile.profilePic || profile.avatar || null}
+        bannerUrl={profile.banner || null}
+        displayName={displayName}
+      />
+
       <form
         onSubmit={handleSave}
         className="mt-6 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6"
@@ -373,6 +379,228 @@ function ProfileSettings({ data }: { data: MeData }) {
           setUsernameChangedAt(Date.now());
         }}
       />
+    </div>
+  );
+}
+
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+
+function PhotoSection({
+  avatarUrl,
+  bannerUrl,
+  displayName,
+}: {
+  avatarUrl: string | null;
+  bannerUrl: string | null;
+  displayName: string;
+}) {
+  return (
+    <section className="mt-6 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
+      <h2 className={`${heading} text-lg text-[var(--text)]`}>Foto profil & banner</h2>
+      <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
+        Gambar saja, maksimal 5 MB. Foto baru langsung tampil di profil publik,
+        chat, dan DM.
+      </p>
+      <div className="mt-5 grid gap-6 sm:grid-cols-2">
+        <ImageUploader
+          kind="avatar"
+          title="Foto profil"
+          currentUrl={avatarUrl}
+          displayName={displayName}
+        />
+        <ImageUploader
+          kind="banner"
+          title="Banner"
+          currentUrl={bannerUrl}
+          displayName={displayName}
+        />
+      </div>
+    </section>
+  );
+}
+
+function ImageUploader({
+  kind,
+  title,
+  currentUrl,
+  displayName,
+}: {
+  kind: 'avatar' | 'banner';
+  title: string;
+  currentUrl: string | null;
+  displayName: string;
+}) {
+  const [savedUrl, setSavedUrl] = useState<string | null>(currentUrl);
+  const [file, setFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [result, setResult] = useState<{ kind: 'success' | 'error'; message: string } | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const inputId = `upload-${kind}`;
+
+  useEffect(() => {
+    return () => {
+      if (preview) URL.revokeObjectURL(preview);
+    };
+  }, [preview]);
+
+  const pickFile = (picked: File | undefined) => {
+    setResult(null);
+    if (!picked) return;
+    if (!picked.type.startsWith('image/')) {
+      setResult({ kind: 'error', message: 'File-nya harus gambar ya.' });
+      return;
+    }
+    if (picked.size > MAX_IMAGE_BYTES) {
+      setResult({ kind: 'error', message: 'Gambarnya kegedean, maksimal 5 MB.' });
+      return;
+    }
+    setFile(picked);
+    setPreview(URL.createObjectURL(picked));
+  };
+
+  const upload = async () => {
+    if (!file || uploading) return;
+    setUploading(true);
+    setResult(null);
+    try {
+      const image = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () =>
+          typeof reader.result === 'string'
+            ? resolve(reader.result)
+            : reject(new Error('Gambarnya nggak kebaca. Coba file lain.'));
+        reader.onerror = () => reject(new Error('Gambarnya nggak kebaca. Coba file lain.'));
+        reader.readAsDataURL(file);
+      });
+      const token = getToken();
+      const res = await fetch(`/api/users/me/${kind}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({ image }),
+      });
+      const payload = await res.json().catch(() => null);
+      if (!res.ok || payload?.success === false || payload?.error) {
+        throw new Error(
+          errorMessage(payload, `Gagal mengunggah ${title.toLowerCase()}. Coba lagi.`)
+        );
+      }
+      const url =
+        payload?.url || payload?.data?.url || payload?.data?.profilePic || payload?.data?.banner;
+      if (typeof url === 'string' && url) setSavedUrl(url);
+      setFile(null);
+      setPreview(null);
+      if (inputRef.current) inputRef.current.value = '';
+      setResult({ kind: 'success', message: `${title} tersimpan.` });
+    } catch (error) {
+      setResult({
+        kind: 'error',
+        message:
+          error instanceof Error && error.message
+            ? error.message
+            : `Gagal mengunggah ${title.toLowerCase()}. Coba lagi sebentar lagi.`,
+      });
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const shownUrl = preview || savedUrl;
+
+  return (
+    <div>
+      <p className={labelClass}>{title}</p>
+      <div
+        className={`mt-2 flex items-center justify-center overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-hover)] ${
+          kind === 'avatar' ? 'h-36' : 'h-36'
+        }`}
+      >
+        {shownUrl ? (
+          // URL dari Cloudinary/preview lokal, bukan aset Next.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={shownUrl}
+            alt={`${title} ${displayName}`}
+            className={
+              kind === 'avatar'
+                ? 'h-28 w-28 rounded-xl object-cover'
+                : 'h-full w-full object-cover'
+            }
+          />
+        ) : kind === 'avatar' ? (
+          <span
+            aria-hidden="true"
+            className="flex h-28 w-28 items-center justify-center rounded-xl bg-[#2563EB] font-[family-name:var(--font-archivo)] text-4xl font-bold text-white"
+          >
+            {displayName.charAt(0).toUpperCase()}
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-2 text-sm text-[var(--muted)]">
+            <ImagePlus className="h-5 w-5" aria-hidden="true" />
+            Belum ada banner
+          </span>
+        )}
+      </div>
+
+      <label htmlFor={inputId} className="sr-only">
+        Pilih {title.toLowerCase()}
+      </label>
+      <input
+        ref={inputRef}
+        id={inputId}
+        type="file"
+        accept="image/*"
+        className="sr-only"
+        onChange={(e) => pickFile(e.target.files?.[0])}
+      />
+      <div className="mt-3 flex flex-wrap gap-2.5">
+        <button
+          type="button"
+          onClick={() => inputRef.current?.click()}
+          disabled={uploading}
+          className={`inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--border)] px-4 py-2.5 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)] disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`}
+        >
+          <Camera className="h-4 w-4" aria-hidden="true" />
+          {file ? 'Ganti pilihan' : 'Pilih gambar'}
+        </button>
+        {file && (
+          <button
+            type="button"
+            onClick={upload}
+            disabled={uploading}
+            className={`inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`}
+          >
+            {uploading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+            {uploading ? 'Mengunggah…' : 'Simpan'}
+          </button>
+        )}
+      </div>
+      {file && !result && (
+        <p className={`${hintClass} break-all`}>
+          {file.name} · {(file.size / 1024).toFixed(0)} KB. Pencet Simpan buat
+          memasangnya.
+        </p>
+      )}
+      {result && (
+        <p
+          aria-live="polite"
+          className={`mt-2 inline-flex items-center gap-1.5 text-sm ${
+            result.kind === 'success'
+              ? 'text-green-600 dark:text-green-400'
+              : 'text-red-600 dark:text-red-400'
+          }`}
+        >
+          {result.kind === 'success' ? (
+            <Check className="h-4 w-4" aria-hidden="true" />
+          ) : (
+            <X className="h-4 w-4" aria-hidden="true" />
+          )}
+          {result.message}
+        </p>
+      )}
     </div>
   );
 }
