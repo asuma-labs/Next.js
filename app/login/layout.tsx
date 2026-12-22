@@ -4,7 +4,7 @@ import { pageMetadata } from '@/lib/seo';
 export const metadata: Metadata = pageMetadata({
   title: 'Masuk',
   description:
-    'Masuk ke AsumaBot pakai username atau nomor WhatsApp dan password, atau kode OTP dari WhatsApp. Dashboard, chat, dan trading simulator nunggu di dalam.',
+    'Masuk ke AsumaBot dengan username atau nomor WhatsApp dan password, atau kode OTP WhatsApp. Akses dashboard, chat, dan simulator trading dari satu akun.',
   path: '/login',
 });
 

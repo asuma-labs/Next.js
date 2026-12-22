@@ -31,9 +31,9 @@ export default function PublicProfileView({ userData }: { userData: any }) {
   ];
 
   const gameStats = [
-    { title: "RPG Wins", value: games?.rpgWins },
-    { title: "Dungeon Wins", value: games?.dungeonWins },
-    { title: "Casino Wins", value: games?.casinoWins },
+    { title: "Kemenangan RPG", value: games?.rpgWins },
+    { title: "Kemenangan Dungeon", value: games?.dungeonWins },
+    { title: "Kemenangan Kasino", value: games?.casinoWins },
     { title: "Total EXP", value: economy?.exp, accent: true },
   ];
 
@@ -66,7 +66,7 @@ export default function PublicProfileView({ userData }: { userData: any }) {
               </p>
             )}
             <p className="mt-1 text-sm text-[var(--muted)]">
-              {profile.bio || "Belum nulis bio."}
+              {profile.bio || "Belum ada bio."}
             </p>
             {(age !== null || gender) && (
               <p className="mt-2 flex flex-wrap gap-2 text-xs text-[var(--muted)]">
@@ -104,7 +104,7 @@ export default function PublicProfileView({ userData }: { userData: any }) {
       <section aria-labelledby="statistik-permainan">
         <h2 id="statistik-permainan" className="mb-3 flex items-center gap-2 text-sm font-semibold">
           <Gamepad2 size={16} className="text-[var(--accent-text)]" aria-hidden="true" />
-          Statistik Permainan
+          Statistik permainan
         </h2>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {gameStats.map((game) => (
@@ -118,7 +118,7 @@ export default function PublicProfileView({ userData }: { userData: any }) {
           type="button"
           className="min-h-11 w-full rounded-xl bg-[#2563EB] px-8 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)] sm:w-auto"
         >
-          Ikuti Pengguna
+          Ikuti
         </button>
         {profile.name && (
           <Link

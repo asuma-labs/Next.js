@@ -10,7 +10,7 @@ export default function StructuredData() {
         url: 'https://www.asuma.my.id',
         inLanguage: 'id-ID',
         description:
-          'Bot WhatsApp buat grup dan chat harian: downloader media, game, chat antar pengguna, dashboard, dan simulator trading buat belajar.',
+          'AsumaBot adalah bot WhatsApp untuk grup dan chat harian, dilengkapi downloader media, game, chat antar pengguna, dashboard web, dan simulator trading edukasi.',
         // Halaman utama situs, jujur sesuai route yang ada. Sinyal struktur
         // buat Google; sitelink tetap dipilih Google sendiri.
         hasPart: [
@@ -30,7 +30,7 @@ export default function StructuredData() {
         url: 'https://www.asuma.my.id',
         inLanguage: 'id-ID',
         description:
-          'Bot WhatsApp buat grup dan chat harian dengan dashboard web, chat antar pengguna, game, dan simulator trading edukasi bersaldo mainan.',
+          'AsumaBot adalah bot WhatsApp untuk grup dan chat harian, dilengkapi downloader media, game, chat antar pengguna, dashboard web, dan simulator trading edukasi.',
         author: { '@type': 'Person', name: 'Ditss' },
       },
     ],

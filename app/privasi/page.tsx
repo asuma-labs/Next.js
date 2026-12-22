@@ -5,7 +5,7 @@ import { LegalPage } from '@/components/LegalPage';
 export const metadata: Metadata = pageMetadata({
   title: 'Kebijakan Privasi',
   description:
-    'Data apa yang disimpan AsumaBot, buat apa, dan hak kamu atas data itu. Tanggal lahir privat, foto di Cloudinary, data tidak dijual.',
+    'Pelajari data yang disimpan AsumaBot, tujuan penggunaannya, dan hak kamu atas data tersebut. Tanggal lahir bersifat privat, foto disimpan di Cloudinary, dan data tidak dijual.',
   path: '/privasi',
 });
 
@@ -14,7 +14,7 @@ export default function PrivasiPage() {
     <LegalPage
       title="Kebijakan"
       accent="Privasi"
-      intro="Data apa saja yang Asuma simpan, kenapa disimpan, dan apa yang bisa kamu lakukan soal datamu. Singkatnya: data dipakai buat menjalankan layanan, tidak dijual ke siapa pun."
+      intro="Penjelasan mengenai data yang disimpan Asuma, tujuan penyimpanannya, dan hak kamu atas data tersebut. Data digunakan untuk menjalankan layanan dan tidak dijual kepada pihak mana pun."
       crossHref="/syarat"
       crossLabel="Syarat & Ketentuan"
       sections={[
@@ -23,37 +23,39 @@ export default function PrivasiPage() {
           body: (
             <>
               <p>
-                Data akun: nomor WhatsApp, username, nama tampilan, bio, foto profil dan
-                banner kalau kamu unggah. Tanggal lahir dan gender sifatnya opsional, hanya
-                kalau kamu isi sendiri di pengaturan profil.
+                Data akun meliputi nomor WhatsApp, username, nama tampilan, bio, serta foto
+                profil dan banner apabila kamu mengunggahnya. Tanggal lahir dan gender
+                bersifat opsional dan hanya tersimpan apabila kamu mengisinya pada
+                pengaturan profil.
               </p>
               <p>
-                Data aktivitas: pesan yang kamu kirim di Room Chat dan DM, saldo beserta
-                riwayat game dan trading simulator, serta data sesi login seperti alamat
-                IP, perangkat, dan kota perkiraan untuk keamanan akun.
+                Data aktivitas meliputi pesan yang kamu kirim di Room Chat dan DM, saldo
+                beserta riwayat game dan simulator trading, serta data sesi login seperti
+                alamat IP, perangkat, dan kota perkiraan untuk keamanan akun.
               </p>
             </>
           ),
         },
         {
-          heading: 'Untuk apa data itu dipakai',
+          heading: 'Tujuan penggunaan data',
           body: (
             <p>
-              Buat menjalankan layanan: bot mengenali akunmu, dashboard menampilkan
-              profil dan saldomu, chat menyampaikan pesanmu, dan sesi login dicatat supaya
-              kamu bisa melihat perangkat mana saja yang masuk dan mengeluarkan yang tidak
-              kamu kenal. Data tidak dipakai buat iklan dan tidak dijual ke pihak ketiga.
+              Data digunakan untuk menjalankan layanan: bot mengenali akunmu, dashboard
+              menampilkan profil dan saldo, chat menyampaikan pesan, dan sesi login dicatat
+              agar kamu dapat melihat perangkat yang masuk serta mengakhiri sesi yang tidak
+              kamu kenali. Data tidak digunakan untuk iklan dan tidak dijual kepada pihak
+              ketiga.
             </p>
           ),
         },
         {
-          heading: 'Yang dilihat pengguna lain',
+          heading: 'Data yang terlihat oleh pengguna lain',
           body: (
             <p>
               Profil publikmu menampilkan username, nama tampilan, bio, foto, dan banner.
-              Nomor WhatsApp dan tanggal lahir tidak ditampilkan ke publik. Umur dan
-              gender hanya tampil kalau kamu menyalakan sendiri pengaturannya, dan secara
-              bawaan keduanya mati.
+              Nomor WhatsApp dan tanggal lahir tidak ditampilkan kepada publik. Umur dan
+              gender hanya ditampilkan apabila kamu mengaktifkan pengaturannya. Secara
+              bawaan, keduanya tidak ditampilkan.
             </p>
           ),
         },
@@ -62,9 +64,9 @@ export default function PrivasiPage() {
           body: (
             <p>
               Foto yang kamu unggah disimpan di Cloudinary, layanan penyimpanan gambar
-              yang kami pakai, dan ditampilkan lewat alamat gambar publik supaya bisa
-              dimuat di profilmu. Jangan unggah foto yang tidak ingin kamu tampilkan ke
-              orang lain.
+              yang kami gunakan, dan ditampilkan melalui alamat gambar publik agar dapat
+              dimuat pada profilmu. Jangan mengunggah foto yang tidak ingin kamu tampilkan
+              kepada orang lain.
             </p>
           ),
         },
@@ -72,11 +74,11 @@ export default function PrivasiPage() {
           heading: 'Keamanan akun',
           body: (
             <p>
-              Password disimpan dalam bentuk hash, bukan teks asli, jadi tidak bisa dibaca
-              balik. Kode OTP berlaku singkat dan dibatasi percobaannya. Login dari
-              perangkat atau kota baru bisa memicu peringatan lewat WhatsApp ke nomormu.
-              Tetap saja, keamanan akunmu juga bergantung pada kamu: jangan bagikan
-              password dan kode OTP ke siapa pun.
+              Password disimpan dalam bentuk hash, bukan teks asli, sehingga tidak dapat
+              dibaca kembali. Kode OTP berlaku dalam waktu singkat dan jumlah percobaannya
+              dibatasi. Login dari perangkat atau kota baru dapat memicu peringatan melalui
+              WhatsApp ke nomormu. Keamanan akun juga bergantung pada kamu: jangan
+              membagikan password dan kode OTP kepada siapa pun.
             </p>
           ),
         },
@@ -84,9 +86,9 @@ export default function PrivasiPage() {
           heading: 'Cookie dan token sesi',
           body: (
             <p>
-              Setelah masuk, browsermu menyimpan token sesi supaya kamu tidak perlu login
-              berulang kali. Pilihan tema terang atau gelap juga disimpan di browser.
-              Asuma tidak memasang cookie iklan atau pelacak pihak ketiga.
+              Setelah masuk, browser kamu menyimpan token sesi agar kamu tidak perlu masuk
+              berulang kali. Pilihan tema terang atau gelap juga disimpan pada browser.
+              Asuma tidak menggunakan cookie iklan atau pelacak pihak ketiga.
             </p>
           ),
         },
@@ -94,11 +96,10 @@ export default function PrivasiPage() {
           heading: 'Mengubah dan menghapus data',
           body: (
             <p>
-              Profil, foto, dan pengaturan privasi bisa kamu ubah sendiri kapan saja di
-              pengaturan. Kalau ingin akun dan datamu dihapus, hubungi admin lewat
-              WhatsApp bisnis dari halaman Upgrade dan sebutkan username kamu. Permintaan
-              dari nomor yang terdaftar akan diproses, dan data akunmu dihapus dari
-              database.
+              Kamu dapat mengubah profil, foto, dan pengaturan privasi kapan saja melalui
+              pengaturan. Untuk menghapus akun dan data, hubungi admin melalui WhatsApp
+              bisnis dari halaman Upgrade dan sebutkan username kamu. Permintaan dari nomor
+              yang terdaftar akan diproses, dan data akun akan dihapus dari database.
             </p>
           ),
         },
@@ -106,8 +107,8 @@ export default function PrivasiPage() {
           heading: 'Perubahan kebijakan',
           body: (
             <p>
-              Kebijakan ini bisa berubah kalau cara Asuma menangani data berubah. Versi
-              terbaru selalu ada di halaman ini, lengkap dengan tanggal berlakunya.
+              Kebijakan ini dapat berubah apabila cara Asuma menangani data berubah. Versi
+              terbaru selalu tersedia pada halaman ini beserta tanggal berlakunya.
             </p>
           ),
         },

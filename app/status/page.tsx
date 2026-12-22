@@ -126,10 +126,10 @@ export default function StatusPage() {
 
   const getStatusLabel = (status: string) => {
     switch (status) {
-      case 'operational': return 'Operational';
-      case 'degraded': return 'Degraded';
-      case 'down': return 'Down';
-      case 'not_found': return 'Not Found';
+      case 'operational': return 'Beroperasi';
+      case 'degraded': return 'Terganggu';
+      case 'down': return 'Tidak Aktif';
+      case 'not_found': return 'Tidak Ditemukan';
       default: return status;
     }
   };
@@ -151,18 +151,18 @@ export default function StatusPage() {
         <div className="w-full max-w-2xl mx-auto relative z-10 flex flex-col items-center text-center gap-6">
           <Link href="/" className="self-start inline-flex items-center text-[var(--muted)] hover:text-[var(--text)] transition-colors font-medium">
             <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to Home
+            Kembali ke Beranda
           </Link>
 
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border bg-red-500/10 border-red-500/20 text-red-600 dark:text-red-400 text-sm font-medium">
             <XCircle className="w-4 h-4" />
-            Service Outage
+            Layanan Terganggu
           </div>
 
-          <h1 className="text-4xl font-extrabold tracking-tight">API Server Down</h1>
+          <h1 className="text-4xl font-extrabold tracking-tight">Server API Tidak Terjangkau</h1>
 
           <p className="text-[var(--muted)] max-w-md leading-relaxed">
-            Gagal terhubung ke <span className="font-mono">api.asuma.my.id</span>. Server mungkin lagi down, restart, atau tidak bisa dijangkau.
+            Tidak dapat terhubung ke <span className="font-mono">api.asuma.my.id</span>. Server mungkin sedang tidak aktif, dalam proses restart, atau tidak dapat dijangkau.
           </p>
 
           {error && (
@@ -177,11 +177,11 @@ export default function StatusPage() {
             className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#2563EB] text-white font-medium rounded-xl disabled:opacity-50"
           >
             <RefreshCw className={`w-4 h-4${isRefreshing ? 'animate-spin' : ''}`} />
-            {isRefreshing ? 'Checking...' : 'Retry'}
+            {isRefreshing ? 'Memeriksa...' : 'Coba Lagi'}
           </button>
 
           <p className="text-xs text-[var(--muted)]">
-            Last attempt: {lastUpdated.toLocaleString('id-ID')} · Auto-retry every 60 seconds
+            Percobaan terakhir: {lastUpdated.toLocaleString('id-ID')} · Pemeriksaan otomatis setiap 60 detik
           </p>
         </div>
       </div>
@@ -203,7 +203,7 @@ export default function StatusPage() {
         >
           <Link href="/" className="inline-flex items-center text-[var(--muted)] hover:text-[var(--text)] transition-colors mb-8 font-medium">
             <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to Home
+            Kembali ke Beranda
           </Link>
         </motion.div>
 
@@ -221,14 +221,14 @@ export default function StatusPage() {
               : 'bg-red-500/10 border-red-500/20 text-red-600 dark:text-red-400'
           }`}>
             {meta.overall === 'operational' ? <CheckCircle className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
-            {meta.overall === 'operational' ? 'All Systems Operational' : 
-             meta.overall === 'degraded' ? 'Partially Degraded' : 'Service Outage'}
+            {meta.overall === 'operational' ? 'Semua Layanan Beroperasi' : 
+             meta.overall === 'degraded' ? 'Sebagian Layanan Terganggu' : 'Layanan Terganggu'}
           </div>
           <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight bg-clip-text text-transparent">
-            Service Status
+            Status Layanan
           </h1>
           <p className="text-[var(--muted)] max-w-2xl mx-auto text-lg leading-relaxed">
-            Pantau status layanan Asuma Bot secara real-time
+            Kondisi layanan Asuma, diperbarui setiap 60 detik.
           </p>
         </motion.div>
 
@@ -240,7 +240,7 @@ export default function StatusPage() {
         >
           <div className="flex items-center gap-2 text-sm text-[var(--muted)]">
             <Clock className="w-4 h-4" />
-            Last updated: {lastUpdated.toLocaleString('id-ID')}
+            Terakhir diperbarui: {lastUpdated.toLocaleString('id-ID')}
           </div>
           <button
             onClick={fetchStatus}
@@ -248,7 +248,7 @@ export default function StatusPage() {
             className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--surface-hover)] text-[var(--muted)] hover:bg-[var(--surface-hover)] transition-colors text-sm font-medium disabled:opacity-50"
           >
             <RefreshCw className={`w-4 h-4${isRefreshing ? 'animate-spin' : ''}`} />
-            {isRefreshing ? 'Refreshing...' : 'Refresh'}
+            {isRefreshing ? 'Memperbarui...' : 'Perbarui'}
           </button>
         </motion.div>
 
@@ -260,15 +260,15 @@ export default function StatusPage() {
         >
           <div className="p-4 rounded-2xl bg-green-500/10 border border-green-500/20 text-center">
             <p className="text-2xl font-bold text-green-500">{meta.stats.operational}</p>
-            <p className="text-xs text-[var(--muted)]">Operational</p>
+            <p className="text-xs text-[var(--muted)]">Beroperasi</p>
           </div>
           <div className="p-4 rounded-2xl bg-yellow-500/10 border border-yellow-500/20 text-center">
             <p className="text-2xl font-bold text-yellow-500">{meta.stats.degraded}</p>
-            <p className="text-xs text-[var(--muted)]">Degraded</p>
+            <p className="text-xs text-[var(--muted)]">Terganggu</p>
           </div>
           <div className="p-4 rounded-2xl bg-red-500/10 border border-red-500/20 text-center">
             <p className="text-2xl font-bold text-red-500">{meta.stats.down}</p>
-            <p className="text-xs text-[var(--muted)]">Down</p>
+            <p className="text-xs text-[var(--muted)]">Tidak Aktif</p>
           </div>
         </motion.div>
 
@@ -280,7 +280,7 @@ export default function StatusPage() {
         >
           <h3 className="font-semibold mb-4 flex items-center gap-2">
             <Server className="w-4 h-4" />
-            System Resources
+            Sumber Daya Sistem
           </h3>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div>
@@ -289,10 +289,10 @@ export default function StatusPage() {
             </div>
             <div>
               <p className="text-xs text-[var(--muted)]">CPU</p>
-              <p className="font-mono text-sm">{system.cpu_cores} cores</p>
+              <p className="font-mono text-sm">{system.cpu_cores} inti</p>
             </div>
             <div>
-              <p className="text-xs text-[var(--muted)]">Memory</p>
+              <p className="text-xs text-[var(--muted)]">Memori</p>
               <p className="font-mono text-sm">{system.memory_used_gb}GB / {system.memory_total_gb}GB</p>
             </div>
             <div>
@@ -366,7 +366,7 @@ export default function StatusPage() {
           >
             <h3 className="font-semibold mb-4 flex items-center gap-2">
               <HardDrive className="w-4 h-4" />
-              Config Files
+              Berkas Konfigurasi
             </h3>
             <div className="space-y-2">
               {Object.entries(json_files).map(([name, data]) => (
@@ -392,10 +392,10 @@ export default function StatusPage() {
           className="mt-8 p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm text-center"
         >
           <p className="text-xs text-[var(--muted)]">
-            {meta.bot_name} · {meta.server_name} · Server uptime: {Math.floor(statusData.server_uptime / 3600)}h {(Math.floor(statusData.server_uptime / 60) % 60)}m
+            {meta.bot_name} · {meta.server_name} · Uptime server: {Math.floor(statusData.server_uptime / 3600)}h {(Math.floor(statusData.server_uptime / 60) % 60)}m
           </p>
           <p className="text-xs text-[var(--muted)] mt-1">
-            Auto-refresh every 60 seconds · {new Date(statusData.checked_at).toLocaleString('id-ID')}
+            Pembaruan otomatis setiap 60 detik · {new Date(statusData.checked_at).toLocaleString('id-ID')}
           </p>
         </motion.div>
       </div>

@@ -49,34 +49,34 @@ export default function TestimonialSection() {
         transition={{ duration: 0.6 }}
         className="text-center mb-12 sm:mb-16"
       >
-        <p className="text-xs font-bold uppercase tracking-widest text-[var(--accent-text)] mb-4">Testimoni</p>
+        <p className="text-xs font-bold uppercase tracking-widest text-[var(--accent-text)] mb-4">Contoh Penggunaan</p>
         <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-[var(--text)]">
-          Apa kata mereka tentang Asuma?
+          Asuma untuk kebutuhan yang berbeda
         </h2>
-        <p className="mt-4 sm:mt-5 text-base sm:text-lg text-[var(--muted)] max-w-lg mx-auto">Pengalaman nyata dari pengguna yang sudah merasakan manfaatnya.</p>
+        <p className="mt-4 sm:mt-5 text-base sm:text-lg text-[var(--muted)] max-w-lg mx-auto">Contoh cara fitur Asuma digunakan dalam aktivitas sehari-hari.</p>
       </motion.div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
         <TestimonialCard
           delay={0}
-          name="Rizky Pratama"
-          role="Admin Komunitas Gaming"
-          content="Asuma bikin ngurus grup jadi super gampang. Fitur anti-spam dan auto-welcome-nya mantap banget. Recommended!"
-          rating={5}
+          name="Admin Grup"
+          role="Moderasi grup"
+          content="Anti-spam dan antilink membantu admin menjaga grup tetap tertib tanpa memeriksa setiap pesan secara manual."
+          rating={0}
         />
         <TestimonialCard
           delay={0.1}
-          name="Sarah Amelia"
-          role="Content Creator"
-          content="Media downloader-nya cepet banget dan support banyak platform. Gak perlu buka-buka website lagi buat download konten."
-          rating={5}
+          name="Pembuat Konten"
+          role="Downloader media"
+          content="Kirim tautan media di chat dan terima berkasnya langsung, tanpa membuka situs unduhan terpisah."
+          rating={0}
         />
         <TestimonialCard
           delay={0.2}
-          name="Budi Santoso"
-          role="Pengguna Aktif"
-          content="AI assistant-nya beneran berguna. Bisa bantu jawab pertanyaan, translate, bahkan nulis caption. Worth it banget!"
-          rating={5}
+          name="Pengguna Asuma"
+          role="Chat dan dashboard"
+          content="Asisten AI, chat antar pengguna, dan dashboard terhubung ke satu akun untuk aktivitas harian."
+          rating={0}
         />
       </div>
     </section>

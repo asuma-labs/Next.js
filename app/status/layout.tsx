@@ -3,7 +3,7 @@ import { pageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Status Layanan',
-  description: 'Cek AsumaBot lagi online atau tidak, langsung dari servernya. Kalau bot lagi gangguan, halaman ini yang pertama jujur.',
+  description: 'Periksa kondisi layanan Asuma dan uptime server, diperbarui setiap 60 detik.',
   path: '/status',
 });
 

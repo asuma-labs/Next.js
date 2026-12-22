@@ -5,7 +5,7 @@ import { LegalPage } from '@/components/LegalPage';
 export const metadata: Metadata = pageMetadata({
   title: 'Syarat & Ketentuan',
   description:
-    'Syarat memakai AsumaBot: bot WhatsApp, dashboard, chat, dan trading simulator edukasi dengan saldo mainan yang tidak bisa dicairkan.',
+    'Syarat penggunaan AsumaBot, mencakup bot WhatsApp, dashboard, chat, dan simulator trading edukasi dengan saldo virtual yang tidak dapat dicairkan.',
   path: '/syarat',
 });
 
@@ -14,64 +14,66 @@ export default function SyaratPage() {
     <LegalPage
       title="Syarat &"
       accent="Ketentuan"
-      intro="Aturan main memakai Asuma. Ditulis sesingkat dan sejelas mungkin, tanpa bahasa yang muter-muter. Dengan memakai Asuma, kamu setuju sama aturan di halaman ini."
+      intro="Ketentuan penggunaan Asuma, ditulis ringkas dan jelas. Dengan menggunakan Asuma, kamu menyetujui ketentuan pada halaman ini."
       crossHref="/privasi"
       crossLabel="Kebijakan Privasi"
       sections={[
         {
-          heading: 'Asuma itu apa',
+          heading: 'Tentang Asuma',
           body: (
             <p>
-              Asuma adalah bot WhatsApp beserta dashboard webnya: ada profil, chat antar
-              pengguna, game, dan trading simulator. Fitur bisa berubah, ditambah, atau
-              dihentikan kalau memang sudah tidak masuk akal dipertahankan.
+              Asuma adalah bot WhatsApp dengan dashboard web yang mencakup profil, chat
+              antar pengguna, game, dan simulator trading. Fitur dapat berubah, ditambah,
+              atau dihentikan apabila tidak lagi layak dipertahankan.
             </p>
           ),
         },
         {
-          heading: 'Akun kamu, tanggung jawab kamu',
+          heading: 'Akun dan tanggung jawab pengguna',
           body: (
             <>
               <p>
-                Satu akun terikat ke satu nomor WhatsApp. Jaga password dan kode OTP kamu,
-                jangan dibagikan ke siapa pun, termasuk yang mengaku admin. Admin Asuma
-                tidak akan pernah minta password atau kode OTP kamu.
+                Setiap akun terhubung ke satu nomor WhatsApp. Jaga password dan kode OTP
+                kamu, dan jangan membagikannya kepada siapa pun, termasuk pihak yang mengaku
+                sebagai admin. Admin Asuma tidak akan pernah meminta password atau kode OTP
+                kamu.
               </p>
               <p>
-                Semua aktivitas dari akunmu dianggap perbuatanmu. Kalau merasa akunmu
-                dipakai orang lain, ganti password lewat Pengaturan Keamanan dan keluarkan
-                sesi yang tidak kamu kenal.
+                Seluruh aktivitas pada akunmu dianggap sebagai tindakanmu. Jika kamu menduga
+                akunmu digunakan pihak lain, segera ubah password melalui Pengaturan
+                Keamanan dan akhiri sesi yang tidak kamu kenali.
               </p>
             </>
           ),
         },
         {
-          heading: 'Yang tidak boleh dilakukan',
+          heading: 'Larangan penggunaan',
           body: (
             <p>
-              Spam, menipu, mengancam, atau mengganggu pengguna lain. Memakai bot untuk
-              mengirim pesan massal yang tidak diminta, mencoba membobol akun orang,
-              mengeksploitasi bug untuk menggandakan saldo, atau membebani server dengan
-              sengaja sampai layanan terganggu. Melanggar aturan ini bisa membuat akunmu
-              dibatasi atau diblokir, tanpa perlu peringatan dulu kalau pelanggarannya
-              berat.
+              Pengguna dilarang melakukan spam, penipuan, ancaman, atau gangguan terhadap
+              pengguna lain. Bot tidak boleh digunakan untuk mengirim pesan massal tanpa
+              izin, mengakses akun pihak lain tanpa hak, mengeksploitasi bug untuk
+              menggandakan saldo, atau membebani server secara sengaja hingga mengganggu
+              layanan. Pelanggaran dapat berakibat pembatasan atau pemblokiran akun. Pada
+              pelanggaran berat, tindakan tersebut dapat dilakukan tanpa peringatan
+              terlebih dahulu.
             </p>
           ),
         },
         {
-          heading: 'Trading di Asuma cuma simulator',
+          heading: 'Simulator trading',
           body: (
             <>
               <p>
-                Trading Asuma adalah simulator edukasi buat belajar cara kerja order book,
-                order limit dan market, dan fee. Saldo dan aset di dalamnya saldo mainan.
-                Tidak bisa ditukar, dicairkan, atau ditarik jadi uang asli, dan harganya
-                tidak punya nilai di luar Asuma.
+                Trading Asuma adalah simulator edukasi untuk mempelajari cara kerja order
+                book, order limit dan market, serta fee. Saldo dan aset di dalamnya bersifat
+                virtual. Keduanya tidak dapat ditukar, dicairkan, atau ditarik menjadi uang
+                asli, dan tidak memiliki nilai di luar Asuma.
               </p>
               <p>
-                Ini bukan bursa, bukan layanan investasi, dan bukan ajakan menaruh uang.
-                Menang atau kalah di simulator tidak menjanjikan hasil apa pun di trading
-                sungguhan.
+                Asuma bukan bursa atau layanan investasi, dan tidak mengajak pengguna
+                menempatkan dana. Hasil pada simulator tidak menjanjikan hasil apa pun pada
+                trading sungguhan.
               </p>
             </>
           ),
@@ -80,10 +82,9 @@ export default function SyaratPage() {
           heading: 'Saldo Asuma tidak dijual',
           body: (
             <p>
-              Saldo Asuma didapat dari main game, daily claim, dan hasil trading simulator.
-              Saldo tidak dijual, tidak bisa dibeli pakai uang asli, dan tidak bisa
-              dicairkan. Kalau ada yang menawarkan jual beli saldo atas nama Asuma, itu
-              bukan dari kami.
+              Saldo Asuma diperoleh dari game, daily claim, dan hasil simulator trading.
+              Saldo tidak dijual, tidak dapat dibeli dengan uang asli, dan tidak dapat
+              dicairkan. Penawaran jual beli saldo atas nama Asuma bukan berasal dari kami.
             </p>
           ),
         },
@@ -91,32 +92,33 @@ export default function SyaratPage() {
           heading: 'VIP dan sewa bot',
           body: (
             <p>
-              Yang dijual hanya VIP Premium dan sewa bot. Pembayaran masih manual lewat
-              WhatsApp admin dari halaman Upgrade, dan fitur diaktifkan setelah admin
-              mengonfirmasi pembayaranmu. Simpan bukti bayarnya. Kalau ada kendala soal
-              aktivasi, hubungi admin yang sama dengan bukti itu.
+              Layanan berbayar hanya mencakup VIP Premium dan sewa bot. Pembayaran
+              dilakukan secara manual melalui WhatsApp admin dari halaman Upgrade. Fitur
+              diaktifkan setelah admin mengonfirmasi pembayaran. Simpan bukti pembayaran
+              kamu. Jika terdapat kendala aktivasi, hubungi admin yang sama dan sertakan
+              bukti tersebut.
             </p>
           ),
         },
         {
-          heading: 'Layanan bisa terganggu',
+          heading: 'Ketersediaan layanan',
           body: (
             <p>
-              Asuma berjalan di server sewaan dan bergantung pada WhatsApp. Kadang ada
-              gangguan, perawatan, atau nomor bot bermasalah, dan layanan bisa berhenti
-              sementara tanpa pemberitahuan sebelumnya. Kami berusaha menghidupkannya lagi
-              secepat yang bisa, tapi tidak menjanjikan layanan selalu online.
+              Asuma berjalan pada server sewaan dan bergantung pada WhatsApp. Gangguan,
+              perawatan, atau masalah pada nomor bot dapat menyebabkan layanan berhenti
+              sementara tanpa pemberitahuan sebelumnya. Kami berupaya memulihkan layanan
+              secepat mungkin, tetapi tidak menjamin layanan selalu tersedia.
             </p>
           ),
         },
         {
-          heading: 'Perubahan aturan',
+          heading: 'Perubahan ketentuan',
           body: (
             <p>
-              Syarat ini bisa berubah mengikuti perkembangan layanan. Versi terbaru selalu
-              ada di halaman ini, lengkap dengan tanggal berlakunya. Kalau kamu tetap
-              memakai Asuma setelah perubahan berlaku, artinya kamu setuju dengan versi
-              barunya.
+              Ketentuan ini dapat berubah mengikuti perkembangan layanan. Versi terbaru
+              selalu tersedia pada halaman ini beserta tanggal berlakunya. Dengan tetap
+              menggunakan Asuma setelah perubahan berlaku, kamu dianggap menyetujui versi
+              terbaru.
             </p>
           ),
         },

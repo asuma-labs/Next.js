@@ -72,7 +72,7 @@ export default function DownloaderPage() {
     setDownloadStep('analyzing');
     setProgressVal(0);
 
-    let title = 'Media dari link kamu';
+    let title = 'Media dari tautan';
     let size = '12.5 MB';
     if (detectedEngine === 'youtube') {
       title = 'Asuma - Tutorial Next.js.mp4';
@@ -159,8 +159,8 @@ export default function DownloaderPage() {
           Pengunduh
         </h1>
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--muted)]">
-          Tempel link dari YouTube, TikTok, Instagram, atau Facebook, lalu pilih
-          formatnya. Alur di halaman ini masih simulasi, jadi file-nya belum
+          Tempel tautan dari YouTube, TikTok, Instagram, atau Facebook, lalu pilih
+          formatnya. Alur di halaman ini masih simulasi, sehingga berkas belum
           benar-benar diunduh.
         </p>
       </motion.div>
@@ -175,10 +175,10 @@ export default function DownloaderPage() {
           <div className={card}>
             <h2 className={`${display} flex items-center gap-2 text-lg font-bold text-[var(--text)]`}>
               <Link2 className="h-5 w-5 text-[var(--accent-text)]" />
-              Unduh dari link
+              Unduh dari tautan
             </h2>
             <p className="mb-6 mt-1.5 text-sm leading-relaxed text-[var(--muted)]">
-              Tempel link-nya, pilih mau video atau audio, lalu mulai.
+              Pilih format video atau audio, lalu mulai proses simulasi.
             </p>
 
             <AnimatePresence mode="wait">
@@ -193,14 +193,14 @@ export default function DownloaderPage() {
                 >
                   <div className="space-y-2">
                     <label htmlFor="downloader-url" className="block text-sm font-semibold text-[var(--text)]">
-                      Link media
+                      Tautan media
                     </label>
                     <div className="relative">
                       <input
                         id="downloader-url"
                         type="url"
                         required
-                        placeholder="Tempel link, misalnya https://www.youtube.com/watch?v=..."
+                        placeholder="Tempel tautan, misalnya https://www.youtube.com/watch?v=..."
                         value={inputUrl}
                         onChange={handleUrlChange}
                         className="h-12 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] pl-12 pr-4 text-sm text-[var(--text)] outline-none transition-colors placeholder:text-[var(--muted)] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]"
@@ -236,7 +236,7 @@ export default function DownloaderPage() {
                         <span>
                           <span className="block text-sm font-bold">Video MP4</span>
                           <span className={`block text-xs ${selectedFormat === 'mp4' ? 'text-white/80' : 'text-[var(--muted)]'}`}>
-                            Kualitasnya ngikutin sumbernya.
+                            Kualitas mengikuti sumber.
                           </span>
                         </span>
                       </button>
@@ -277,9 +277,9 @@ export default function DownloaderPage() {
                     <div className="flex flex-col items-center space-y-4 py-6">
                       <Loader2 className="h-10 w-10 animate-spin text-[var(--accent-text)]" />
                       <div className="space-y-1">
-                        <p className="font-bold text-[var(--text)]">Menganalisis link...</p>
+                        <p className="font-bold text-[var(--text)]">Menganalisis tautan...</p>
                         <p className="text-xs leading-relaxed text-[var(--muted)]">
-                          Ini simulasi, jadi nggak ada permintaan beneran ke platformnya.
+                          Simulasi ini tidak mengirim permintaan ke platform sumber.
                         </p>
                       </div>
                     </div>
@@ -319,7 +319,7 @@ export default function DownloaderPage() {
                           Mengubah ke format <span className={mono}>.{selectedFormat}</span>...
                         </p>
                         <p className="text-xs leading-relaxed text-[var(--muted)]">
-                          Sebentar, lagi disiapkan (simulasi).
+                          Menyiapkan berkas (simulasi).
                         </p>
                       </div>
                     </div>
@@ -346,11 +346,11 @@ export default function DownloaderPage() {
                         <button
                           type="button"
                           onClick={() => {
-                            alert('Ini masih simulasi, jadi belum ada file yang benar-benar tersimpan.');
+                            alert('Fitur ini masih simulasi. Belum ada berkas yang tersimpan.');
                           }}
                           className={`flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8] ${focusRing}`}
                         >
-                          Simpan file <Download className="h-4 w-4" />
+                          Simpan berkas <Download className="h-4 w-4" />
                         </button>
                         <button
                           type="button"
@@ -384,7 +384,7 @@ export default function DownloaderPage() {
               <div className="rounded-xl border border-dashed border-[var(--border)] bg-[var(--bg)] p-6 text-center">
                 <p className="text-sm font-semibold text-[var(--text)]">Belum ada riwayat</p>
                 <p className="mt-1 text-xs leading-relaxed text-[var(--muted)]">
-                  Hasil unduhan kamu bakal muncul di sini.
+                  Hasil unduhan akan muncul di sini.
                 </p>
               </div>
             ) : (
@@ -426,8 +426,8 @@ export default function DownloaderPage() {
             <div className="mt-auto space-y-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4 text-xs leading-relaxed text-[var(--muted)]">
               <p className="font-bold text-[var(--text)]">Catatan</p>
               <p>
-                Riwayat dan proses di halaman ini masih data contoh. Belum ada file
-                yang disimpan atau diunduh beneran dari sini.
+                Riwayat dan proses di halaman ini masih berupa data contoh. Belum ada
+                berkas yang disimpan atau diunduh melalui halaman ini.
               </p>
             </div>
           </div>

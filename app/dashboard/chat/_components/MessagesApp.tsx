@@ -758,7 +758,7 @@ export default function MessagesApp() {
       });
       if (!res?.success) throw new Error(res?.message || res?.error || 'Gagal melaporkan pesan.');
       setReportedRoomIds((prev) => new Set(prev).add(id));
-      setNotice('Laporan masuk.');
+      setNotice('Laporan terkirim.');
     } catch (error) {
       fail(error, 'Gagal melaporkan pesan.');
     }
@@ -917,7 +917,7 @@ export default function MessagesApp() {
       });
       if (!res?.success) throw new Error(res?.message || res?.error || 'Gagal melaporkan pesan.');
       setReportedDmIds((prev) => new Set(prev).add(id));
-      setNotice('Laporan masuk.');
+      setNotice('Laporan terkirim.');
     } catch (error) {
       fail(error, 'Gagal melaporkan pesan.');
     }
@@ -1140,7 +1140,7 @@ export default function MessagesApp() {
             </div>
           ) : filteredConvs.length === 0 ? (
             <p className="px-4 py-8 text-center text-sm text-[var(--muted)]">
-              {q ? 'Nggak ketemu.' : 'Belum ada DM. Pencet + buat mulai.'}
+              {q ? 'Tidak ditemukan.' : 'Belum ada percakapan. Tekan + untuk memulai.'}
             </p>
           ) : (
             <ul>
@@ -1316,7 +1316,7 @@ export default function MessagesApp() {
                         <p className="text-xs text-[var(--muted)]">
                           {blocked
                             ? `Buka blokir @${peer.username}?`
-                            : `Blokir @${peer.username}? Dia nggak bisa kirim pesan lagi.`}
+                            : `Blokir @${peer.username}? Pengguna ini tidak dapat mengirim pesan lagi.`}
                         </p>
                         <div className="mt-2 flex gap-2">
                           <button
@@ -1356,8 +1356,8 @@ export default function MessagesApp() {
         {!isRoom && threadState === 'request_in' && peer && (
           <div className="mx-3 mt-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 md:mx-4">
             <p className="text-sm text-[var(--text)]">
-              <span className="font-semibold">{peer.displayName || peer.username}</span> mau
-              ngobrol sama kamu.
+              <span className="font-semibold">{peer.displayName || peer.username}</span> ingin
+              memulai percakapan.
             </p>
             <div className="mt-2 flex gap-2">
               <button
@@ -1381,7 +1381,7 @@ export default function MessagesApp() {
         )}
         {!isRoom && threadState === 'request_out' && peer && (
           <p role="status" className="mx-3 mt-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--muted)] md:mx-4">
-            Menunggu diterima <span className="font-semibold text-[var(--text)]">@{peer.username}</span>.
+            Menunggu persetujuan <span className="font-semibold text-[var(--text)]">@{peer.username}</span>.
           </p>
         )}
         {!isRoom && blocked && peer && (
@@ -1680,14 +1680,14 @@ export default function MessagesApp() {
                 placeholder={
                   isRoom
                     ? roomSlowMs > 0
-                      ? `Sabar, ${Math.ceil(roomSlowMs / 1000)} detik lagi…`
+                      ? `Tunggu ${Math.ceil(roomSlowMs / 1000)} detik…`
                       : 'Pesan'
                     : blocked
-                      ? 'Pengguna ini kamu blokir'
+                      ? 'Pengguna ini telah Anda blokir'
                       : threadState === 'request_out' && mineDmCount >= 1
-                        ? 'Menunggu diterima…'
+                        ? 'Menunggu persetujuan…'
                         : dmSlowMs > 0
-                          ? `Sabar, ${Math.ceil(dmSlowMs / 1000)} detik lagi…`
+                          ? `Tunggu ${Math.ceil(dmSlowMs / 1000)} detik…`
                           : 'Pesan'
                 }
                 className="max-h-28 min-h-9 min-w-0 flex-1 resize-y bg-transparent py-1.5 text-sm text-[var(--text)] outline-none placeholder:text-[var(--muted)] disabled:opacity-60"
@@ -1718,7 +1718,7 @@ export default function MessagesApp() {
           </form>
           {!connected && (
             <p className="mt-2 text-xs text-[var(--muted)]" role="status">
-              Koneksi real-time lagi putus, pesan tetap bisa dikirim lewat jalur biasa.
+              Koneksi real-time terputus. Pesan tetap dapat dikirim melalui jalur biasa.
             </p>
           )}
         </div>

@@ -17,7 +17,7 @@ const ENDPOINTS = [
   {
     method: 'GET',
     path: '/api/status',
-    desc: 'Status sistem dan uptime server. Publik, tanpa token.',
+    desc: 'Status sistem dan uptime server. Terbuka untuk publik, tanpa token.',
   },
 ];
 
@@ -49,7 +49,7 @@ export default function DeveloperPage() {
       <PageHeader
         label="Developer"
         title="API Asuma"
-        desc="API publik Asuma saat ini memang terbatas. Yang dibuka buat umum cuma status sistem, endpoint akun nggak didokumentasikan publik."
+        desc="API publik Asuma saat ini terbatas pada status sistem. Endpoint akun tidak didokumentasikan untuk publik."
       />
 
       <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
@@ -73,10 +73,10 @@ export default function DeveloperPage() {
             >
               <Activity className="h-4 w-4" aria-hidden="true" />
               {status === 'loading'
-                ? 'Mengecek status'
+                ? 'Memeriksa status'
                 : status === 'operational'
-                  ? 'API operational'
-                  : 'API lagi nggak menjawab'}
+                  ? 'API Beroperasi'
+                  : 'API Tidak Menjawab'}
             </span>
             <button
               type="button"
@@ -95,7 +95,7 @@ export default function DeveloperPage() {
 
       <section aria-labelledby="endpoint" className="mt-8">
         <h2 id="endpoint" className={`${heading} text-xl text-[var(--text)]`}>
-          Yang dibuka publik
+          Endpoint Publik
         </h2>
         <div className="mt-4 divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--surface)] px-6">
           {ENDPOINTS.map((endpoint) => (
@@ -113,9 +113,8 @@ export default function DeveloperPage() {
           ))}
         </div>
         <p className="mt-4 text-sm leading-relaxed text-[var(--muted)]">
-          Belum ada API key atau akses developer buat pihak luar. Kalau nanti
-          dibuka, dokumentasinya bakal nongol di halaman ini, bukan lewat
-          endpoint internal website.
+          Akses API key untuk pihak luar belum tersedia. Jika dibuka,
+          dokumentasinya akan diterbitkan di halaman ini.
         </p>
       </section>
 
@@ -132,7 +131,7 @@ export default function DeveloperPage() {
             <ArrowUpRight className="h-4 w-4 text-[var(--muted)]" aria-hidden="true" />
           </span>
           <span className="mt-1 block text-sm text-[var(--muted)]">
-            Kode dan proyek lain yang lagi dikerjain.
+            Repositori publik Asuma di GitHub.
           </span>
         </a>
         <Link
@@ -145,7 +144,7 @@ export default function DeveloperPage() {
             <ArrowUpRight className="h-4 w-4 text-[var(--muted)]" aria-hidden="true" />
           </span>
           <span className="mt-1 block text-sm text-[var(--muted)]">
-            Uptime dan kondisi server, apa adanya.
+            Kondisi layanan dan uptime server.
           </span>
         </Link>
       </section>

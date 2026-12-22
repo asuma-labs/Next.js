@@ -72,7 +72,7 @@ export default function ContactPage() {
       href: 'https://wa.me/message/WMS27AAA5BQHL1',
       color: 'text-green-500',
       bg: 'bg-green-500/10 border-green-500/20',
-      description: 'Chat langsung dengan tim kami',
+      description: 'Hubungi Asuma melalui WhatsApp Business',
     },
     {
       icon: Phone,
@@ -81,7 +81,7 @@ export default function ContactPage() {
       href: 'https://wa.me/447920601019',
       color: 'text-emerald-500',
       bg: 'bg-emerald-500/10 border-emerald-500/20',
-      description: 'Hubungi via nomor ini',
+      description: 'Hubungi Asuma melalui nomor WhatsApp',
     },
     {
       icon: Mail,
@@ -90,7 +90,7 @@ export default function ContactPage() {
       href: 'mailto:support@asuma.my.id',
       color: 'text-[var(--accent-text)]',
       bg: 'bg-[#2563EB]/10 border-[#2563EB]',
-      description: 'Email untuk pertanyaan serius',
+      description: 'Untuk pertanyaan dan laporan resmi',
     },
     {
       icon: Github,
@@ -99,7 +99,7 @@ export default function ContactPage() {
       href: 'https://github.com/asuma-labs',
       color: 'text-[var(--muted)]',
       bg: 'bg-[var(--surface-hover)] border-[var(--border)]',
-      description: 'Lihat source code & kontribusi',
+      description: 'Repositori publik Asuma di GitHub',
     },
   ];
 
@@ -116,7 +116,7 @@ export default function ContactPage() {
         >
           <Link href="/" className="inline-flex items-center text-[var(--muted)] hover:text-[var(--text)] transition-colors mb-8 font-medium">
             <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to Home
+            Kembali ke Beranda
           </Link>
         </motion.div>
 
@@ -127,10 +127,10 @@ export default function ContactPage() {
           className="text-center space-y-4 mb-12"
         >
           <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight bg-clip-text text-transparent">
-            Contact Us
+            Hubungi Asuma
           </h1>
           <p className="text-[var(--muted)] max-w-2xl mx-auto text-lg leading-relaxed">
-            Punya pertanyaan, saran, atau laporan masalah? Hubungi kami melalui salah satu channel di bawah ini.
+            Pertanyaan, saran, atau laporan masalah dapat disampaikan melalui kanal berikut.
           </p>
         </motion.div>
 
@@ -146,7 +146,7 @@ export default function ContactPage() {
                 <Phone className="w-6 h-6 text-green-500" />
               </div>
               <div className="text-left">
-                <p className="text-sm font-medium text-[var(--muted)]">Hubungi Langsung</p>
+                <p className="text-sm font-medium text-[var(--muted)]">WhatsApp Asuma</p>
                 <a 
                   href="https://wa.me/447920601019" 
                   target="_blank" 
@@ -161,7 +161,7 @@ export default function ContactPage() {
             <div className="hidden sm:block w-px h-10 bg-[var(--surface-hover)]" />
             <div className="flex items-center gap-2 text-sm text-[var(--muted)]">
               <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-              <span>Fast Response · <span className="font-medium">Chat Now</span></span>
+              <span>WhatsApp Business · <span className="font-medium">Mulai Chat</span></span>
             </div>
           </div>
         </motion.div>
@@ -210,13 +210,13 @@ export default function ContactPage() {
               <Clock className="w-5 h-5 text-[var(--accent-text)]" />
             </div>
             <div>
-              <p className="text-sm font-medium text-[var(--text)]">Jam Operasional</p>
-              <p className="text-xs text-[var(--muted)]">Senin - Jumat, 09:00 - 21:00 WIB</p>
+              <p className="text-sm font-medium text-[var(--text)]">Kanal Kontak</p>
+              <p className="text-xs text-[var(--muted)]">Pilih kanal yang paling sesuai dengan kebutuhan Anda.</p>
             </div>
           </div>
           <div className="flex items-center gap-2 text-sm">
             <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-            <span className="text-[var(--muted)]">Fast Response</span>
+            <span className="text-[var(--muted)]">WhatsApp dan email</span>
           </div>
         </motion.div>
 
@@ -234,7 +234,7 @@ export default function ContactPage() {
           {isSuccess && (
             <div className="mb-6 p-4 rounded-xl bg-green-500/10 border border-green-500/20 text-green-600 dark:text-green-400 flex items-center gap-3">
               <CheckCircle className="w-5 h-5 shrink-0" />
-              <span>Pesan berhasil dikirim! Kami akan merespon secepatnya.</span>
+              <span>Pesan berhasil dikirim. Terima kasih, pesan Anda sudah kami terima.</span>
             </div>
           )}
 
@@ -299,7 +299,7 @@ export default function ContactPage() {
                 />
               </div>
               <p className="text-xs text-[var(--muted)] mt-1.5">
-                📱 Isi jika ingin dihubungi via WhatsApp untuk respons lebih cepat
+                Isi jika Anda ingin dihubungi kembali melalui WhatsApp.
               </p>
             </div>
 
@@ -349,7 +349,7 @@ export default function ContactPage() {
               ) : isSuccess ? (
                 <>
                   <CheckCircle className="w-5 h-5" />
-                  Terkirim!
+                  Terkirim
                 </>
               ) : (
                 <>
@@ -361,7 +361,7 @@ export default function ContactPage() {
           </form>
 
           <p className="text-xs text-[var(--muted)] mt-4">
-            Kami akan merespon pesan Anda dalam 1x24 jam.
+            Pesan Anda akan diteruskan kepada admin Asuma.
           </p>
         </motion.div>
       </div>

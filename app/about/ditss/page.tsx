@@ -36,7 +36,7 @@ export default function AboutDitssPage() {
         >
           <Link href="/about" className="inline-flex items-center text-[var(--muted)] hover:text-[var(--text)] transition-colors mb-8 mt-8 font-medium">
             <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to About
+            Kembali ke Tentang
           </Link>
         </motion.div>
 
@@ -51,29 +51,29 @@ export default function AboutDitssPage() {
               <User className="w-8 h-8" />
             </div>
             <div>
-              <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight bg-clip-text text-transparent">Tentang Ditss</h1>
-              <p className="text-[var(--muted)] text-lg font-medium">Developer Asuma</p>
+              <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight bg-clip-text text-transparent">Founder: Ditss</h1>
+              <p className="text-[var(--muted)] text-lg font-medium">Founder Asuma</p>
             </div>
           </motion.div>
 
           <motion.div variants={itemVariants} className="prose prose-zinc prose-invert max-w-none">
             <div className="space-y-6 text-[var(--muted)] leading-relaxed text-lg">
               <p>
-                Halo! Saya <strong>Ditss (Aditia)</strong>, seorang developer yang memiliki passion dalam membangun solusi digital yang praktis, efisien, dan bermanfaat bagi banyak orang.
+                <strong>Ditss (Aditia)</strong> adalah founder Asuma, dengan fokus pada pengembangan produk digital yang praktis dan bermanfaat.
               </p>
               
               <div className="p-6 rounded-3xl bg-[var(--surface)] border border-[var(--border)] shadow-sm">
                 <p className="m-0">
-                  Saya berfokus pada pengembangan WhatsApp Bot, backend API, dan aplikasi web modern menggunakan teknologi seperti Node.js, Next.js, dan berbagai teknologi JavaScript lainnya.
+                  Fokus pengembangannya mencakup bot WhatsApp, backend API, dan aplikasi web dengan Node.js, Next.js, dan teknologi JavaScript lainnya.
                 </p>
               </div>
 
               <p>
-                Saya adalah pengembang di balik <strong>Asuma</strong>, sebuah bot WhatsApp yang dirancang untuk membantu pengguna dalam mengelola grup, mencari informasi dengan cepat, mengotomatisasi berbagai aktivitas, hingga menyediakan hiburan melalui fitur-fitur interaktif.
+                Sebagai founder, Ditss memimpin pengembangan <strong>Asuma</strong>, platform bot WhatsApp dan web untuk moderasi grup, downloader media, game, chat antar pengguna, dashboard, dan simulator trading.
               </p>
 
               <blockquote className="border-l-4 border-[#2563EB] pl-4 py-2 italic text-[var(--muted)]">
-                &quot;Saya percaya bahwa teknologi seharusnya mampu mempermudah pekerjaan sehari-hari dan memberikan pengalaman yang nyaman bagi penggunanya.&quot;
+                &quot;Teknologi yang baik bekerja dengan sederhana dan memberi manfaat yang jelas bagi penggunanya.&quot;
               </blockquote>
             </div>
           </motion.div>

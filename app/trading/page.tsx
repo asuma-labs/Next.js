@@ -431,7 +431,7 @@ export default function TradingPage() {
                 if (tradeTimeoutRef.current) {
                     clearTradeTimeout();
                     setIsTrading(false);
-                    showMessage('Koneksi terputus, order belum tentu terkirim. Cek order terbuka dulu sebelum coba lagi.', 'error', 6000);
+                    showMessage('Koneksi terputus, order belum tentu terkirim. Periksa order terbuka sebelum mencoba lagi.', 'error', 6000);
                 }
                 setCancellingIds(new Set());
                 scheduleReconnect();
@@ -906,16 +906,16 @@ export default function TradingPage() {
         if (tradeAmount !== '' && !(amountNum > 0)) return 'Jumlah harus lebih dari 0.';
         if (orderType === 'limit' && limitPrice !== '' && !(parseFloat(limitPrice) > 0)) return 'Harga limit harus lebih dari 0.';
         if (amountNum > 0 && !isBuying && amountNum > holding) {
-            return `Aset nggak cukup. Kamu punya ${holding} ASUMA, mau jual ${amountNum}.`;
+            return `Aset tidak cukup. Tersedia ${holding} ASUMA, sedangkan jumlah jual ${amountNum}.`;
         }
         if (amountNum > 0 && estimatePrice > 0 && isBuying && balance !== null && buyNeeded > balance) {
-            return `Saldo nggak cukup. Butuh sekitar Rp ${Math.ceil(buyNeeded).toLocaleString('id-ID')} termasuk fee, saldo bebas kamu Rp ${formatRupiah(balance)}.`;
+            return `Saldo tidak cukup. Dibutuhkan sekitar Rp ${Math.ceil(buyNeeded).toLocaleString('id-ID')} termasuk biaya, sedangkan saldo bebas saat ini Rp ${formatRupiah(balance)}.`;
         }
         // Market nggak diblokir cuma karena belum pernah ada trade
         // (lastPrice 0): yang penting ada lawan di order book atau harga
         // acuan buat likuiditas sistem. Dua-duanya kosong baru ditahan.
         if (amountNum > 0 && orderType === 'market' && !(marketReferencePrice > 0)) {
-            return 'Belum ada lawan di order book dan harga acuan belum termuat, order market belum bisa jalan. Pakai order limit dulu ya.';
+            return 'Belum ada lawan di order book dan harga acuan belum termuat, sehingga order market belum dapat diproses. Silakan gunakan order limit.';
         }
         return null;
     }, [tradeAmount, amountNum, orderType, limitPrice, estimatePrice, isBuying, balance, buyNeeded, holding, marketReferencePrice]);
@@ -923,7 +923,7 @@ export default function TradingPage() {
     const handlePercentClick = (pct: number) => {
         if (isBuying) {
             if (balance === null || !(estimatePrice > 0)) {
-                showMessage('Harga acuan belum ada, isi harga limit dulu ya.', 'error');
+                showMessage('Harga acuan belum tersedia. Silakan isi harga limit.', 'error');
                 return;
             }
             // Sisakan ruang buat fee 0,1% biar 100% nggak langsung ditolak.
@@ -936,7 +936,7 @@ export default function TradingPage() {
 
     const handleTrade = () => {
         if (isGuest) {
-            showMessage('Login dulu buat ikut latihan trading.', 'error');
+            showMessage('Silakan masuk untuk mengikuti latihan trading.', 'error');
             return;
         }
         if (!(amountNum > 0)) {
@@ -953,7 +953,7 @@ export default function TradingPage() {
         }
         const ws = wsRef.current;
         if (!ws || ws.readyState !== WebSocket.OPEN || !connected) {
-            showMessage('Koneksi lagi nggak nyambung, order belum terkirim.', 'error');
+            showMessage('Koneksi terputus, order belum terkirim.', 'error');
             return;
         }
         try {
@@ -977,14 +977,14 @@ export default function TradingPage() {
         tradeTimeoutRef.current = setTimeout(() => {
             tradeTimeoutRef.current = null;
             setIsTrading(false);
-            showMessage('Server belum membalas. Cek order terbuka dulu sebelum coba lagi, biar nggak dobel.', 'error', 6000);
+            showMessage('Server belum membalas. Periksa order terbuka sebelum mencoba lagi untuk menghindari order ganda.', 'error', 6000);
         }, 15000);
     };
 
     const cancelOrder = (order: OpenOrder) => {
         const ws = wsRef.current;
         if (!ws || ws.readyState !== WebSocket.OPEN || !connected) {
-            showMessage('Koneksi lagi nggak nyambung, pembatalan belum terkirim.', 'error');
+            showMessage('Koneksi terputus, pembatalan belum terkirim.', 'error');
             return;
         }
         try {
@@ -999,7 +999,7 @@ export default function TradingPage() {
         cancelTimeoutRef.current = setTimeout(() => {
             cancelTimeoutRef.current = null;
             setCancellingIds(new Set());
-            showMessage('Server belum membalas pembatalan. Cek lagi sebentar.', 'error', 6000);
+            showMessage('Server belum membalas pembatalan. Silakan periksa kembali sesaat lagi.', 'error', 6000);
         }, 15000);
     };
 
@@ -1111,10 +1111,10 @@ export default function TradingPage() {
                 <div className="flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
                     <GraduationCap className="w-5 h-5 shrink-0 text-[var(--accent-text)] mt-0.5" />
                     <p className="text-sm text-[var(--muted)]">
-                        <span className="font-semibold text-[var(--text)]">Ini simulator buat belajar trading.</span>{' '}
-                        Saldo dan asetnya mainan, nggak pakai uang asli, dan ini bukan bursa atau layanan
-                        investasi sungguhan. Nggak ada janji untung di sini, yang ada cuma tempat latihan
-                        biar paham cara order bekerja.
+                        <span className="font-semibold text-[var(--text)]">Simulator edukasi trading.</span>{' '}
+                        Saldo dan aset bersifat simulasi, bukan uang asli. Asuma bukan bursa atau layanan
+                        investasi dan tidak menjanjikan keuntungan. Gunakan halaman ini untuk memahami
+                        cara kerja order.
                     </p>
                 </div>
 
@@ -1123,11 +1123,11 @@ export default function TradingPage() {
                         <p className="flex items-center gap-2 text-sm text-[var(--text)]">
                             <AlertTriangle className="w-4 h-4 shrink-0 text-amber-500" />
                             {everConnected
-                                ? 'Koneksi ke server putus. Angka yang tampil adalah data terakhir, order belum bisa dikirim.'
-                                : 'Server trading lagi nggak nyambung, jadi belum ada data yang bisa ditampilkan.'}
+                                ? 'Koneksi ke server terputus. Angka yang tampil adalah data terakhir, dan order belum dapat dikirim.'
+                                : 'Server trading belum terhubung. Data belum dapat ditampilkan.'}
                         </p>
                         <button onClick={handleManualReconnect} className="inline-flex items-center gap-2 rounded-lg bg-[#2563EB] px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8]">
-                            <RefreshCw className="w-3.5 h-3.5" /> Coba sambung lagi
+                            <RefreshCw className="w-3.5 h-3.5" /> Coba hubungkan lagi
                         </button>
                     </div>
                 )}
@@ -1204,8 +1204,8 @@ export default function TradingPage() {
                                     <p className="text-sm font-medium text-[var(--text)]">Belum ada transaksi</p>
                                     <p className="text-xs text-[var(--muted)] max-w-sm">
                                         Candle terbentuk dari transaksi nyata, bukan dari harga acuan.
-                                        Harga acuannya tetap bergerak di atas dan di garis biru ini;
-                                        begitu ada trade yang cocok, candle pertamanya muncul di sini.
+                                        Harga acuan tetap bergerak dan ditunjukkan oleh garis biru.
+                                        Candle pertama muncul setelah transaksi pertama terjadi.
                                     </p>
                                 </div>
                             )}
@@ -1228,13 +1228,13 @@ export default function TradingPage() {
                                 {orderType === 'limit' && (
                                     <div>
                                         <label className="text-xs text-[var(--muted)] mb-1 block">Harga (IDR)</label>
-                                        <input type="number" min="0" value={limitPrice} onChange={(e) => { limitInitRef.current = true; setLimitPrice(e.target.value); }} placeholder="Harga yang kamu mau" className="w-full px-4 py-3 rounded-lg bg-[var(--surface)] border border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[#2563EB]" />
+                                        <input type="number" min="0" value={limitPrice} onChange={(e) => { limitInitRef.current = true; setLimitPrice(e.target.value); }} placeholder="Harga limit" className="w-full px-4 py-3 rounded-lg bg-[var(--surface)] border border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[#2563EB]" />
                                     </div>
                                 )}
                                 <div>
                                     <label className="text-xs text-[var(--muted)] mb-1 block">
                                         Jumlah ASUMA
-                                        {!isBuying ? ` · kamu punya ${holding}` : ''}
+                                        {!isBuying ? ` · tersedia ${holding}` : ''}
                                         {isBuying && balance !== null ? ` · saldo bebas Rp ${formatRupiah(balance)}` : ''}
                                     </label>
                                     <input type="number" min="0" value={tradeAmount} onChange={(e) => setTradeAmount(e.target.value)} placeholder="0.00" className="w-full px-4 py-3 rounded-lg bg-[var(--surface)] border border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[#2563EB]" />
@@ -1246,19 +1246,20 @@ export default function TradingPage() {
                                 </div>
 
                                 <div className="bg-[var(--surface)] rounded-lg p-3 space-y-2 text-sm">
-                                    <div className="flex justify-between"><span className="text-[var(--muted)]">Estimasi Total</span><span className="font-medium">{estimatePrice > 0 ? `Rp ${estimatedTotal.toLocaleString('id-ID')}` : '—'}</span></div>
-                                    <div className="flex justify-between"><span className="text-[var(--muted)]">Fee (0,1%)</span><span className="font-medium">{estimatePrice > 0 ? `Rp ${fee.toLocaleString('id-ID')}` : '—'}</span></div>
+                                    <div className="flex justify-between"><span className="text-[var(--muted)]">Estimasi total</span><span className="font-medium">{estimatePrice > 0 ? `Rp ${estimatedTotal.toLocaleString('id-ID')}` : '—'}</span></div>
+                                    <div className="flex justify-between"><span className="text-[var(--muted)]">Biaya (0,1%)</span><span className="font-medium">{estimatePrice > 0 ? `Rp ${fee.toLocaleString('id-ID')}` : '—'}</span></div>
                                     <div className="flex justify-between border-t border-[var(--border)] pt-2">
-                                        <span className="text-[var(--muted)]">{isBuying ? 'Total dibayar (termasuk fee)' : 'Total diterima (setelah fee)'}</span>
+                                        <span className="text-[var(--muted)]">{isBuying ? 'Total dibayar (termasuk biaya)' : 'Total diterima (setelah biaya)'}</span>
                                         <span className="font-bold text-[var(--accent-text)]">
                                             {estimatePrice > 0 ? `Rp ${(isBuying ? buyNeeded : estimatedTotal - fee).toLocaleString('id-ID')}` : '—'}
                                         </span>
                                     </div>
                                     {orderType === 'market' && (
                                         <p className="text-xs text-[var(--muted)]">
-                                            Order market mengambil harga lawan terbaik di order book; kalau bukunya
-                                            kosong, lawannya likuiditas sistem di sekitar harga acuan. Total akhirnya
-                                            bisa beda dari estimasi ini, hasil pastinya dari konfirmasi server.
+                                            Order market mengambil harga lawan terbaik di order book. Jika order book
+                                            kosong, lawan transaksinya adalah likuiditas sistem di sekitar harga
+                                            acuan. Total akhir dapat berbeda dari estimasi; hasil resmi mengikuti
+                                            konfirmasi server.
                                         </p>
                                     )}
                                 </div>
@@ -1284,10 +1285,10 @@ export default function TradingPage() {
 
                     {isGuest && (
                         <div className="bg-[#2563EB]/10 border border-[#2563EB] rounded-xl p-6 text-center">
-                            <p className="text-[var(--accent-text)] font-bold mb-2">Kamu lagi lihat-lihat sebagai tamu</p>
-                            <p className="text-sm text-[var(--muted)] mb-4">Harga acuan dan order book di atas data nyata dari server. Login buat ikut latihan order pakai saldo mainan.</p>
+                            <p className="text-[var(--accent-text)] font-bold mb-2">Anda melihat sebagai tamu</p>
+                            <p className="text-sm text-[var(--muted)] mb-4">Harga acuan dan order book berasal dari data server. Masuk untuk berlatih order dengan saldo simulasi.</p>
                             <button onClick={() => router.push('/login')} className="px-6 py-2.5 bg-[#2563EB] text-white font-semibold rounded-lg hover:bg-[#1D4ED8] transition-colors inline-flex items-center gap-2">
-                                <LogIn className="w-4 h-4" /> Login Sekarang
+                                <LogIn className="w-4 h-4" /> Masuk sekarang
                             </button>
                         </div>
                     )}
@@ -1365,7 +1366,7 @@ export default function TradingPage() {
                         </div>
                         <div className="max-h-[180px] overflow-y-auto">
                             {asks.length === 0 ? (
-                                <div className="px-3 py-3 text-xs text-[var(--muted)]">Belum ada yang pasang jual.</div>
+                                <div className="px-3 py-3 text-xs text-[var(--muted)]">Belum ada order jual.</div>
                             ) : asks.map((level, i) => (
                                 <div key={`ask-${level.price}-${i}`} className="flex justify-between px-3 py-1 text-xs relative">
                                     <div className="absolute right-0 top-0 bottom-0 bg-[#f6465d]/10" style={{ width: maxDepthAmount > 0 ? `${(level.amount / maxDepthAmount) * 100}%` : '0%' }} />
@@ -1387,7 +1388,7 @@ export default function TradingPage() {
                         </div>
                         <div className="max-h-[180px] overflow-y-auto">
                             {bids.length === 0 ? (
-                                <div className="px-3 py-3 text-xs text-[var(--muted)]">Belum ada yang pasang beli.</div>
+                                <div className="px-3 py-3 text-xs text-[var(--muted)]">Belum ada order beli.</div>
                             ) : bids.map((level, i) => (
                                 <div key={`bid-${level.price}-${i}`} className="flex justify-between px-3 py-1 text-xs relative">
                                     <div className="absolute right-0 top-0 bottom-0 bg-[#0ecb81]/10" style={{ width: maxDepthAmount > 0 ? `${(level.amount / maxDepthAmount) * 100}%` : '0%' }} />
@@ -1432,9 +1433,8 @@ export default function TradingPage() {
                                     </div>
                                 )}
                                 <p className="text-xs text-[var(--muted)] leading-relaxed">
-                                    Saldo ini didapat dari main game dan daily claim di Asuma.
-                                    Menang atau kalah trading beneran nambah dan ngurangin saldo itu,
-                                    jadi pakai seperlunya ya.
+                                    Saldo diperoleh dari permainan dan klaim harian di Asuma. Hasil trading
+                                    simulasi menambah atau mengurangi saldo tersebut.
                                 </p>
                                 {portfolio.filter((p) => p.id === ASUMA_ID && p.amount > 0).map((p) => {
                                     const priceKnown = hasReferencePrice;
@@ -1469,26 +1469,25 @@ export default function TradingPage() {
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         <div className="space-y-3 text-sm leading-relaxed text-[var(--muted)]">
                             <p>
-                                Harga acuan ASUMA mulai dari Rp1.000 dan digerakkan mesin tiap 5 detik.
-                                Bukan admin yang pencet tombol, di sini memang nggak ada tombol buat
-                                naikin atau nurunin harga manual.
+                                Harga acuan ASUMA mulai dari Rp1.000 dan diperbarui mesin setiap 5 detik.
+                                Harga tidak diatur secara manual oleh admin.
                             </p>
                             <p>
-                                Geraknya dari dua hal: tekanan beli/jual pengguna, ditambah komponen
-                                acak dari benih publik yang ganti tiap hari. Makin ramai yang beli
-                                dibanding jual, harga makin terdorong naik, begitu juga sebaliknya.
-                                Benihnya ditampilkan di sini, jadi siapa pun bisa cek bahan acaknya,
-                                tapi gerakan berikutnya tetap nggak bisa ditebak persis.
+                                Pergerakan berasal dari tekanan beli dan jual pengguna serta komponen
+                                acak dari benih publik yang berganti setiap hari. Tekanan beli yang
+                                lebih besar mendorong harga naik, dan sebaliknya. Benih ditampilkan
+                                di halaman ini agar komponen acak dapat diverifikasi, tetapi
+                                pergerakan berikutnya tetap tidak dapat diprediksi secara tepat.
                             </p>
                             <p>
-                                Sekali bergerak, batasnya ±0,5% per 5 detik. Harganya bisa jalan terus,
-                                tapi nggak lompat liar dalam sekali tick.
+                                Setiap pergerakan dibatasi ±0,5% per 5 detik, sehingga harga tidak
+                                berubah terlalu tajam dalam satu tick.
                             </p>
                             <p>
-                                Likuiditas dari sistem mengikuti harga acuan ini, jadi order kamu tetap
-                                punya lawan dari sistem di sekitar harga acuan walau belum ada pengguna
-                                lain yang pasang order sebaliknya. Candle di grafik tetap cuma dari
-                                transaksi nyata; garis biru putus-putus itu harga acuannya.
+                                Likuiditas sistem mengikuti harga acuan, sehingga order tetap memiliki
+                                lawan dari sistem di sekitar harga tersebut meskipun belum ada pengguna
+                                lain dengan order berlawanan. Candle hanya terbentuk dari transaksi
+                                nyata; garis biru putus-putus menunjukkan harga acuan.
                             </p>
                         </div>
                         <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-hover)] p-4 space-y-4">
@@ -1501,7 +1500,7 @@ export default function TradingPage() {
                                 ) : priceEngineFailed ? (
                                     <p className="text-sm text-[var(--muted)]">
                                         Benih hari ini belum termuat dari server. Rumusnya tetap seperti
-                                        di samping; muat ulang halaman nanti buat lihat benihnya.
+                                        di samping. Silakan muat ulang halaman untuk melihat benihnya.
                                     </p>
                                 ) : engine ? (
                                     <p className="text-sm text-[var(--muted)]">Server belum mengirim benih hari ini.</p>

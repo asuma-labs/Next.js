@@ -33,14 +33,14 @@ export default function LoginPage() {
         
         const contentType = res.headers.get('content-type');
         if (!contentType || !contentType.includes('application/json')) {
-            throw new Error(`Server returned unexpected response (Status:${res.status}). Please try again later.`);
+            throw new Error(`Server memberikan respons yang tidak terduga (status ${res.status}). Silakan coba lagi nanti.`);
         }
         
         const data = await res.json();
-        if (!data.success) throw new Error(data.error || data.message || 'Login failed');
+        if (!data.success) throw new Error(data.error || data.message || 'Proses masuk gagal. Silakan coba lagi.');
         
         const token = data.token || (data.data && data.data.token);
-        if (!token) throw new Error('Authentication token not received from server.');
+        if (!token) throw new Error('Token masuk tidak diterima dari server. Silakan coba lagi.');
         
         setToken(token);
         router.push('/dashboard');
@@ -55,11 +55,11 @@ export default function LoginPage() {
           
           const contentType = res.headers.get('content-type');
           if (!contentType || !contentType.includes('application/json')) {
-              throw new Error(`Server returned unexpected response (Status:${res.status}). Please try again later.`);
+              throw new Error(`Server memberikan respons yang tidak terduga (status ${res.status}). Silakan coba lagi nanti.`);
           }
           
           const data = await res.json();
-          if (!data.success) throw new Error(data.error || data.message || 'Failed to send OTP');
+          if (!data.success) throw new Error(data.error || data.message || 'Kode OTP gagal dikirim. Silakan coba lagi.');
           
           setOtpSent(true);
           setIsLoading(false);
@@ -74,21 +74,21 @@ export default function LoginPage() {
           
           const contentType = res.headers.get('content-type');
           if (!contentType || !contentType.includes('application/json')) {
-              throw new Error(`Server returned unexpected response (Status:${res.status}). Please try again later.`);
+              throw new Error(`Server memberikan respons yang tidak terduga (status ${res.status}). Silakan coba lagi nanti.`);
           }
           
           const data = await res.json();
-          if (!data.success) throw new Error(data.error || data.message || 'Invalid OTP');
+          if (!data.success) throw new Error(data.error || data.message || 'Kode OTP tidak valid.');
           
           const token = data.token || (data.data && data.data.token);
-          if (!token) throw new Error('Authentication token not received from server.');
+          if (!token) throw new Error('Token masuk tidak diterima dari server. Silakan coba lagi.');
 
           setToken(token);
           router.push('/dashboard');
         }
       }
     } catch (err: any) {
-      setError(err.message || 'An error occurred');
+      setError(err.message || 'Terjadi kesalahan. Silakan coba lagi.');
       setIsLoading(false);
     }
   };
@@ -97,7 +97,7 @@ export default function LoginPage() {
     <AuthShell
       title="Masuk ke"
       accent="Asuma"
-      subcopy="Bot, dashboard, chat, dan trading kamu dari satu tempat."
+      subcopy="Akses bot, dashboard, chat, dan simulator trading dari satu akun."
       footer={
         <p>
           Belum punya akun?{' '}
@@ -161,7 +161,7 @@ export default function LoginPage() {
               id="login-password"
               type="password"
               autoComplete="current-password"
-              placeholder="Password kamu"
+              placeholder="Masukkan password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className={authInput}
@@ -185,7 +185,7 @@ export default function LoginPage() {
               className={`${authInput} text-center font-[family-name:var(--font-jetbrains)] text-xl tracking-[0.5em]`}
               required
             />
-            <p className="pt-1 text-center text-xs text-[var(--muted)]">Kode sudah dikirim lewat WhatsApp.</p>
+            <p className="pt-1 text-center text-xs text-[var(--muted)]">Kode telah dikirim ke WhatsApp kamu.</p>
           </motion.div>
         )}
 

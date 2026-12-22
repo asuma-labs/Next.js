@@ -4,7 +4,7 @@ import { pageMetadata } from '@/lib/seo';
 export const metadata: Metadata = pageMetadata({
   title: 'Developer',
   description:
-    'Halaman developer AsumaBot: status API publik dan info buat yang mau bangun di atas Asuma. Endpoint internal tidak dibuka di sini.',
+    'Dokumentasi developer Asuma: status API publik dan ketersediaan akses API untuk pihak luar.',
   path: '/developer',
 });
 

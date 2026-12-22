@@ -2,11 +2,11 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Tentang Ditss - Asuma Bot",
-  description: "Ditss adalah developer di balik Asuma Bot. Fokus pada Next.js, Node.js, dan WhatsApp Bot development.",
+  title: "Founder: Ditss - Asuma",
+  description: "Ditss adalah founder Asuma. Fokus pada pengembangan aplikasi web, backend API, dan bot WhatsApp.",
   openGraph: {
-    title: "Tentang Ditss - Asuma Bot",
-    description: "Ditss (Aditia) adalah developer di balik Asuma Bot. Fokus pada Next.js, Node.js, dan WhatsApp Bot development.",
+    title: "Founder: Ditss - Asuma",
+    description: "Ditss (Aditia) adalah founder Asuma. Fokus pada pengembangan aplikasi web, backend API, dan bot WhatsApp.",
     url: "https://asuma.my.id/about/ditss",
   },
   alternates: {

@@ -51,7 +51,7 @@ export default function DashboardView({ userData }: { userData: any }) {
           )}
         </h1>
         <p className="mt-1 text-sm text-[var(--muted)]">
-          Ini ringkasan akunmu. Nggak ribet, yang penting kelihatan semua.
+          Saldo, level, dan aktivitas akun dalam satu tempat.
         </p>
       </div>
 
@@ -81,19 +81,19 @@ export default function DashboardView({ userData }: { userData: any }) {
             <ActionRow
               icon={TrendingUp}
               title="Trading"
-              desc="Lihat pergerakan crypto real-time"
+              desc="Simulator edukasi trading dengan saldo simulasi"
               href="/trading"
             />
             <ActionRow
               icon={Gift}
-              title="Daily Claim"
-              desc="Ambil hadiah harianmu"
-              onClick={() => alert("Fitur claim coming soon!")}
+              title="Klaim harian"
+              desc="Belum tersedia di web"
+              onClick={() => alert("Klaim harian belum tersedia.")}
             />
             <ActionRow
               icon={Settings}
               title="Pengaturan"
-              desc="Pengaturan akun, keamanan, dan tampilan"
+              desc="Kelola akun, keamanan, dan tampilan"
               href="/settings"
             />
           </div>
@@ -105,17 +105,17 @@ export default function DashboardView({ userData }: { userData: any }) {
             Info akun
           </h2>
           <div className="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4">
-            <InfoRow label="Serial Number">
+            <InfoRow label="Nomor seri">
               <span className={`${mono} break-all text-right text-sm`}>
                 {profile.serialNumber ?? "-"}
               </span>
             </InfoRow>
-            <InfoRow label="Referral Code">
+            <InfoRow label="Kode referral">
               <ReferralCode code={profile.referralCode} />
             </InfoRow>
             <InfoRow label="Status akun">
               <span className="text-sm font-medium">
-                {profile.vip ? "VIP" : "Biasa"}
+                {profile.vip ? "VIP" : "Reguler"}
               </span>
             </InfoRow>
             <InfoRow label="Profil dilihat">
@@ -209,7 +209,7 @@ function ReferralCode({ code }: { code?: string }) {
       <button
         type="button"
         onClick={copy}
-        aria-label={copied ? "Referral code tersalin" : "Salin referral code"}
+        aria-label={copied ? "Kode referral tersalin" : "Salin kode referral"}
         className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-[var(--muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
       >
         {copied ? (

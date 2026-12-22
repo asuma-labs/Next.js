@@ -34,7 +34,7 @@ export default function AboutAsumaPage() {
         >
           <Link href="/about" className="inline-flex items-center text-[var(--muted)] hover:text-[var(--text)] transition-colors mb-8 mt-8 font-medium">
             <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to About
+            Kembali ke Tentang
           </Link>
         </motion.div>
 
@@ -50,52 +50,52 @@ export default function AboutAsumaPage() {
             </div>
             <div>
               <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight bg-clip-text text-transparent">Mengenal Asuma</h1>
-              <p className="text-[var(--muted)] text-lg font-medium">WhatsApp Asisten Digital</p>
+              <p className="text-[var(--muted)] text-lg font-medium">Bot WhatsApp untuk Grup dan Chat Harian</p>
             </div>
           </motion.div>
 
           <motion.div variants={itemVariants} className="text-[var(--muted)] leading-relaxed text-lg">
             <p className="mb-6">
-              <strong>Asuma</strong> adalah bot WhatsApp multifungsi yang dikembangkan untuk menghadirkan berbagai fitur otomatisasi dan utilitas langsung di dalam WhatsApp tanpa memerlukan aplikasi tambahan.
+              <strong>Asuma</strong> adalah bot WhatsApp untuk moderasi grup, downloader media, game, dan kebutuhan chat harian, tanpa memerlukan aplikasi tambahan.
             </p>
             
             <p className="mb-6 text-[var(--muted)]">
-              Pengguna dapat memanfaatkan Asuma untuk berbagai kebutuhan, seperti:
+              Fitur Asuma mencakup:
             </p>
 
             <div className="grid sm:grid-cols-2 gap-4 mb-8">
               <div className="bg-[var(--surface)] border border-[var(--border)] p-5 rounded-2xl flex gap-4 shadow-xs">
                 <Zap className="w-6 h-6 text-[var(--accent-text)] shrink-0" />
-                <p className="text-sm text-[var(--muted)]">Respons otomatis yang cepat terhadap berbagai perintah.</p>
+                <p className="text-sm text-[var(--muted)]">Respons otomatis terhadap perintah titik di chat pribadi dan grup.</p>
               </div>
               <div className="bg-[var(--surface)] border border-[var(--border)] p-5 rounded-2xl flex gap-4 shadow-xs">
                 <PenTool className="w-6 h-6 text-[var(--accent-text)] shrink-0" />
-                <p className="text-sm text-[var(--muted)]">Fitur utilitas seperti pembuatan stiker, downloader media, pencarian informasi, dan alat bantu lainnya.</p>
+                <p className="text-sm text-[var(--muted)]">Utilitas seperti pembuatan stiker, downloader media, dan pencarian informasi.</p>
               </div>
               <div className="bg-[var(--surface)] border border-[var(--border)] p-5 rounded-2xl flex gap-4 shadow-xs">
                 <Users className="w-6 h-6 text-[var(--accent-text)] shrink-0" />
-                <p className="text-sm text-[var(--muted)]">Manajemen grup dengan fitur anti-spam dan moderasi.</p>
+                <p className="text-sm text-[var(--muted)]">Moderasi grup dengan perlindungan anti-spam dan antilink.</p>
               </div>
               <div className="bg-[var(--surface)] border border-[var(--border)] p-5 rounded-2xl flex gap-4 shadow-xs">
                 <Gamepad2 className="w-6 h-6 text-[var(--accent-text)] shrink-0" />
-                <p className="text-sm text-[var(--muted)]">Beragam permainan interaktif seperti RPG, Tebak Kata, dan game seru lainnya.</p>
+                <p className="text-sm text-[var(--muted)]">Permainan interaktif seperti RPG dan Tebak Kata untuk anggota grup.</p>
               </div>
               <div className="bg-[var(--surface)] border border-[var(--border)] p-5 rounded-2xl flex gap-4 shadow-xs sm:col-span-2">
                 <Settings className="w-6 h-6 text-[var(--muted)] shrink-0" />
-                <p className="text-sm text-[var(--muted)]">Otomatisasi tugas sehari-hari agar penggunaan WhatsApp menjadi lebih praktis.</p>
+                <p className="text-sm text-[var(--muted)]">Dashboard web dan simulator trading untuk belajar, terhubung ke satu akun Asuma.</p>
               </div>
             </div>
 
             <p className="mb-10 text-[var(--muted)] italic">
-              Asuma terus dikembangkan dengan fitur-fitur baru agar dapat menjadi asisten digital yang bermanfaat bagi seluruh pengguna.
+              Asuma terus dikembangkan dengan fitur baru untuk kebutuhan grup, hiburan, dan aktivitas harian di WhatsApp.
             </p>
 
             <div className="mb-12">
               <h2 className="text-2xl font-bold mb-4 text-[var(--text)]">Visi</h2>
               <div className="border-l-2 border-[#2563EB] pl-5 space-y-4 text-[var(--muted)]">
-                <p>Tujuan utama pengembangan Asuma bukan hanya menciptakan sebuah bot, tetapi menghadirkan solusi yang benar-benar membantu aktivitas digital sehari-hari.</p>
-                <p>Teknologi yang baik adalah teknologi yang mudah digunakan, memberikan manfaat nyata, dan dapat diakses oleh siapa saja.</p>
-                <p>Melalui Asuma, saya berharap dapat memberikan pengalaman yang lebih produktif, efisien, dan menyenangkan bagi para pengguna WhatsApp.</p>
+                <p>Asuma dirancang untuk membantu aktivitas digital sehari-hari melalui WhatsApp dan web.</p>
+                <p>Teknologi yang baik mudah digunakan, memberikan manfaat yang jelas, dan dapat diakses oleh siapa saja.</p>
+                <p>Asuma menghadirkan pengalaman yang produktif dan menyenangkan bagi pengguna WhatsApp.</p>
               </div>
             </div>
 
@@ -104,9 +104,7 @@ export default function AboutAsumaPage() {
               
               <div className="space-y-4 max-w-sm mx-auto">
                 <a 
-                  href="https://wa.me/123" 
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="/register"
                   className="flex items-center justify-between p-4 bg-[#2563EB]/10 hover:bg-[#2563EB]/15 text-[var(--accent-text)] border border-[#2563EB] rounded-xl transition-colors w-full font-medium shadow-xs"
                 >
                   <span className="flex items-center"><MessageCircle className="w-5 h-5 mr-3" /> Coba Asuma</span>
@@ -114,12 +112,10 @@ export default function AboutAsumaPage() {
                 </a>
 
                 <a 
-                  href="https://wa.me/321" 
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="/contact"
                   className="flex items-center justify-between p-4 bg-[#2563EB]/10 hover:bg-[#2563EB]/15 text-[var(--accent-text)] border border-[#2563EB] rounded-xl transition-colors w-full font-medium shadow-xs"
                 >
-                  <span className="flex items-center"><HeartHandshake className="w-5 h-5 mr-3" /> Kolaborasi & Saran</span>
+                  <span className="flex items-center"><HeartHandshake className="w-5 h-5 mr-3" /> Kolaborasi dan Saran</span>
                   <ArrowRight className="w-4 h-4" />
                 </a>
               </div>
@@ -132,7 +128,7 @@ export default function AboutAsumaPage() {
               <ChevronLeft className="w-5 h-5 text-[var(--muted)]" />
               <div className="text-right">
                 <p className="text-sm text-[var(--muted)] mb-1 font-medium">Sebelumnya</p>
-                <p className="font-bold text-[var(--text)] text-lg">Tentang Ditss</p>
+                <p className="font-bold text-[var(--text)] text-lg">Founder: Ditss</p>
               </div>
             </Link>
           </motion.div>

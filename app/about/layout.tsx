@@ -3,7 +3,7 @@ import { pageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Tentang Asuma',
-  description: 'Bot WhatsApp buat grup dan chat harian: downloader media, game, chat antar pengguna, dashboard, dan simulator trading buat belajar.',
+  description: 'Kenali Asuma, bot WhatsApp untuk grup dan chat harian dengan downloader media, game, chat antar pengguna, dashboard, dan simulator trading.',
   path: '/about',
 });
 

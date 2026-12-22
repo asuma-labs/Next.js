@@ -176,7 +176,7 @@ function SecurityCenter({ name }: { name?: string }) {
           ? { kind: 'ready', items: prev.items.filter((item) => item.id !== session.id) }
           : prev
       );
-      setNotice({ kind: 'success', message: 'Sesi itu sudah dicabut. Device-nya harus login lagi.' });
+      setNotice({ kind: 'success', message: 'Sesi telah dicabut. Perangkat tersebut harus masuk kembali.' });
     } catch (error) {
       setNotice({
         kind: 'error',
@@ -193,13 +193,13 @@ function SecurityCenter({ name }: { name?: string }) {
     setNotice(null);
     try {
       const res = await apiFetch('/api/users/me/sessions/revoke-others', { method: 'POST' });
-      if (res?.success === false || res?.error) throw new Error(errorMessage(res, 'Gagal mengeluarkan device lain.'));
+      if (res?.success === false || res?.error) throw new Error(errorMessage(res, 'Gagal mengeluarkan perangkat lain.'));
       await loadSessions();
-      setNotice({ kind: 'success', message: 'Semua device lain sudah dikeluarkan. Sesi ini tetap jalan.' });
+      setNotice({ kind: 'success', message: 'Semua perangkat lain telah dikeluarkan. Sesi ini tetap aktif.' });
     } catch (error) {
       setNotice({
         kind: 'error',
-        message: error instanceof Error ? error.message : 'Gagal mengeluarkan device lain. Coba lagi.',
+        message: error instanceof Error ? error.message : 'Gagal mengeluarkan perangkat lain. Silakan coba lagi.',
       });
     } finally {
       setRevokingOthers(false);
@@ -217,9 +217,9 @@ function SecurityCenter({ name }: { name?: string }) {
   return (
     <div>
       <PageHeader
-        label="Security"
+        label="Keamanan"
         title="Keamanan & sesi"
-        desc={`Login aktif sebagai ${name ?? 'kamu'}. Di sini kamu bisa lihat device mana saja yang lagi masuk, cabut yang nggak kamu kenal, dan ganti password.`}
+        desc={`Sesi aktif untuk ${name ?? 'akun ini'}. Tinjau perangkat yang terhubung, cabut sesi yang tidak dikenali, dan kelola password.`}
       />
 
       {notice && (
@@ -240,7 +240,7 @@ function SecurityCenter({ name }: { name?: string }) {
           <div>
             <h2 className={`${heading} text-lg text-[var(--text)]`}>Sesi aktif</h2>
             <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
-              Ada device yang nggak kamu kenal? Cabut sesinya, lalu ganti password.
+              Tidak mengenali perangkat tertentu? Cabut sesinya, kemudian ganti password.
             </p>
           </div>
           <button
@@ -250,7 +250,7 @@ function SecurityCenter({ name }: { name?: string }) {
             className={`inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--border)] px-4 py-2.5 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)] disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`}
           >
             {revokingOthers && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-            Keluar dari semua device lain
+            Keluar dari semua perangkat lain
           </button>
         </div>
 
@@ -269,7 +269,7 @@ function SecurityCenter({ name }: { name?: string }) {
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-[var(--text)]">
-                      {session.device || 'Device tidak dikenal'}
+                      {session.device || 'Perangkat tidak dikenal'}
                       {session.current && (
                         <span className="inline-flex items-center gap-1 rounded-md bg-[#2563EB] px-2 py-0.5 text-[11px] font-medium text-white">
                           <ShieldCheck className="h-3 w-3" aria-hidden="true" />
@@ -285,7 +285,7 @@ function SecurityCenter({ name }: { name?: string }) {
                           <span className={mono}>{session.ip}</span>
                         </>
                       )}
-                      {session.loginMethod && <> · masuk via {session.loginMethod}</>}
+                      {session.loginMethod && <> · masuk melalui {session.loginMethod}</>}
                     </p>
                     <p className="mt-0.5 text-xs leading-relaxed text-[var(--muted)]">
                       Login {formatTime(session.createdAt)} · terakhir aktif{' '}
@@ -357,7 +357,7 @@ function SecurityCenter({ name }: { name?: string }) {
                         {(item.method || item.loginMethod) && (
                           <span className="font-normal text-[var(--muted)]">
                             {' '}
-                            via {item.method || item.loginMethod}
+                            melalui {item.method || item.loginMethod}
                           </span>
                         )}
                       </p>
@@ -417,8 +417,8 @@ function SecurityCenter({ name }: { name?: string }) {
           Keluar dari perangkat ini
         </h2>
         <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
-          Token di browser ini dihapus. Kamu perlu login lagi pakai OTP atau password
-          buat masuk.
+          Token di browser ini akan dihapus. Untuk masuk kembali, gunakan OTP
+          atau password.
         </p>
         <button
           type="button"
@@ -475,13 +475,13 @@ function PasswordSection() {
       return;
     }
     if (newPassword !== confirmPassword) {
-      setResult({ kind: 'error', message: 'Konfirmasi passwordnya beda. Cek lagi ya.' });
+      setResult({ kind: 'error', message: 'Konfirmasi password tidak sama. Silakan periksa kembali.' });
       return;
     }
     if (!currentPassword && !otp.trim()) {
       setResult({
         kind: 'error',
-        message: 'Isi password lama, atau kode OTP kalau akunmu belum punya password.',
+        message: 'Masukkan password lama, atau kode OTP jika akun belum memiliki password.',
       });
       return;
     }
@@ -507,7 +507,7 @@ function PasswordSection() {
         message:
           typeof res?.message === 'string' && res.message
             ? res.message
-            : 'Password tersimpan. Sesi di device lain sudah dikeluarkan.',
+            : 'Password tersimpan. Sesi pada perangkat lain telah dikeluarkan.',
       });
     } catch (error) {
       setResult({
@@ -515,7 +515,7 @@ function PasswordSection() {
         message:
           error instanceof Error && error.message
             ? error.message
-            : 'Gagal menyimpan password. Coba lagi sebentar lagi.',
+            : 'Gagal menyimpan password. Silakan coba lagi nanti.',
       });
     } finally {
       setSaving(false);
@@ -526,9 +526,9 @@ function PasswordSection() {
     <section className={sectionClass}>
       <h2 className={`${heading} text-lg text-[var(--text)]`}>Password</h2>
       <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
-        Sudah punya password? Isi password lama. Belum punya? Minta kode OTP lewat
-        login WhatsApp, lalu masukkan kodenya di sini. Habis ganti, sesi di device
-        lain dikeluarkan.
+        Jika sudah memiliki password, masukkan password lama. Jika belum, minta
+        kode OTP melalui login WhatsApp dan masukkan kodenya di sini. Setelah
+        password diganti, sesi pada perangkat lain akan dikeluarkan.
       </p>
       <form onSubmit={handleSubmit} className="mt-5 space-y-5">
         <div className="grid gap-5 sm:grid-cols-2">
@@ -542,7 +542,7 @@ function PasswordSection() {
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               autoComplete="current-password"
-              placeholder="Kosongkan kalau belum punya"
+              placeholder="Kosongkan jika belum memiliki password"
               className={`${inputClass} mt-2`}
             />
           </div>
@@ -562,7 +562,7 @@ function PasswordSection() {
               className={`${inputClass} ${mono} mt-2`}
             />
             <p id="password-otp-hint" className={hintClass}>
-              Cuma perlu kalau akunmu belum punya password.
+              Hanya diperlukan jika akun belum memiliki password.
             </p>
           </div>
           <div>
@@ -579,7 +579,7 @@ function PasswordSection() {
               className={`${inputClass} mt-2`}
             />
             <p id="new-password-hint" className={hintClass}>
-              Minimal 6 karakter. Jangan pakai yang sama dengan akun lain.
+              Minimal 6 karakter. Gunakan password yang berbeda dari akun lain.
             </p>
           </div>
           <div>

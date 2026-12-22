@@ -12,7 +12,7 @@ export async function generateMetadata({
   const clean = decodeURIComponent(username).slice(0, 30);
   const fallback: Metadata = {
     title: `@${clean}`,
-    description: `Profil @${clean} di AsumaBot.`,
+    description: `Profil @${clean} di Asuma.`,
     alternates: { canonical: `${SITE_URL}/${encodeURIComponent(clean)}` },
   };
   try {
@@ -27,7 +27,7 @@ export async function generateMetadata({
     const display = profile.displayName || profile.name;
     const description = profile.bio
       ? String(profile.bio).slice(0, 160)
-      : `Profil ${display} (@${profile.name}) di AsumaBot.`;
+      : `Profil ${display} (@${profile.name}) di Asuma.`;
     return {
       title: `${display} (@${profile.name})`,
       description,
@@ -35,17 +35,17 @@ export async function generateMetadata({
       openGraph: {
         type: 'profile',
         locale: 'id_ID',
-        siteName: 'AsumaBot',
-        title: `${display} (@${profile.name}) | AsumaBot`,
+        siteName: 'Asuma',
+        title: `${display} (@${profile.name}) | Asuma`,
         description,
         url: `${SITE_URL}/${encodeURIComponent(profile.name)}`,
         images: profile.profilePic
           ? [{ url: profile.profilePic, alt: `Foto profil ${display}` }]
-          : [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'AsumaBot' }],
+          : [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'Asuma' }],
       },
       twitter: {
         card: 'summary_large_image',
-        title: `${display} (@${profile.name}) | AsumaBot`,
+        title: `${display} (@${profile.name}) | Asuma`,
         description,
         images: [profile.profilePic || '/opengraph-image'],
       },

@@ -24,8 +24,8 @@ if (isDashboardPage) {
   return null;
 }*/
   const navLinks = [
-    { href: '/', label: 'Home' },
-    { href: '/about', label: 'About' },
+    { href: '/', label: 'Beranda' },
+    { href: '/about', label: 'Tentang' },
   ];
 
   return (
@@ -40,7 +40,7 @@ if (isDashboardPage) {
           <div className="w-8 h-8 rounded-lg bg-[#2563EB] text-white flex items-center justify-center">
             <Sparkles className="w-4 h-4" />
           </div>
-          <span className="hidden sm:block">Asuma Bot</span>
+          <span className="hidden sm:block">Asuma</span>
         </Link>
 
         {/* Desktop Nav */}

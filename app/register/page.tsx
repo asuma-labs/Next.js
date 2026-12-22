@@ -18,11 +18,11 @@ async function postJson(url: string, body: unknown) {
   });
   const contentType = res.headers.get('content-type');
   if (!contentType || !contentType.includes('application/json')) {
-    throw new Error(`Server lagi bermasalah (status ${res.status}). Coba lagi sebentar ya.`);
+    throw new Error(`Server sedang mengalami gangguan (status ${res.status}). Silakan coba lagi beberapa saat lagi.`);
   }
   const data = await res.json();
   if (!res.ok || data.success === false) {
-    const err = new Error(data.error || data.message || 'Ada yang salah, coba lagi ya.') as Error & {
+    const err = new Error(data.error || data.message || 'Terjadi kesalahan. Silakan coba lagi.') as Error & {
       code?: string;
     };
     err.code = data.code || data.error_code;
@@ -75,7 +75,7 @@ export default function RegisterPage() {
           setUsernameReason('');
         } else {
           setUsernameState('taken');
-          setUsernameReason(data.reason || data.message || 'Username sudah dipakai.');
+          setUsernameReason(data.reason || data.message || 'Username telah digunakan.');
         }
       } catch {
         if (seq === checkSeq.current) setUsernameState('idle');
@@ -107,11 +107,11 @@ export default function RegisterPage() {
       return;
     }
     if (password !== confirm) {
-      setError('Konfirmasi password nggak sama.');
+      setError('Konfirmasi password tidak sama.');
       return;
     }
     if (usernameState === 'taken') {
-      setError(usernameReason || 'Username belum bisa dipakai.');
+      setError(usernameReason || 'Username belum dapat digunakan.');
       return;
     }
     setIsLoading(true);
@@ -136,7 +136,7 @@ export default function RegisterPage() {
     try {
       await requestOtp();
     } catch (err: any) {
-      setError(String(err.message || 'Gagal kirim ulang kode.').replace(/_/g, ' '));
+      setError(String(err.message || 'Kode gagal dikirim ulang. Silakan coba lagi.').replace(/_/g, ' '));
     } finally {
       setIsLoading(false);
     }
@@ -154,11 +154,11 @@ export default function RegisterPage() {
         otp,
       });
       const token = data.token || data.data?.token;
-      if (!token) throw new Error('Token login nggak diterima dari server.');
+      if (!token) throw new Error('Token masuk tidak diterima dari server. Silakan coba lagi.');
       setToken(token);
       router.push('/dashboard');
     } catch (err: any) {
-      setError(String(err.message || 'Kode nggak cocok.').replace(/_/g, ' '));
+      setError(String(err.message || 'Kode verifikasi tidak sesuai.').replace(/_/g, ' '));
       setIsLoading(false);
     }
   };
@@ -167,7 +167,7 @@ export default function RegisterPage() {
     <AuthShell
       title="Daftar akun"
       accent="Asuma"
-      subcopy="Satu akun buat bot, dashboard, chat, dan trading."
+      subcopy="Satu akun untuk bot, dashboard, chat, dan simulator trading."
       smallIllustration
       footer={
         <p>
@@ -246,7 +246,7 @@ export default function RegisterPage() {
           type="password"
           id="reg-confirm"
                   autoComplete="new-password"
-                  placeholder="Ketik lagi passwordnya"
+                  placeholder="Masukkan kembali password"
           value={confirm}
           onChange={(e) => setConfirm(e.target.value)}
           className={inputCls}
@@ -261,7 +261,7 @@ export default function RegisterPage() {
             <>
               {' '}
               <Link href="/login" className="underline font-semibold">
-                Masuk aja di sini
+                Masuk di sini
               </Link>
               .
             </>
@@ -280,8 +280,8 @@ export default function RegisterPage() {
   ) : (
     <form onSubmit={handleVerify} className="space-y-5">
       <p className="text-sm text-[var(--muted)]">
-        Kode 6 digit sudah dikirim ke WhatsApp <span className="text-[var(--text)] font-medium">{phone}</span>.
-        Masukkan di bawah buat menyelesaikan pendaftaran @{username.trim().toLowerCase()}.
+        Kode 6 digit telah dikirim ke WhatsApp <span className="text-[var(--text)] font-medium">{phone}</span>.
+        Masukkan kode tersebut untuk menyelesaikan pendaftaran @{username.trim().toLowerCase()}.
       </p>
       <div className="space-y-2">
         <label htmlFor="reg-otp" className={labelCls}>Kode verifikasi</label>
@@ -309,7 +309,7 @@ export default function RegisterPage() {
         disabled={isLoading || otp.length !== 6}
         className={authButton}
       >
-        {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Selesai daftar'}
+        {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Selesaikan pendaftaran'}
       </button>
 
       <div className="flex items-center justify-between text-sm">
@@ -318,7 +318,7 @@ export default function RegisterPage() {
           onClick={() => { setStep('form'); setError(''); setOtp(''); }}
           className="text-[var(--muted)] hover:text-[var(--text)] transition-colors"
         >
-          Ganti data
+          Ubah data
         </button>
         <button
           type="button"
@@ -326,7 +326,7 @@ export default function RegisterPage() {
           disabled={cooldown > 0 || isLoading}
           className="text-[var(--accent-text)] font-medium disabled:opacity-50"
         >
-          {cooldown > 0 ? `Kirim ulang (${cooldown} dtk)` : 'Kirim ulang kode'}
+          {cooldown > 0 ? `Kirim ulang (${cooldown} detik)` : 'Kirim ulang kode'}
         </button>
       </div>
     </form>

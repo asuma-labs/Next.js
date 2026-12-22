@@ -22,9 +22,9 @@ export default function SettingsGeneralPage() {
   return (
     <div>
       <PageHeader
-        label="Account Settings"
-        title="General"
-        desc="Info akunmu apa adanya dari server. Yang belum bisa diubah dari web, kami tulis jujur di halaman terkait."
+        label="Pengaturan akun"
+        title="Umum"
+        desc="Informasi akun dari server. Pengaturan yang belum dapat diubah melalui web ditandai pada halaman terkait."
       />
       <section
         aria-labelledby="info-akun"
@@ -35,19 +35,19 @@ export default function SettingsGeneralPage() {
         </h2>
         <div className="divide-y divide-[var(--border)]">
           <InfoRow label="Nama">{profile.name ?? '-'}</InfoRow>
-          <InfoRow label="Serial Number">
+          <InfoRow label="Nomor seri">
             <span className={`${mono} break-all`}>
               {profile.serialNumber ?? '-'}
             </span>
           </InfoRow>
-          <InfoRow label="Referral Code">
+          <InfoRow label="Kode referral">
             {profile.referralCode ? (
               <CopyValue value={profile.referralCode} />
             ) : (
               '-'
             )}
           </InfoRow>
-          <InfoRow label="Status">{profile.vip ? 'VIP' : 'Biasa'}</InfoRow>
+          <InfoRow label="Status">{profile.vip ? 'VIP' : 'Reguler'}</InfoRow>
           <InfoRow label="Saldo Asuma">
             <span className={mono}>
               Rp {(economy.money ?? 0).toLocaleString('id-ID')}

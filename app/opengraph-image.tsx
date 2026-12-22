@@ -42,7 +42,7 @@ export default function OpenGraphImage() {
           <img src={logoSrc} width={760} height={274} alt="" style={{ objectFit: 'contain' }} />
         </div>
         <div style={{ fontSize: 36, color: '#9AA3AF', marginTop: 40, textAlign: 'center' }}>
-          Bot WhatsApp buat grup dan chat harian
+          Bot WhatsApp untuk grup dan chat harian
         </div>
         <div style={{ width: 220, height: 10, background: '#2563EB', borderRadius: 999, marginTop: 34 }} />
         <div style={{ fontSize: 30, color: '#8FBCF5', marginTop: 28 }}>asuma.my.id</div>

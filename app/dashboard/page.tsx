@@ -137,11 +137,10 @@ export default function DashboardOverviewPage() {
       <div className="flex min-h-[60vh] items-center justify-center px-4 py-10">
         <div className="w-full max-w-sm rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 text-center">
           <h1 className={`${display} text-xl text-[var(--text)]`}>
-            Dashboard lagi nggak bisa dimuat
+            Dashboard belum dapat dimuat
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
-            Koneksinya lagi bermasalah, bukan sesi kamu yang habis. Coba lagi
-            sebentar lagi.
+            Koneksi sedang bermasalah dan sesi Anda tidak berakhir. Silakan coba lagi sesaat lagi.
           </p>
           <div className="mt-5 flex flex-col gap-3 sm:flex-row">
             <button
@@ -190,42 +189,42 @@ export default function DashboardOverviewPage() {
     {
       icon: Bot,
       title: 'Bot WhatsApp',
-      desc: 'Lihat tampilan penautan bot. Masih simulasi, belum nyambung ke WhatsApp asli.',
+      desc: 'Pratinjau penautan bot. Masih simulasi dan belum terhubung ke WhatsApp.',
       href: '/dashboard/bot',
     },
     {
       icon: Download,
       title: 'Pengunduh',
-      desc: 'Coba alur unduh media. Proses dan riwayatnya masih simulasi.',
+      desc: 'Pratinjau alur unduh media. Proses dan riwayatnya masih simulasi.',
       href: '/dashboard/downloader',
     },
     {
       icon: CreditCard,
       title: 'Upgrade',
-      desc: 'VIP Premium dan sewa bot. Belinya lewat WhatsApp admin, pembayaran manual.',
+      desc: 'VIP Premium dan sewa bot melalui WhatsApp admin dengan pembayaran manual.',
       href: '/dashboard/billing',
     },
     {
       icon: TrendingUp,
       title: 'Trading',
-      desc: 'Simulator belajar trading pakai saldo mainan, datanya dari order book nyata antar pengguna.',
+      desc: 'Simulator edukasi trading dengan saldo simulasi dan order book antar pengguna.',
       href: '/trading',
     },
     {
       icon: UserRound,
-      title: 'Profil publikku',
+      title: 'Profil publik',
       desc:
         name === '-'
-          ? 'Nama profil belum kebaca dari server, jadi tautannya balik ke Ringkasan dulu.'
-          : `Buka halaman publikmu di /${name}, sekalian lihat dashboard user.`,
+          ? 'Nama profil belum termuat dari server, sehingga tautan ini kembali ke Ringkasan.'
+          : `Buka profil publik Anda di /${name}.`,
       href: profileHref,
     },
   ];
 
   const gameStats = [
-    { label: 'RPG Wins', value: games.rpgWins },
-    { label: 'Dungeon Wins', value: games.dungeonWins },
-    { label: 'Casino Wins', value: games.casinoWins },
+    { label: 'Kemenangan RPG', value: games.rpgWins },
+    { label: 'Kemenangan Dungeon', value: games.dungeonWins },
+    { label: 'Kemenangan Kasino', value: games.casinoWins },
   ];
 
   return (
@@ -245,7 +244,7 @@ export default function DashboardOverviewPage() {
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--muted)]">
           {profile.bio?.trim()
             ? profile.bio.trim()
-            : 'Ini ringkasan akunmu. Yang penting kelihatan dulu, sisanya tinggal pilih mau ngapain.'}
+            : 'Saldo, level, dan aktivitas akun dalam satu tempat.'}
         </p>
       </header>
 
@@ -276,7 +275,7 @@ export default function DashboardOverviewPage() {
       <div className="grid gap-6 lg:grid-cols-5">
         <section aria-labelledby="mau-ngapain" className="min-w-0 lg:col-span-3">
           <h2 id="mau-ngapain" className={`${display} mb-3 text-lg`}>
-            Mau ngapain?
+            Akses cepat
           </h2>
           <div className="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--surface)]">
             {actions.map((action) => (
@@ -288,20 +287,20 @@ export default function DashboardOverviewPage() {
         <div className="min-w-0 space-y-6 lg:col-span-2">
           <section aria-labelledby="info-akun">
             <h2 id="info-akun" className={`${display} mb-3 text-lg`}>
-              Info akun
+              Informasi akun
             </h2>
             <div className="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4">
-              <InfoRow label="Serial Number">
+              <InfoRow label="Nomor seri">
                 <span className={`${mono} break-all text-right text-sm`}>
                   {profile.serialNumber || '-'}
                 </span>
               </InfoRow>
-              <InfoRow label="Referral Code">
+              <InfoRow label="Kode referral">
                 <ReferralCode code={profile.referralCode} />
               </InfoRow>
               <InfoRow label="Status akun">
                 <span className="text-sm font-medium">
-                  {profile.vip ? 'VIP' : 'Biasa'}
+                  {profile.vip ? 'VIP' : 'Reguler'}
                 </span>
               </InfoRow>
               <InfoRow label="Profil dilihat">
@@ -477,7 +476,7 @@ function ReferralCode({ code }: { code?: string }) {
       <button
         type="button"
         onClick={copy}
-        aria-label={copied ? 'Referral code tersalin' : 'Salin referral code'}
+        aria-label={copied ? 'Kode referral tersalin' : 'Salin kode referral'}
         className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-[var(--muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
       >
         {copied ? (

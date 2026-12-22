@@ -72,7 +72,7 @@ export default function BotConfigPage() {
 
   const startConnecting = () => {
     if (pairingMethod === 'code' && !phoneNumber) {
-      alert('Isi nomor WhatsApp kamu dulu ya.');
+      alert('Silakan isi nomor WhatsApp terlebih dahulu.');
       return;
     }
 
@@ -117,10 +117,9 @@ export default function BotConfigPage() {
             Bot WhatsApp
           </h1>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--muted)]">
-            Hubungkan bot kamu dari sini, setelah login. Pairing publik sudah ditutup
-            karena di-spam sampai server down, jadi sekarang connect hanya lewat
-            dashboard ini. Backend pairing-nya belum tersambung, jadi bagian tautkan
-            perangkat di bawah masih simulasi dan belum nyambung ke WhatsApp beneran.
+            Penautan bot hanya tersedia setelah login untuk mencegah penyalahgunaan.
+            Backend pairing belum tersambung, sehingga alur penautan perangkat di
+            halaman ini masih simulasi dan belum terhubung ke WhatsApp.
           </p>
         </div>
 
@@ -159,8 +158,7 @@ export default function BotConfigPage() {
               Tautkan perangkat
             </h2>
             <p className="mb-6 mt-1.5 text-sm leading-relaxed text-[var(--muted)]">
-              Pilih caranya: pindai kode QR atau masukkan kode pairing. Dua-duanya
-              masih contoh tampilan di halaman ini.
+              Pilih metode penautan: kode QR atau kode pairing. Keduanya masih simulasi.
             </p>
 
             <AnimatePresence mode="wait">
@@ -268,10 +266,10 @@ export default function BotConfigPage() {
                       <div className="max-w-md space-y-2">
                         <p className="text-sm font-bold text-[var(--text)]">Pindai kode QR dari WhatsApp</p>
                         <p className="text-xs leading-relaxed text-[var(--muted)]">
-                          Biasanya caranya: buka WhatsApp, masuk ke Menu atau Pengaturan
+                          Langkah umumnya: buka WhatsApp, masuk ke Menu atau Pengaturan
                           &gt; Perangkat tertaut &gt; Tautkan perangkat, lalu arahkan kamera
-                          ke layar ini. QR di atas cuma contoh, jadi belum bisa dipakai
-                          menautkan beneran.
+                          ke layar ini. Kode QR di atas adalah contoh dan belum dapat
+                          digunakan untuk penautan.
                         </p>
                       </div>
                     </div>
@@ -285,9 +283,9 @@ export default function BotConfigPage() {
                       <div className="max-w-md space-y-2">
                         <p className="text-sm font-bold text-[var(--text)]">Masukkan kode pairing di WhatsApp</p>
                         <p className="text-xs leading-relaxed text-[var(--muted)]">
-                          Biasanya caranya: buka Perangkat tertaut di WhatsApp, pilih
+                          Langkah umumnya: buka Perangkat tertaut di WhatsApp, pilih
                           &quot;Tautkan dengan nomor telepon&quot;, lalu masukkan kode
-                          8 karakter ini. Kode di atas cuma contoh simulasi.
+                          8 karakter ini. Kode di atas adalah contoh simulasi.
                         </p>
                       </div>
                     </div>
@@ -326,11 +324,11 @@ export default function BotConfigPage() {
                   </div>
                   <div className="flex-1 space-y-2 text-center sm:text-left">
                     <h3 className="font-bold text-emerald-700 dark:text-emerald-400">
-                      Kelihatannya sudah terhubung (simulasi)
+                      Terhubung (simulasi)
                     </h3>
                     <p className="text-sm leading-relaxed text-[var(--muted)]">
-                      Ini status contoh di halaman ini saja, bukan sesi WhatsApp asli.
-                      Jadi perintah bot belum jalan dari sini.
+                      Status ini hanya contoh tampilan, bukan sesi WhatsApp aktif. Perintah
+                      bot belum dapat dijalankan dari halaman ini.
                     </p>
                     <div className="pt-2">
                       <button
@@ -381,30 +379,30 @@ export default function BotConfigPage() {
             <div className="space-y-3">
               <Toggle
                 label="Pesan sambutan"
-                description="Sambut anggota grup yang baru masuk."
+                description="Kirim pesan sambutan untuk anggota grup baru."
                 value={welcomeMessage}
                 onChange={setWelcomeMessage}
               />
               <Toggle
                 label="Unduh otomatis"
-                description="Link yang dikirim di chat langsung diunduhkan."
+                description="Unduh tautan yang dikirim di chat secara otomatis."
                 value={autoDownloader}
                 onChange={setAutoDownloader}
               />
               <Toggle
                 label="Mode sendiri"
-                description="Bot cuma merespons kamu, orang lain diabaikan."
+                description="Bot hanya merespons pemilik akun."
                 value={selfMode}
                 onChange={setSelfMode}
               />
             </div>
 
             <div className="space-y-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4 text-xs leading-relaxed text-[var(--muted)]">
-              <p className="font-bold text-[var(--text)]">Catatan jujur</p>
+              <p className="font-bold text-[var(--text)]">Catatan</p>
               <p>
                 Pengaturan di halaman ini masih contoh tampilan dan belum tersimpan ke
-                server. Bot Asuma jalan di server yang Ditss sewa, jadi ketersediaannya
-                ngikutin server itu — bukan janji online terus-terusan.
+                server. Ketersediaan bot mengikuti kondisi server Asuma dan tidak
+                dijamin selalu online.
               </p>
             </div>
           </div>

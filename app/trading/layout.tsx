@@ -6,7 +6,7 @@ import { GlassNav } from "@/components/GlassNav";
 export const metadata: Metadata = pageMetadata({
   title: 'Trading ASUMA',
   description:
-    'Simulator trading ASUMA di AsumaBot: order book dan matching beneran, saldo mainan dari game. Buat belajar, bukan investasi, tidak bisa dicairkan.',
+    'Simulator edukasi trading ASUMA di Asuma dengan order book dan matching antar pengguna. Saldo bersifat simulasi, bukan investasi, dan tidak dapat dicairkan.',
   path: '/trading',
 });
 

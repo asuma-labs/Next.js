@@ -19,7 +19,7 @@ import { useRouter } from "next/navigation";
 const NAV_ITEMS = [
   { name: "Beranda", href: "/dashboard", icon: Home },
   { name: "Trading", href: "/trading", icon: TrendingUp },
-  { name: "Games", href: "/games", icon: Gamepad2 },
+  { name: "Permainan", href: "/games", icon: Gamepad2 },
   { name: "Profil", href: "/profile", icon: User },
 ];
 

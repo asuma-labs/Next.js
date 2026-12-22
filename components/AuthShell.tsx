@@ -155,7 +155,7 @@ export function AuthShell({
             >
               Syarat &amp; Ketentuan
             </Link>{' '}
-            serta{' '}
+            dan{' '}
             <Link
               href="/privasi"
               className={`font-medium text-[var(--text)] underline decoration-[var(--border-hover)] underline-offset-4 hover:decoration-[var(--accent-solid)] ${authFocus}`}

@@ -11,13 +11,13 @@ const OPTIONS = [
   {
     value: 'dark',
     label: 'Gelap',
-    desc: 'Hitam abu khas Asuma. Default-nya memang ini.',
+    desc: 'Tema gelap khas Asuma dan pilihan bawaan.',
     icon: Moon,
   },
   {
     value: 'light',
     label: 'Terang',
-    desc: 'Putih bersih dengan aksen biru yang sama.',
+    desc: 'Tema terang dengan aksen biru Asuma.',
     icon: Sun,
   },
 ] as const;
@@ -38,9 +38,9 @@ export default function SettingsAppearancePage() {
   return (
     <div>
       <PageHeader
-        label="Preferences"
-        title="Appearance"
-        desc="Pilih tema yang enak di mata kamu. Pilihan tersimpan di browser ini, jadi kunjungan berikutnya tetap sama."
+        label="Preferensi"
+        title="Tampilan"
+        desc="Pilih tema tampilan. Pilihan tersimpan di browser ini untuk kunjungan berikutnya."
       />
       <div className="grid gap-4 sm:grid-cols-2" role="radiogroup" aria-label="Pilihan tema">
         {OPTIONS.map((option) => {
@@ -69,7 +69,7 @@ export default function SettingsAppearancePage() {
                 {isActive && (
                   <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-text)]">
                     <Check className="h-4 w-4" aria-hidden="true" />
-                    Dipakai
+                    Aktif
                   </span>
                 )}
               </span>

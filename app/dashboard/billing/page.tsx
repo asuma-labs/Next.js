@@ -34,44 +34,44 @@ const PLANS: Plan[] = [
     id: 'vip',
     name: 'VIP Premium',
     icon: Crown,
-    tagline: 'Buat akun kamu sendiri.',
+    tagline: 'Untuk akun pribadi.',
     features: [
-      'Limit perintah lebih besar dari akun biasa',
+      'Batas perintah lebih besar dari akun reguler',
       'Badge VIP di profil dan chat',
       'Fitur eksklusif VIP yang sudah tersedia di bot',
     ],
-    message: 'Halo, aku mau upgrade VIP Premium Asuma.',
+    message: 'Halo, saya ingin upgrade VIP Premium Asuma.',
   },
   {
     id: 'sewa-bot',
     name: 'Sewa Bot',
     icon: Bot,
-    tagline: 'Buat grup WhatsApp kamu.',
+    tagline: 'Untuk grup WhatsApp.',
     features: [
-      'Bot Asuma masuk ke grup kamu selama masa sewa',
-      'Fitur grup bot bisa dipakai anggota grup',
-      'Masa sewa dan jumlah grup dibicarakan di chat',
+      'Bot Asuma bergabung ke grup selama masa sewa',
+      'Fitur grup bot dapat digunakan anggota grup',
+      'Masa sewa dan jumlah grup dibahas melalui chat',
     ],
-    message: 'Halo, aku mau sewa bot Asuma buat grupku.',
+    message: 'Halo, saya ingin menyewa bot Asuma untuk grup saya.',
   },
   {
     id: 'vip-sewa',
     name: 'VIP + Sewa Bot',
     icon: Package,
-    tagline: 'Akun VIP sekalian bot di grup.',
+    tagline: 'Akun VIP dan bot grup dalam satu paket.',
     features: [
       'Semua keuntungan VIP Premium',
-      'Bot Asuma di grup kamu selama masa sewa',
-      'Satu kali chat buat dua-duanya',
+      'Bot Asuma bergabung ke grup selama masa sewa',
+      'Satu proses pembelian untuk kedua layanan',
     ],
-    message: 'Halo, aku mau paket VIP Premium + Sewa Bot Asuma.',
+    message: 'Halo, saya ingin membeli paket VIP Premium + Sewa Bot Asuma.',
   },
 ];
 
 function buyLink(plan: Plan, username?: string): string {
   const lines = [plan.message];
   if (username) lines.push(`Username: ${username}`);
-  lines.push('Boleh info harga dan cara bayarnya?');
+  lines.push('Mohon informasi harga dan cara pembayarannya.');
   return `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(lines.join('\n'))}`;
 }
 
@@ -94,14 +94,14 @@ export default function UpgradePage() {
           Upgrade
         </h1>
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--muted)]">
-          Belum ada pembayaran otomatis di sini. Pilih paket, pencet Beli
-          sekarang, kamu diarahkan ke WhatsApp admin buat harga dan cara
-          bayarnya. Paket aktif setelah pembayaran dikonfirmasi admin.
+          Pembayaran otomatis belum tersedia. Pilih paket dan tekan Beli sekarang
+          untuk diarahkan ke WhatsApp admin. Harga dan cara pembayaran disampaikan
+          melalui chat, dan paket aktif setelah pembayaran manual dikonfirmasi.
         </p>
         {isVip && (
           <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-bold text-amber-700 dark:text-amber-400">
             <Crown className="h-3.5 w-3.5" />
-            Akun kamu sekarang VIP
+            Akun ini sudah VIP
           </p>
         )}
       </motion.div>
@@ -140,7 +140,7 @@ export default function UpgradePage() {
               </ul>
 
               <p className="mt-6 text-sm font-medium text-[var(--text)]">
-                Chat admin buat harga dan cara bayar
+                Harga dan pembayaran melalui WhatsApp admin
               </p>
               <a
                 href={buyLink(plan, username)}
@@ -160,27 +160,26 @@ export default function UpgradePage() {
         <h2
           className={`${display} text-base font-bold tracking-tight text-[var(--text)]`}
         >
-          Cara belinya
+          Cara pembelian
         </h2>
         <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm leading-relaxed text-[var(--muted)]">
-          <li>Pencet Beli sekarang di paket yang kamu mau.</li>
+          <li>Tekan Beli sekarang pada paket pilihan Anda.</li>
           <li>
-            Kamu masuk ke WhatsApp admin dengan pesan yang sudah terisi.
-            Tinggal kirim.
+            Anda diarahkan ke WhatsApp admin dengan pesan yang sudah terisi.
+            Kirim pesan tersebut untuk melanjutkan.
           </li>
-          <li>Admin kasih harga dan cara bayar, kamu bayar manual.</li>
-          <li>Setelah pembayaran dikonfirmasi, paketmu diaktifkan admin.</li>
+          <li>Admin menyampaikan harga dan cara pembayaran. Pembayaran dilakukan secara manual.</li>
+          <li>Setelah pembayaran dikonfirmasi, admin mengaktifkan paket Anda.</li>
         </ol>
         <p className="mt-4 border-t border-[var(--border)] pt-4 text-sm leading-relaxed text-[var(--muted)]">
-          Satu hal biar jelas: saldo Asuma tidak dijual di sini. Saldo didapat
-          dari main game dan daily claim, bukan dibeli. Yang dijual cuma
-          paket VIP dan sewa bot.
+          Saldo Asuma tidak dijual. Saldo diperoleh dari permainan dan klaim
+          harian. Paket berbayar yang tersedia adalah VIP dan sewa bot.
         </p>
         {username && (
           <p className="mt-2 text-xs text-[var(--muted)]">
-            Pesan WhatsApp-nya otomatis menyertakan username kamu,{' '}
-            <span className={mono}>@{username}</span>, biar admin gampang
-            mengaktifkan paket ke akun yang benar.
+            Pesan WhatsApp otomatis menyertakan username Anda,{' '}
+            <span className={mono}>@{username}</span>, agar admin dapat
+            mengaktifkan paket pada akun yang tepat.
           </p>
         )}
       </section>

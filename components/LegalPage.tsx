@@ -88,7 +88,7 @@ export function LegalPage({
         </article>
 
         <p className="mt-8 text-center text-sm text-[var(--muted)]">
-          Lanjut baca{' '}
+          Baca juga{' '}
           <Link
             href={crossHref}
             className={`font-semibold text-[var(--accent-text)] ${focus}`}
@@ -99,7 +99,7 @@ export function LegalPage({
         </p>
 
         <footer className="mt-14 flex flex-col items-center justify-between gap-3 border-t border-[var(--border)] pt-8 text-[13px] text-[var(--muted)] sm:flex-row">
-          <p>© {new Date().getFullYear()} Asuma.</p>
+          <p>© 2026 Asuma. All rights reserved.</p>
           <p className="font-[family-name:var(--font-jetbrains)]">asuma.my.id</p>
         </footer>
       </div>

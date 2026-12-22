@@ -63,7 +63,7 @@ export default function UserPage() {
         setIsOwner(false);
         setUserData(publicData.data);
       } catch (err) {
-        setError('User tidak ditemukan atau terjadi kesalahan');
+        setError('Pengguna tidak ditemukan atau terjadi kesalahan.');
       } finally {
         setLoading(false);
       }
@@ -108,9 +108,9 @@ export default function UserPage() {
       <AppShell username={username} isOwner={false} pageLabel="dashboard">
         <div className="flex min-h-[50vh] items-center justify-center">
           <div className="w-full max-w-md rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 text-center">
-            <h1 className="text-lg font-semibold">Nggak ketemu</h1>
+            <h1 className="text-lg font-semibold">Tidak ditemukan</h1>
             <p className="mt-2 text-sm text-[var(--muted)]">
-              {error || 'User tidak ditemukan atau terjadi kesalahan'}
+              {error || 'Pengguna tidak ditemukan atau terjadi kesalahan.'}
             </p>
             <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
               <button

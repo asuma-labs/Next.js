@@ -39,7 +39,7 @@ export default function AboutPage() {
         >
           <Link href="/" className="inline-flex items-center text-[var(--muted)] hover:text-[var(--text)] transition-colors font-medium">
             <ArrowLeft className="w-4 h-4 mr-2 transition-transform group-hover:-translate-x-1" />
-            Back to Home
+            Kembali ke Beranda
           </Link>
         </motion.div>
 
@@ -50,10 +50,10 @@ export default function AboutPage() {
           className="text-center space-y-4"
         >
           <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight bg-clip-text text-transparent">
-            About
+            Tentang Asuma
           </h1>
           <p className="text-[var(--muted)] max-w-2xl mx-auto text-lg leading-relaxed">
-            Pelajari lebih lanjut tentang Ditss, developer di balik Asuma, dan mengenal lebih dalam tentang Asuma Bot.
+            Kenali Asuma sebagai produk, serta founder yang memimpin pengembangannya.
           </p>
         </motion.div>
 
@@ -73,10 +73,10 @@ export default function AboutPage() {
                   <Code2 className="w-7 h-7" />
                 </div>
                 <h2 className="text-2xl font-bold mb-3 text-[var(--text)] flex items-center">
-                  Tentang Ditss
+                  Founder: Ditss
                 </h2>
                 <p className="text-[var(--muted)] mb-6 flex-1 leading-relaxed text-sm">
-                  Pengembang di balik Asuma. Fokus pada pengembangan aplikasi web modern, backend API, dan WhatsApp bot.
+                  Profil founder Asuma, dengan fokus pada aplikasi web, backend API, dan bot WhatsApp.
                 </p>
                 <div className="flex items-center text-[var(--accent-text)] font-semibold group-hover:translate-x-2 transition-transform">
                   Baca selengkapnya <ArrowRight className="w-4 h-4 ml-2" />
@@ -98,7 +98,7 @@ export default function AboutPage() {
                   Mengenal Asuma
                 </h2>
                 <p className="text-[var(--muted)] mb-6 flex-1 leading-relaxed text-sm">
-                  Bot WhatsApp multifungsi yang dirancang untuk membantu pengelolaan grup, hiburan, dan otomatisasi sehari-hari.
+                  Bot WhatsApp untuk moderasi grup, downloader media, game, chat, dashboard, dan simulator trading.
                 </p>
                 <div className="flex items-center text-[var(--accent-text)] font-semibold group-hover:translate-x-2 transition-transform">
                   Baca selengkapnya <ArrowRight className="w-4 h-4 ml-2" />

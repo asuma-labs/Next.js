@@ -124,7 +124,7 @@ function ProfileSettings({ data }: { data: MeData }) {
       if (computedAge === null || computedAge < 5 || computedAge > 120) {
         setSaveState({
           kind: 'error',
-          message: 'Tanggal lahirnya nggak masuk akal. Cek lagi ya.',
+          message: 'Tanggal lahir tidak valid. Silakan periksa kembali.',
         });
         return;
       }
@@ -162,7 +162,7 @@ function ProfileSettings({ data }: { data: MeData }) {
         message:
           error instanceof Error && error.message
             ? error.message
-            : 'Gagal menyimpan profil. Coba lagi sebentar lagi.',
+            : 'Gagal menyimpan profil. Silakan coba lagi nanti.',
       });
     } finally {
       setSaving(false);
@@ -179,9 +179,9 @@ function ProfileSettings({ data }: { data: MeData }) {
   return (
     <div>
       <PageHeader
-        label="Account Settings"
-        title="Profile"
-        desc="Atur bagaimana profilmu tampil ke orang lain. Tanggal lahir selalu privat, yang bisa tampil cuma umurnya, itu pun kalau kamu izinkan."
+        label="Pengaturan akun"
+        title="Profil"
+        desc="Atur tampilan profil publik. Tanggal lahir tidak ditampilkan; umur hanya tampil jika Anda mengizinkannya."
       />
 
       <section className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
@@ -247,7 +247,7 @@ function ProfileSettings({ data }: { data: MeData }) {
             href={`/${encodeURIComponent(username)}`}
             className={`mt-6 inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--border)] px-4 py-2.5 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)] ${focusRing}`}
           >
-            Lihat profil publikku
+            Lihat profil publik
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         )}
@@ -285,8 +285,8 @@ function ProfileSettings({ data }: { data: MeData }) {
               className={`${inputClass} mt-2`}
             />
             <p id="display-name-hint" className={hintClass}>
-              Boleh sama dengan orang lain, beda dengan username. Kosongkan
-              kalau mau pakai username saja.
+              Nama tampilan dapat sama dengan pengguna lain. Kosongkan untuk
+              menggunakan username.
             </p>
           </div>
 
@@ -312,7 +312,7 @@ function ProfileSettings({ data }: { data: MeData }) {
               onChange={(e) => set('bio', e.target.value)}
               maxLength={BIO_MAX}
               rows={3}
-              placeholder="Ceritain dikit tentang kamu."
+              placeholder="Tulis bio singkat."
               className={`${inputClass} mt-2 resize-y`}
             />
           </div>
@@ -330,9 +330,9 @@ function ProfileSettings({ data }: { data: MeData }) {
               className={`${inputClass} mt-2 [color-scheme:light] dark:[color-scheme:dark]`}
             />
             <p id="birth-date-hint" className={hintClass}>
-              Tanggalnya nggak pernah ditampilkan ke siapa pun.
+              Tanggal lahir tidak pernah ditampilkan.
               {computedAge !== null && computedAge >= 0
-                ? ` Umurmu sekarang ${computedAge} tahun.`
+                ? ` Umur saat ini ${computedAge} tahun.`
                 : ''}
             </p>
             <Toggle
@@ -345,7 +345,7 @@ function ProfileSettings({ data }: { data: MeData }) {
 
           <div>
             <label htmlFor="gender" className={labelClass}>
-              Gender
+              Jenis kelamin
             </label>
             <select
               id="gender"
@@ -362,7 +362,7 @@ function ProfileSettings({ data }: { data: MeData }) {
             </select>
             <Toggle
               id="gender-public"
-              label="Tampilkan gender di profil publik"
+              label="Tampilkan jenis kelamin di profil publik"
               checked={fields.genderPublic}
               onChange={(value) => set('genderPublic', value)}
             />
@@ -429,8 +429,8 @@ function PhotoSection({
     <section className="mt-6 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
       <h2 className={`${heading} text-lg text-[var(--text)]`}>Foto profil & banner</h2>
       <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
-        Gambar saja, maksimal 5 MB. Foto baru langsung tampil di profil publik,
-        chat, dan DM.
+        Gunakan berkas gambar dengan ukuran maksimal 5 MB. Foto baru langsung
+        tampil di profil publik, chat, dan DM.
       </p>
       <div className="mt-5 grid gap-6 sm:grid-cols-2">
         <ImageUploader
@@ -483,11 +483,11 @@ function ImageUploader({
     setResult(null);
     if (!picked) return;
     if (!picked.type.startsWith('image/')) {
-      setResult({ kind: 'error', message: 'File-nya harus gambar ya.' });
+      setResult({ kind: 'error', message: 'Silakan pilih berkas gambar.' });
       return;
     }
     if (picked.size > MAX_IMAGE_BYTES) {
-      setResult({ kind: 'error', message: 'Gambarnya kegedean, maksimal 5 MB.' });
+      setResult({ kind: 'error', message: 'Ukuran gambar melebihi 5 MB.' });
       return;
     }
     setFile(picked);
@@ -504,8 +504,8 @@ function ImageUploader({
         reader.onload = () =>
           typeof reader.result === 'string'
             ? resolve(reader.result)
-            : reject(new Error('Gambarnya nggak kebaca. Coba file lain.'));
-        reader.onerror = () => reject(new Error('Gambarnya nggak kebaca. Coba file lain.'));
+            : reject(new Error('Gambar tidak dapat dibaca. Silakan pilih berkas lain.'));
+        reader.onerror = () => reject(new Error('Gambar tidak dapat dibaca. Silakan pilih berkas lain.'));
         reader.readAsDataURL(file);
       });
       const token = getToken();
@@ -536,7 +536,7 @@ function ImageUploader({
         message:
           error instanceof Error && error.message
             ? error.message
-            : `Gagal mengunggah ${title.toLowerCase()}. Coba lagi sebentar lagi.`,
+            : `Gagal mengunggah ${title.toLowerCase()}. Silakan coba lagi nanti.`,
       });
     } finally {
       setUploading(false);
@@ -615,8 +615,8 @@ function ImageUploader({
       </div>
       {file && !result && (
         <p className={`${hintClass} break-all`}>
-          {file.name} · {(file.size / 1024).toFixed(0)} KB. Pencet Simpan buat
-          memasangnya.
+          {file.name} · {(file.size / 1024).toFixed(0)} KB. Tekan Simpan untuk
+          memasang gambar ini.
         </p>
       )}
       {result && (
@@ -740,7 +740,7 @@ function UsernameSection({
         if (res?.success === false || res?.error) {
           setCheck({
             kind: 'unavailable',
-            reason: errorMessage(res, 'Username nggak bisa dicek sekarang.'),
+            reason: errorMessage(res, 'Ketersediaan username belum dapat diperiksa.'),
           });
           return;
         }
@@ -760,7 +760,7 @@ function UsernameSection({
         if (requestRef.current !== requestId) return;
         setCheck({
           kind: 'unavailable',
-          reason: 'Gagal mengecek username. Coba lagi sebentar lagi.',
+          reason: 'Gagal memeriksa username. Silakan coba lagi nanti.',
         });
       }
     }, 500);
@@ -789,7 +789,7 @@ function UsernameSection({
       setCheck({ kind: 'idle' });
       setResult({
         kind: 'success',
-        message: `Username diganti jadi @${next}. Link profil lamamu tetap diarahkan ke sini untuk sementara.`,
+        message: `Username berubah menjadi @${next}. Tautan profil lama tetap diarahkan ke profil ini untuk sementara.`,
       });
     } catch (error) {
       setResult({
@@ -797,7 +797,7 @@ function UsernameSection({
         message:
           error instanceof Error && error.message
             ? error.message
-            : 'Gagal mengganti username. Coba lagi sebentar lagi.',
+            : 'Gagal mengganti username. Silakan coba lagi nanti.',
       });
     } finally {
       setChanging(false);
@@ -810,13 +810,13 @@ function UsernameSection({
       <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">
         Username sekarang{' '}
         <span className={`${mono} text-[var(--text)]`}>@{username || '-'}</span>,
-        jadi alamat profil publikmu. Ganti username cuma bisa sekali dalam 30
-        hari, jadi pilih yang beneran kamu mau.
+        menjadi alamat profil publik Anda. Username hanya dapat diganti sekali
+        dalam 30 hari, jadi pastikan pilihan baru sudah sesuai.
       </p>
 
       {inCooldown && (
         <p className="mt-4 rounded-lg border border-[var(--border)] bg-[var(--surface-hover)] px-4 py-3 text-sm text-[var(--muted)]">
-          Kamu baru saja ganti username. Bisa ganti lagi mulai {cooldownDate}.
+          Username baru saja diganti. Perubahan berikutnya tersedia mulai {cooldownDate}.
         </p>
       )}
 
@@ -834,7 +834,7 @@ function UsernameSection({
               setResult(null);
             }}
             disabled={inCooldown || changing}
-            placeholder="misal: ditss_aja"
+            placeholder="contoh: nama_pengguna"
             autoComplete="username"
             autoCapitalize="none"
             autoCorrect="off"
@@ -862,12 +862,12 @@ function UsernameSection({
             </span>
           )}
           {sameAsCurrent && (
-            <span className="text-[var(--muted)]">Itu username kamu yang sekarang.</span>
+            <span className="text-[var(--muted)]">Username ini sedang digunakan.</span>
           )}
           {check.kind === 'checking' && (
             <span className="inline-flex items-center gap-1.5 text-[var(--muted)]">
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              Mengecek ketersediaan…
+              Memeriksa ketersediaan…
             </span>
           )}
           {check.kind === 'available' && (

@@ -60,11 +60,10 @@ export function ErrorState({ onRetry }: { onRetry: () => void }) {
     <div className="flex min-h-[50vh] items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 text-center">
         <h1 className={`${heading} text-xl text-[var(--text)]`}>
-          Lagi nggak bisa dimuat
+          Belum dapat dimuat
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
-          Koneksinya lagi bermasalah, bukan sesi kamu yang habis. Coba lagi
-          sebentar lagi.
+          Koneksi sedang bermasalah dan sesi Anda tidak berakhir. Silakan coba lagi sesaat lagi.
         </p>
         <button
           type="button"

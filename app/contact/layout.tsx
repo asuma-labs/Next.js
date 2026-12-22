@@ -3,7 +3,7 @@ import { pageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Kontak',
-  description: 'Mau tanya, lapor error, atau usul fitur AsumaBot? Hubungi lewat halaman ini atau WhatsApp admin, dibalas langsung sama pembuatnya.',
+  description: 'Hubungi Asuma untuk pertanyaan, laporan masalah, atau usulan fitur melalui WhatsApp, email, atau formulir kontak.',
   path: '/contact',
 });
 

@@ -36,10 +36,10 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.asuma.my.id"),
   title: {
-    default: "AsumaBot, Bot WhatsApp buat Grup dan Chat Harian",
+    default: "AsumaBot, Bot WhatsApp untuk Grup dan Chat Harian",
     template: "%s | AsumaBot",
   },
-  description: "Bot WhatsApp buat grup dan chat harian: downloader media, game, chat antar pengguna, dashboard, dan simulator trading buat belajar.",
+  description: "AsumaBot adalah bot WhatsApp untuk grup dan chat harian, dilengkapi downloader media, game, chat antar pengguna, dashboard web, dan simulator trading edukasi.",
   keywords: [
     "whatsapp bot",
     "bot wa",    
@@ -47,11 +47,8 @@ export const metadata: Metadata = {
     "axuma bot",
     "bot asuma",
     "bot axuma",
-    "whatsapp automation",
     "bot whatsapp indonesia",
     "asuma.my.id",
-    "ai assistant whatsapp",
-    "group management bot",
   ],
   authors: [{ name: "Ditss", url: "https://www.asuma.my.id/about" }],
   creator: "Ditss",
@@ -60,8 +57,8 @@ export const metadata: Metadata = {
     locale: "id_ID",
     url: "https://www.asuma.my.id",
     siteName: "AsumaBot",
-    title: "AsumaBot, Bot WhatsApp buat Grup dan Chat Harian",
-    description: "Bot WhatsApp buat grup dan chat harian: downloader media, game, chat antar pengguna, dashboard, dan simulator trading buat belajar.",
+    title: "AsumaBot, Bot WhatsApp untuk Grup dan Chat Harian",
+    description: "AsumaBot adalah bot WhatsApp untuk grup dan chat harian, dilengkapi downloader media, game, chat antar pengguna, dashboard web, dan simulator trading edukasi.",
     images: [
       {
         url: "/opengraph-image",
@@ -73,8 +70,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "AsumaBot, Bot WhatsApp buat Grup dan Chat Harian",
-    description: "Bot WhatsApp buat grup dan chat harian: downloader media, game, chat antar pengguna, dashboard, dan simulator trading buat belajar.",
+    title: "AsumaBot, Bot WhatsApp untuk Grup dan Chat Harian",
+    description: "AsumaBot adalah bot WhatsApp untuk grup dan chat harian, dilengkapi downloader media, game, chat antar pengguna, dashboard web, dan simulator trading edukasi.",
     images: ["/opengraph-image"],
   },
   verification: {

@@ -48,7 +48,7 @@ export const dashboardNav: SidebarConfig = {
   contextLabel: 'Dashboard',
   sections: [
     {
-      label: 'Overview',
+      label: 'Utama',
       items: [{ href: '/dashboard', label: 'Ringkasan', icon: LayoutDashboard }],
     },
     {
@@ -63,31 +63,31 @@ export const dashboardNav: SidebarConfig = {
       ],
     },
     {
-      label: 'Management',
+      label: 'Layanan',
       items: [
         { href: '/dashboard/billing', label: 'Upgrade', icon: ArrowUpRight },
         { href: '/trading', label: 'Trading', icon: TrendingUp },
       ],
     },
     {
-      label: 'Bot Management',
+      label: 'Bot',
       items: [
         { href: '/dashboard/bot', label: 'Bot WhatsApp', icon: Bot },
       ],
     },
     {
-      label: 'Analytics',
+      label: 'Sistem',
       items: [{ href: '/status', label: 'Status sistem', icon: Activity }],
     },
     {
-      label: 'Developer Tools',
+      label: 'Alat developer',
       items: [
         { href: '/dashboard/downloader', label: 'Pengunduh', icon: Download },
         { href: '/developer', label: 'Developer', icon: Code2 },
       ],
     },
     {
-      label: 'Account',
+      label: 'Akun',
       items: [{ href: '/settings', label: 'Pengaturan', icon: Settings }],
     },
   ],
@@ -95,25 +95,25 @@ export const dashboardNav: SidebarConfig = {
 
 export const settingsNav: SidebarConfig = {
   ariaLabel: 'Menu pengaturan',
-  contextLabel: 'Settings',
+  contextLabel: 'Pengaturan',
   sections: [
     {
-      label: 'Account Settings',
+      label: 'Pengaturan akun',
       items: [
-        { href: '/settings', label: 'General', icon: Settings },
-        { href: '/settings/profile', label: 'Profile', icon: User },
+        { href: '/settings', label: 'Umum', icon: Settings },
+        { href: '/settings/profile', label: 'Profil', icon: User },
       ],
     },
     {
-      label: 'Security',
+      label: 'Keamanan',
       items: [
         { href: '/settings/security', label: 'Keamanan & sesi', icon: ShieldCheck },
       ],
     },
     {
-      label: 'Preferences',
+      label: 'Preferensi',
       items: [
-        { href: '/settings/appearance', label: 'Appearance', icon: Palette },
+        { href: '/settings/appearance', label: 'Tampilan', icon: Palette },
       ],
     },
     {
@@ -134,7 +134,7 @@ export const developerNav: SidebarConfig = {
       items: [{ href: '/developer', label: 'Ringkasan', icon: Code2 }],
     },
     {
-      label: 'Resources',
+      label: 'Sumber daya',
       items: [
         { href: '/status', label: 'Status sistem', icon: Activity },
         {
@@ -146,7 +146,7 @@ export const developerNav: SidebarConfig = {
       ],
     },
     {
-      label: 'Account',
+      label: 'Akun',
       items: [
         { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
         { href: '/settings', label: 'Pengaturan', icon: Settings },

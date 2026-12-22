@@ -1,7 +1,7 @@
 {
   "name": "AsumaBot",
   "short_name": "AsumaBot",
-  "description": "Bot WhatsApp buat grup dan chat harian: downloader media, game, chat antar pengguna, dashboard, dan simulator trading buat belajar.",
+  "description": "AsumaBot adalah bot WhatsApp untuk grup dan chat harian, dilengkapi downloader media, game, chat antar pengguna, dashboard web, dan simulator trading edukasi.",
   "start_url": "/",
   "scope": "/",
   "id": "/?source=pwa",
@@ -177,7 +177,7 @@
     {
       "name": "Buka Bot",
       "short_name": "Bot",
-      "description": "Buka Asuma Bot langsung",
+      "description": "Buka AsumaBot",
       "url": "/?source=pwa",
       "icons": [
         {
