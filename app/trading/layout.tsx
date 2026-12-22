@@ -26,7 +26,7 @@ export default function TradingLayout({
             {/* Ruang bawah di mobile supaya konten terakhir tidak
                 tertutup GlassNav; GlassNav sendiri hanya tampil
                 bila sudah login. */}
-            <div className="pb-24 md:pb-0">{children}</div>
+            <div className="pb-28 md:pb-0">{children}</div>
             <GlassNav />
         </>
     );
