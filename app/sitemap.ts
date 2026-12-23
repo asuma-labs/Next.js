@@ -1,7 +1,5 @@
 import type { MetadataRoute } from 'next';
 
-// Hanya halaman publik yang beneran ada. Dashboard, settings, dan API
-// tidak masuk sini.
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = 'https://www.asuma.my.id';
   const routes: Array<{

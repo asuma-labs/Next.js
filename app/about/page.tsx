@@ -1,4 +1,3 @@
-// app/about/page.tsx
 'use client';
 
 import Link from 'next/link';
@@ -39,7 +38,7 @@ export default function AboutPage() {
           transition={{ duration: 0.5, delay: 0.1 }}
           className="text-center space-y-4"
         >
-          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight bg-clip-text text-transparent">
+          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-[var(--text)]">
             Tentang Asuma
           </h1>
           <p className="text-[var(--muted)] max-w-2xl mx-auto text-lg leading-relaxed">
@@ -59,7 +58,7 @@ export default function AboutPage() {
           >
             <Link href="/about/ditss">
               <div className="group border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface)] hover:border-[var(--border)] transition-all rounded-3xl p-8 cursor-pointer h-full flex flex-col shadow-sm">
-                <div className="bg-[var(--surface)] w-14 h-14 text-[var(--accent-text)] rounded-2xl flex items-center justify-center mb-6 border border-[#2563EB]">
+                <div className="bg-[var(--surface)] w-14 h-14 text-[var(--accent-text)] rounded-2xl flex items-center justify-center mb-6 border border-[var(--accent)]">
                   <Code2 className="w-7 h-7" />
                 </div>
                 <h2 className="text-2xl font-bold mb-3 text-[var(--text)] flex items-center">

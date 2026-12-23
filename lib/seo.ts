@@ -3,8 +3,6 @@ import type { Metadata } from 'next';
 export const SITE_URL = 'https://www.asuma.my.id';
 export const SITE_NAME = 'AsumaBot';
 
-// Satu pola metadata halaman publik: title unik, description jujur,
-// canonical www, Open Graph + Twitter card gambar OG yang sama.
 export function pageMetadata({
   title,
   description,

@@ -39,7 +39,7 @@ export default function AboutAsumaPage() {
               <Bot className="w-8 h-8" />
             </div>
             <div>
-              <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight bg-clip-text text-transparent">Mengenal Asuma</h1>
+              <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-[var(--text)]">Mengenal Asuma</h1>
               <p className="text-[var(--muted)] text-lg font-medium">Bot WhatsApp untuk Grup dan Chat Harian</p>
             </div>
           </motion.div>
@@ -82,7 +82,7 @@ export default function AboutAsumaPage() {
 
             <div className="mb-12">
               <h2 className="text-2xl font-bold mb-4 text-[var(--text)]">Visi</h2>
-              <div className="border-l-2 border-[#2563EB] pl-5 space-y-4 text-[var(--muted)]">
+              <div className="border-l-2 border-[var(--accent)] pl-5 space-y-4 text-[var(--muted)]">
                 <p>Asuma dirancang untuk membantu aktivitas digital sehari-hari melalui WhatsApp dan web.</p>
                 <p>Teknologi yang baik mudah digunakan, memberikan manfaat yang jelas, dan dapat diakses oleh siapa saja.</p>
                 <p>Asuma menghadirkan pengalaman yang produktif dan menyenangkan bagi pengguna WhatsApp.</p>
@@ -95,7 +95,7 @@ export default function AboutAsumaPage() {
               <div className="space-y-4 max-w-sm mx-auto">
                 <a 
                   href="/register"
-                  className="flex items-center justify-between p-4 bg-[#2563EB]/10 hover:bg-[#2563EB]/15 text-[var(--accent-text)] border border-[#2563EB] rounded-xl transition-colors w-full font-medium shadow-xs"
+                  className="flex items-center justify-between p-4 bg-[var(--accent-soft)] hover:bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent)] rounded-xl transition-colors w-full font-medium shadow-xs"
                 >
                   <span className="flex items-center"><MessageCircle className="w-5 h-5 mr-3" /> Coba Asuma</span>
                   <ArrowRight className="w-4 h-4" />
@@ -103,7 +103,7 @@ export default function AboutAsumaPage() {
 
                 <a 
                   href="/contact"
-                  className="flex items-center justify-between p-4 bg-[#2563EB]/10 hover:bg-[#2563EB]/15 text-[var(--accent-text)] border border-[#2563EB] rounded-xl transition-colors w-full font-medium shadow-xs"
+                  className="flex items-center justify-between p-4 bg-[var(--accent-soft)] hover:bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent)] rounded-xl transition-colors w-full font-medium shadow-xs"
                 >
                   <span className="flex items-center"><HeartHandshake className="w-5 h-5 mr-3" /> Kolaborasi dan Saran</span>
                   <ArrowRight className="w-4 h-4" />

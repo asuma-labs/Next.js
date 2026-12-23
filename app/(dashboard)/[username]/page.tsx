@@ -1,4 +1,3 @@
-// app/[username]/page.tsx
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -32,7 +31,6 @@ export default function UserPage() {
         if (!publicRes.ok) throw new Error('User not found');
         const publicData = await publicRes.json();
 
-        // Username lama: backend membalas redirectTo ke username baru.
         const redirectTo = publicData?.data?.redirectTo ?? publicData?.redirectTo;
         if (
           typeof redirectTo === 'string' &&
@@ -53,10 +51,6 @@ export default function UserPage() {
               return;
             }
           } catch {
-            // Owner-check gagal: 401 berarti token sudah dibersihkan
-            // apiFetch, error transien berarti backend lagi bermasalah.
-            // Dua-duanya bukan alasan redirect ke login — data publik
-            // sudah di tangan, tampilkan profil publik saja.
           }
         }
 
@@ -116,13 +110,13 @@ export default function UserPage() {
               <button
                 type="button"
                 onClick={() => setReloadKey((key) => key + 1)}
-                className="min-h-11 rounded-xl bg-[#2563EB] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                className="min-h-11 rounded-xl bg-[var(--accent-strong)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-strong-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
               >
                 Coba lagi
               </button>
               <Link
                 href="/"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--border)] px-5 py-2.5 text-sm font-semibold transition-colors hover:bg-[var(--surface-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--border)] px-5 py-2.5 text-sm font-semibold transition-colors hover:bg-[var(--surface-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
               >
                 Kembali ke Beranda
               </Link>

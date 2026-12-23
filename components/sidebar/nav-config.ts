@@ -15,18 +15,11 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
-/**
- * Konfigurasi navigasi sidebar kontekstual.
- * Satu komponen AppSidebar membaca konfigurasi ini; tiap area route
- * (dashboard/settings/developer) punya konfigurasinya sendiri.
- * Hanya route yang benar-benar ada yang boleh masuk sini.
- */
 export interface NavItem {
   href: string;
   label: string;
   icon: LucideIcon;
   external?: boolean;
-  /** Kunci badge dinamis yang diisi AppSidebar (mis. unread DM). */
   badgeKey?: 'dm-unread';
 }
 
@@ -36,9 +29,7 @@ export interface NavSection {
 }
 
 export interface SidebarConfig {
-  /** Label aria untuk <nav>. */
   ariaLabel: string;
-  /** Teks kecil di bawah logo, penanda konteks area. */
   contextLabel: string;
   sections: NavSection[];
 }
@@ -49,7 +40,7 @@ export const dashboardNav: SidebarConfig = {
   sections: [
     {
       label: 'Utama',
-      items: [{ href: '/dashboard', label: 'Ringkasan', icon: LayoutDashboard }],
+      items: [{ href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard }],
     },
     {
       label: 'Komunitas',
@@ -131,7 +122,7 @@ export const developerNav: SidebarConfig = {
   sections: [
     {
       label: 'Developer',
-      items: [{ href: '/developer', label: 'Ringkasan', icon: Code2 }],
+      items: [{ href: '/developer', label: 'Developer', icon: Code2 }],
     },
     {
       label: 'Sumber daya',

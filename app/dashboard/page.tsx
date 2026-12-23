@@ -1,4 +1,3 @@
-// app/dashboard/page.tsx
 'use client';
 
 import Link from 'next/link';
@@ -113,9 +112,6 @@ export default function DashboardOverviewPage() {
           return;
         }
 
-        // success:false tanpa 401 bukan bukti sesi habis, bisa gangguan
-        // sesaat di backend. Perlakukan sebagai error transien dan retry,
-        // kecuali pesannya jelas soal otorisasi.
         const message = String(res.error || res.message || '').toLowerCase();
         if (message.includes('unauthorized') || message.includes('token')) {
           router.push('/login');
@@ -125,7 +121,6 @@ export default function DashboardOverviewPage() {
       } catch (error) {
         if (cancelledRef.current) return;
 
-        // Hanya 401 yang berarti harus login ulang.
         if (isUnauthorized(error)) {
           router.push('/login');
           return;
@@ -139,7 +134,6 @@ export default function DashboardOverviewPage() {
           continue;
         }
 
-        // Error transien setelah retry: tetap di halaman ini, token utuh.
         setFailed(true);
         setLoading(false);
       }
@@ -220,8 +214,6 @@ export default function DashboardOverviewPage() {
         );
         return;
       }
-      // Ditolak server (mis. sudah klaim hari ini): tampilkan pesan server
-      // apa adanya dan segarkan status dari data yang dikirim server.
       if (res.data) {
         setDailyClaim(res.data as DailyClaimStatus);
         setDailyClaimState('ready');
@@ -263,14 +255,14 @@ export default function DashboardOverviewPage() {
             <button
               type="button"
               onClick={loadDashboard}
-              className="min-h-11 flex-1 rounded-full bg-[#2563EB] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#1D4ED8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)]"
+              className="min-h-11 flex-1 rounded-full bg-[var(--accent-strong)] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-strong-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)]"
             >
               Coba lagi
             </button>
             <button
               type="button"
               onClick={() => router.push('/')}
-              className="min-h-11 flex-1 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)]"
+              className="min-h-11 flex-1 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)]"
             >
               Ke Beranda
             </button>
@@ -371,7 +363,7 @@ export default function DashboardOverviewPage() {
 
       <section
         aria-label="Saldo Asuma"
-        className="rounded-[var(--radius-card)] bg-[#2563EB] p-5 text-white shadow-[var(--shadow-card)] sm:p-6"
+        className="rounded-[var(--radius-card)] bg-[var(--accent-strong)] p-5 text-white shadow-[var(--shadow-card)] sm:p-6"
       >
         <div className="flex items-start justify-between gap-3">
           <p className="text-sm font-medium text-white/85">Saldo Asuma</p>
@@ -388,14 +380,14 @@ export default function DashboardOverviewPage() {
         <div className="mt-5 grid grid-cols-2 gap-3">
           <Link
             href="/trading"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-white px-3 py-2.5 text-center text-sm font-semibold text-[#1D4ED8] transition-colors hover:bg-blue-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#2563EB]"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-white px-3 py-2.5 text-center text-sm font-semibold text-[var(--accent-text)] transition-colors hover:bg-blue-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--accent-strong)]"
           >
             <TrendingUp size={16} aria-hidden="true" />
             Trading
           </Link>
           <Link
             href="/dashboard/billing"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/50 bg-white/10 px-3 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#2563EB]"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/50 bg-white/10 px-3 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--accent-strong)]"
           >
             <CreditCard size={16} aria-hidden="true" />
             Upgrade
@@ -441,7 +433,7 @@ export default function DashboardOverviewPage() {
             <button
               type="button"
               onClick={loadDailyClaim}
-              className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-sm font-semibold text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)] sm:min-w-40"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-sm font-semibold text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)] sm:min-w-40"
             >
               Coba lagi
             </button>
@@ -454,7 +446,7 @@ export default function DashboardOverviewPage() {
                 dailyClaimState === 'loading' ||
                 !!dailyClaim?.claimedToday
               }
-              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#2563EB] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)] disabled:cursor-not-allowed disabled:bg-[var(--surface-hover)] disabled:text-[var(--muted)] sm:min-w-40"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--accent-strong)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-strong-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)] disabled:cursor-not-allowed disabled:bg-[var(--surface-hover)] disabled:text-[var(--muted)] sm:min-w-40"
             >
               {dailyClaim?.claimedToday && (
                 <Check size={16} aria-hidden="true" />
@@ -668,7 +660,7 @@ function ActionRow({
       </div>
       <Link
         href={href}
-        className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-full bg-[#2563EB] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)] min-[480px]:min-w-32"
+        className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-full bg-[var(--accent-strong)] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-strong-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)] min-[480px]:min-w-32"
       >
         {cta}
         <ChevronRight size={15} aria-hidden="true" />
@@ -725,7 +717,7 @@ function ReferralCode({ code }: { code?: string }) {
         type="button"
         onClick={copy}
         aria-label={copied ? 'Kode referral tersalin' : 'Salin kode referral'}
-        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-[var(--muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-[var(--muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
       >
         {copied ? (
           <Check

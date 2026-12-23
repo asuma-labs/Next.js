@@ -13,11 +13,12 @@ import {
   Smartphone,
   Sliders,
 } from 'lucide-react';
+import { Badge } from '@/components/ui';
 
 const display = 'font-[family-name:var(--font-archivo)]';
 const mono = 'font-[family-name:var(--font-jetbrains)]';
 const focusRing =
-  'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)]';
+  'focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)]';
 const card =
   'rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:p-5';
 
@@ -48,7 +49,7 @@ function Toggle({
         <span
           aria-hidden="true"
           className={`absolute inset-x-0 top-1/2 h-7 -translate-y-1/2 rounded-full transition-colors ${
-            value ? 'bg-[#2563EB]' : 'bg-[var(--border)]'
+            value ? 'bg-[var(--accent-strong)]' : 'bg-[var(--border)]'
           }`}
         />
         <motion.span
@@ -70,7 +71,6 @@ export default function BotConfigPage() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [qrLoaded, setQrLoaded] = useState(false);
 
-  // Pengaturan bot (masih contoh tampilan, belum tersimpan ke server)
   const [prefix, setPrefix] = useState('!');
   const [autoDownloader, setAutoDownloader] = useState(true);
   const [welcomeMessage, setWelcomeMessage] = useState(true);
@@ -122,6 +122,7 @@ export default function BotConfigPage() {
           <h1 className={`${display} flex items-center gap-2.5 text-2xl font-bold tracking-tight text-[var(--text)] md:text-3xl`}>
             <Bot className="h-6 w-6 shrink-0 text-[var(--accent-text)]" />
             Bot WhatsApp
+            <Badge tone="warning">Simulasi</Badge>
           </h1>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--muted)]">
             Penautan bot hanya tersedia setelah login untuk mencegah penyalahgunaan.
@@ -184,7 +185,7 @@ export default function BotConfigPage() {
                       onClick={() => setPairingMethod('qr')}
                       className={`flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors ${focusRing} ${
                         pairingMethod === 'qr'
-                          ? 'bg-[#2563EB] text-white hover:bg-[#1D4ED8]'
+                          ? 'bg-[var(--accent-strong)] text-white hover:bg-[var(--accent-strong-hover)]'
                           : 'text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]'
                       }`}
                     >
@@ -196,7 +197,7 @@ export default function BotConfigPage() {
                       onClick={() => setPairingMethod('code')}
                       className={`flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors ${focusRing} ${
                         pairingMethod === 'code'
-                          ? 'bg-[#2563EB] text-white hover:bg-[#1D4ED8]'
+                          ? 'bg-[var(--accent-strong)] text-white hover:bg-[var(--accent-strong-hover)]'
                           : 'text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]'
                       }`}
                     >
@@ -226,7 +227,7 @@ export default function BotConfigPage() {
                           setPhoneNumber(e.target.value.replace(/\D/g, ''));
                           setPhoneError('');
                         }}
-                        className={`${mono} h-12 w-full max-w-md rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 text-sm text-[var(--text)] outline-none transition-colors placeholder:text-[var(--muted)] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]`}
+                        className={`${mono} h-12 w-full max-w-md rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 text-sm text-[var(--text)] outline-none transition-colors placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]`}
                       />
                       {phoneError ? (
                         <p id="bot-phone-error" role="alert" className="text-xs font-medium text-red-600 dark:text-red-400">
@@ -244,7 +245,7 @@ export default function BotConfigPage() {
                     type="button"
                     onClick={startConnecting}
                     disabled={isGenerating}
-                    className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-6 font-semibold text-white transition-colors hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto ${focusRing}`}
+                    className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent-strong)] px-6 font-semibold text-white transition-colors hover:bg-[var(--accent-strong-hover)] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto ${focusRing}`}
                   >
                     {isGenerating ? 'Menyiapkan...' : 'Mulai tautkan (simulasi)'}
                   </button>
@@ -304,7 +305,7 @@ export default function BotConfigPage() {
                       type="button"
                       onClick={simulateConnected}
                       disabled={isGenerating}
-                      className={`min-h-11 rounded-lg bg-[#2563EB] px-6 text-sm font-medium text-white transition-colors hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`}
+                      className={`min-h-11 rounded-lg bg-[var(--accent-strong)] px-6 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-strong-hover)] disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`}
                     >
                       {isGenerating ? 'Memproses...' : 'Simulasikan berhasil'}
                     </button>
@@ -376,7 +377,7 @@ export default function BotConfigPage() {
                 maxLength={4}
                 value={prefix}
                 onChange={(e) => setPrefix(e.target.value)}
-                className={`${mono} h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 text-sm font-bold text-[var(--text)] outline-none transition-colors focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]`}
+                className={`${mono} h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 text-sm font-bold text-[var(--text)] outline-none transition-colors focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]`}
               />
               <p className="text-xs leading-relaxed text-[var(--muted)]">
                 Karakter di awal perintah bot, misalnya{' '}

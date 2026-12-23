@@ -177,7 +177,7 @@ export function PublicHeader({
         aria-modal="true"
         aria-label="Menu Asuma"
         inert={!open}
-        className={`fixed bottom-2 right-2 top-2 z-[61] flex w-[52vw] min-w-[200px] max-w-[260px] flex-col overflow-hidden rounded-[24px] border border-white/60 bg-white/65 shadow-[var(--shadow-float)] backdrop-blur-[24px] backdrop-saturate-150 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none dark:border-white/10 dark:bg-[#14171c]/65 md:hidden ${
+        className={`fixed bottom-2 right-2 top-2 z-[61] flex w-[52vw] min-w-[200px] max-w-[260px] flex-col overflow-hidden rounded-[24px] border border-white/60 bg-white/65 shadow-[var(--shadow-float)] backdrop-blur-[24px] backdrop-saturate-150 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none dark:border-white/10 dark:bg-[var(--surface)]/65 md:hidden ${
           open ? 'translate-x-0' : 'translate-x-[calc(100%+8px)]'
         }`}
       >
@@ -212,7 +212,7 @@ export function PublicHeader({
         >
           <span
             aria-hidden
-            className={`pointer-events-none absolute left-2.5 right-2.5 top-0 rounded-full bg-[#2563eb] shadow-[0_8px_20px_-8px_rgb(37_99_235/0.65)] transition-transform duration-[400ms] ease-[cubic-bezier(0.34,1.3,0.4,1)] motion-reduce:transition-none ${indicator.ready ? 'opacity-100' : 'opacity-0'}`}
+            className={`pointer-events-none absolute left-2.5 right-2.5 top-0 rounded-full bg-[var(--accent-strong)] shadow-[0_8px_20px_-8px_rgb(37_99_235/0.65)] transition-transform duration-[400ms] ease-[cubic-bezier(0.34,1.3,0.4,1)] motion-reduce:transition-none ${indicator.ready ? 'opacity-100' : 'opacity-0'}`}
             style={{ height: indicator.height, transform: `translateY(${indicator.y}px)` }}
           />
           {drawerLinks.map((link, index) => {
@@ -250,7 +250,7 @@ export function PublicHeader({
           <Link
             href="/login"
             onClick={() => setOpen(false)}
-            className={`flex h-8 items-center justify-center gap-1.5 rounded-full bg-[#2563eb] px-4 text-xs font-semibold text-white shadow-[0_10px_24px_-10px_rgb(37_99_235/0.7)] transition hover:bg-[var(--accent-solid-hover)] active:scale-[0.97] ${focus}`}
+            className={`flex h-8 items-center justify-center gap-1.5 rounded-full bg-[var(--accent-strong)] px-4 text-xs font-semibold text-white shadow-[0_10px_24px_-10px_rgb(37_99_235/0.7)] transition hover:bg-[var(--accent-solid-hover)] active:scale-[0.97] ${focus}`}
           >
             Login
             <ArrowRight size={13} aria-hidden />

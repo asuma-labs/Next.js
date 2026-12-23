@@ -1,5 +1,3 @@
-// Structured data jujur: WebSite + SoftwareApplication tanpa rating
-// karangan dan tanpa harga palsu.
 export default function StructuredData() {
   const graph = {
     '@context': 'https://schema.org',
@@ -11,8 +9,6 @@ export default function StructuredData() {
         inLanguage: 'id-ID',
         description:
           'AsumaBot adalah bot WhatsApp untuk grup dan chat harian, dilengkapi downloader media, game, chat antar pengguna, dashboard web, dan simulator trading edukasi.',
-        // Halaman utama situs, jujur sesuai route yang ada. Sinyal struktur
-        // buat Google; sitelink tetap dipilih Google sendiri.
         hasPart: [
           { '@type': 'WebPage', name: 'Login', url: 'https://www.asuma.my.id/login' },
           { '@type': 'WebPage', name: 'Register', url: 'https://www.asuma.my.id/register' },

@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Figtree, JetBrains_Mono } from "next/font/google";
-// import Script from "next/script"; <-- HAPUS ATAU KOMENTARI BARIS INI
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { FloatingThemeToggle } from "@/components/FloatingThemeToggle";
@@ -24,8 +23,8 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F4F5F6" },
-    { media: "(prefers-color-scheme: dark)", color: "#08090A" },
+    { media: "(prefers-color-scheme: light)", color: "#F4F6F9" },
+    { media: "(prefers-color-scheme: dark)", color: "#08090B" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -118,8 +117,6 @@ export default function RootLayout({
           <FloatingThemeToggle />
         </ThemeProvider>
         
-        {/* --- BAGIAN INI SUDAH DIHAPUS --- */}
-        {/* Script registrasi service worker dihapus agar tidak error 404 */}
         
       </body>
     </html>

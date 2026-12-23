@@ -28,8 +28,6 @@ const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-
 const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree" });
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
 
-// Brand Asuma: charcoal gelap, satu biru royal jenuh dipakai berani untuk aksi
-// dan kata kunci, kartu radius besar, tombol pill. Mono hanya untuk perintah.
 const sans = "font-[family-name:var(--font-figtree)]";
 const display = "font-[family-name:var(--font-archivo)] font-extrabold tracking-tight [font-stretch:112%]";
 const mono = "font-[family-name:var(--font-jetbrains)]";
@@ -87,7 +85,6 @@ const ecosystem = [
   },
 ];
 
-/** Fades content in when it scrolls into view. Static when reduced motion is on. */
 function Reveal({
   children,
   delay = 0,
@@ -161,10 +158,6 @@ function DoubleCheck({ className = "" }: { className?: string }) {
     </svg>
   );
 }
-
-/* ------------------------------------------------------------------ */
-/* Demo perintah: chips di kolom teks menggerakkan preview chat.       */
-/* ------------------------------------------------------------------ */
 
 type DemoId = "menu" | "ai" | "tagall" | "ytmp3" | "antilink";
 
@@ -249,7 +242,6 @@ function ChatPreview({ active, typing }: { active: DemoId; typing: boolean }) {
 
   return (
     <div className="overflow-hidden rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-lift)]">
-      {/* Header chat */}
       <div className="flex items-center gap-3 border-b border-[var(--border)] px-5 py-4">
         <Image
           src="/icons/android-chrome-192x192.png"
@@ -267,14 +259,13 @@ function ChatPreview({ active, typing }: { active: DemoId; typing: boolean }) {
         </div>
       </div>
 
-      {/* Isi chat, tinggi tetap supaya layout tidak lompat saat ganti perintah */}
       <div className="flex h-[340px] flex-col px-5 py-6 text-sm sm:h-[360px]" aria-live="polite">
         <div key={`sent-${active}`} className="chat-msg flex justify-end">
           <div className="max-w-[85%] rounded-2xl rounded-tr-md bg-[var(--accent-solid)] px-4 pb-2 pt-2.5 text-white">
             <p className={`break-words font-medium ${mono}`}>{sent}</p>
             <p className="mt-1 flex items-center justify-end gap-1.5 text-[11px] text-white/70">
               19.42
-              <DoubleCheck className="text-[#A8C9F7]" />
+              <DoubleCheck className="text-[var(--accent-text)]" />
             </p>
           </div>
         </div>
@@ -306,11 +297,6 @@ function ChatPreview({ active, typing }: { active: DemoId; typing: boolean }) {
   );
 }
 
-/**
- * Kartu melayang 3D: miring halus mengikuti pointer mouse, lapisan di
- * dalamnya (maskot, chip) terangkat lewat translateZ. Mati di sentuh,
- * layar kecil, dan reduced-motion; transform saja, tanpa layout thrash.
- */
 function TiltStage({ children }: { children: ReactNode }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const frame = useRef(0);
@@ -344,14 +330,12 @@ function TiltStage({ children }: { children: ReactNode }) {
     <div className="[perspective:1100px]" onPointerMove={onMove} onPointerLeave={onLeave}>
       <div ref={stageRef} className="relative [transform-style:preserve-3d] will-change-transform">
         {children}
-        {/* Chip perintah melayang di depan kartu */}
         <span
           aria-hidden
           className={`float-slow absolute -left-3 top-10 hidden rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-[13px] font-medium text-[var(--accent-text)] shadow-[var(--shadow-lift)] [transform:translateZ(55px)] sm:block ${mono}`}
         >
           .antilink on
         </span>
-        {/* Maskot Asuma melayang di sudut bawah, aset transparan 1200px */}
         <Image
           src="/icons/icon.webp"
           alt=""
@@ -371,7 +355,6 @@ function Hero() {
   const [typing, setTyping] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Simulasi awal: .menu terkirim, bot mengetik, lalu membalas.
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     setTyping(true);
@@ -395,14 +378,12 @@ function Hero() {
 
   return (
     <section className="relative overflow-hidden">
-      {/* Satu momen glow biru di belakang hero, bukan dekorasi di semua section */}
       <div
         aria-hidden
         className="pointer-events-none absolute -top-40 left-1/2 h-[34rem] w-[54rem] max-w-none -translate-x-1/2 rounded-full bg-[var(--accent-solid)] opacity-[0.16] blur-[120px]"
       />
       <div className="relative mx-auto max-w-6xl px-5 md:px-8">
         <div className="grid gap-14 pb-20 pt-14 md:pt-20 lg:grid-cols-12 lg:gap-10 lg:pb-28">
-          {/* Kolom teks, rata kiri */}
           <div className="lg:col-span-7">
             <Reveal>
               <h1
@@ -477,7 +458,6 @@ function Hero() {
             </Reveal>
           </div>
 
-          {/* Kolom chat, offset ke bawah dan menembus garis bawah section di desktop */}
           <div className="pb-10 lg:col-span-5 lg:pb-0 lg:pt-10">
             <Reveal delay={200}>
               <TiltStage>
@@ -515,7 +495,7 @@ function IconBox({ icon: Icon }: { icon: typeof MessageSquare }) {
 export default function Home() {
   return (
     <main
-      className={`${archivo.variable} ${figtree.variable} ${jetbrains.variable} ${sans} min-h-screen bg-[var(--bg)] text-white antialiased selection:bg-[#2563EB] selection:text-white`}
+      className={`${archivo.variable} ${figtree.variable} ${jetbrains.variable} ${sans} min-h-screen bg-[var(--bg)] text-white antialiased selection:bg-[var(--accent-strong)] selection:text-white`}
     >
       <style>{`
         @keyframes chat-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
@@ -665,8 +645,6 @@ export default function Home() {
       <section>
         <div className="mx-auto max-w-6xl px-5 pb-24 md:px-8 md:pb-32">
           <Reveal>
-            {/* Blok CTA biru solid radius besar seperti referensi; lingkaran
-                kaca di sudut memberi kedalaman tanpa gradasi ungu-biru */}
             <div className="relative grid gap-10 overflow-hidden rounded-[2rem] bg-[var(--accent-solid)] p-7 shadow-[0_32px_64px_-28px_rgb(37_99_235/0.65)] sm:p-10 md:grid-cols-12 md:items-end md:p-12">
               <div
                 aria-hidden
@@ -698,7 +676,7 @@ export default function Home() {
               <div className="relative flex flex-col gap-3 md:col-span-4 md:justify-self-end">
                 <Link
                   href="/login"
-                  className={`inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-white px-8 py-3.5 text-[15px] font-bold text-[#1D4ED8] shadow-[0_18px_36px_-14px_rgb(0_0_0/0.45)] transition hover:-translate-y-0.5 hover:bg-blue-50 active:translate-y-0 active:scale-[0.97] motion-reduce:hover:translate-y-0 sm:w-auto ${focus}`}
+                  className={`inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-white px-8 py-3.5 text-[15px] font-bold text-[var(--accent-text)] shadow-[0_18px_36px_-14px_rgb(0_0_0/0.45)] transition hover:-translate-y-0.5 hover:bg-blue-50 active:translate-y-0 active:scale-[0.97] motion-reduce:hover:translate-y-0 sm:w-auto ${focus}`}
                 >
                   Mulai Sekarang
                   <ArrowRight size={17} aria-hidden />

@@ -54,7 +54,7 @@ export default function SettingsAppearancePage() {
               aria-checked={isActive}
               onClick={() => setTheme(option.value)}
               className={`${panelClass} min-h-11 p-4 text-left transition-colors hover:bg-[var(--surface-hover)] sm:p-5 ${focusRing} ${
-                isActive ? 'border-[#2563EB] ring-1 ring-[#2563EB]' : ''
+                isActive ? 'border-[var(--accent)] ring-1 ring-[var(--accent)]' : ''
               }`}
             >
               <span className="flex items-center justify-between gap-3">

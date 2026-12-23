@@ -22,20 +22,13 @@ import { useTheme } from 'next-themes';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { createChart, CandlestickSeries, HistogramSeries, UTCTimestamp } from 'lightweight-charts';
 
-// Trading Asuma: simulator edukasi, satu aset ASUMA (AsumaBot). Semua angka
-// di halaman ini datang dari server (init WebSocket, price_tick harga acuan,
-// order_book_update, new_trade, endpoint candle + price-engine).
-// Nggak ada harga contoh, candle karangan, atau order book palsu: harga besar
-// adalah harga acuan mesin, candle tetap cuma dari transaksi nyata, dan kalau
-// belum ada transaksi tampilannya kosong apa adanya.
-
 interface Asset {
     id: string;
     name: string;
     symbol: string;
-    price: number; // harga trade terakhir; 0 = belum pernah ada transaksi
-    referencePrice: number; // harga acuan mesin; 0 = belum termuat dari server
-    change: number; // persen 24 jam dari server
+    price: number;
+    referencePrice: number;
+    change: number;
     hasChange24h?: boolean;
     high24h: number;
     low24h: number;
@@ -56,7 +49,7 @@ interface OpenOrder {
     side: 'buy' | 'sell';
     type: 'limit' | 'market';
     price: number;
-    amount: number; // sisa yang masih terbuka
+    amount: number;
     filledAmount: number;
     time: string;
 }
@@ -96,20 +89,15 @@ const API_BASE = 'https://api.asuma.my.id';
 const ASUMA_ID = 'asuma';
 const displayFont = 'font-[family-name:var(--font-archivo)]';
 const monoFont = 'font-[family-name:var(--font-jetbrains)]';
-// Bahasa panel yang sama dengan Dashboard: datar, radius besar, satu biru
-// royal. Hijau/merah hanya untuk arah harga dan sisi order, dengan varian
-// lebih gelap di tema terang agar tetap lolos kontras AA.
 const panelClass =
     'rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-card)]';
 const focusRing =
-    'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)]';
-const upText = 'text-[#047857] dark:text-[#0ecb81]';
-const downText = 'text-[#be123c] dark:text-[#f6465d]';
+    'focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)]';
+const upText = 'text-[var(--market-up)]';
+const downText = 'text-[#be123c] dark:text-[var(--market-down)]';
 const tradeInputClass =
-    'min-h-11 w-full rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--bg)] px-3.5 py-3 text-sm text-[var(--text)] placeholder:text-[var(--muted)] transition-colors hover:border-[var(--border-hover)] focus:border-[#2563EB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]';
+    'min-h-11 w-full rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--bg)] px-3.5 py-3 text-sm text-[var(--text)] placeholder:text-[var(--muted)] transition-colors hover:border-[var(--border-hover)] focus:border-[var(--accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]';
 
-// Saldo tampil bulat tanpa desimal: 856,485 (desimal koma) gampang
-// kebaca jadi 856 ribu. Yang ditampilkan saldo bebas yang bisa dipakai.
 function formatRupiah(value: number): string {
     return Math.floor(value).toLocaleString('id-ID');
 }
@@ -145,9 +133,6 @@ function firstFinite(...values: any[]): number | null {
     return null;
 }
 
-// Bentuk init backend masih bergerak: referencePrice bisa nempel di aset,
-// di payload init, di marketData, atau di depth. Cek semuanya, jangan nebak
-// angka kalau memang belum dikirim.
 function pickReferencePrice(rawAsset: any, payload: any, marketData: any): number {
     return firstPositive(
         rawAsset?.referencePrice,
@@ -194,7 +179,6 @@ function normalizeAsuma(rawAsset: any, payload: any, marketData: any): Asset {
     };
 }
 
-// Buat nampilin field price-engine apa adanya tanpa nebak bentuk finalnya.
 function primitiveEntries(obj: any, limit = 14): [string, string][] {
     if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return [];
     const out: [string, string][] = [];
@@ -312,8 +296,6 @@ export default function TradingPage() {
         };
     }, []);
 
-    // Harga acuan live (price_tick / init / depth). Flash hijau-merah sesaat
-    // cuma buat gerakan harga acuan, bukan buat trade terakhir.
     const applyReferencePrice = useCallback(
         (price: number, opts?: { flash?: boolean; changePct?: number | null }) => {
             if (!(price > 0)) return;
@@ -338,9 +320,6 @@ export default function TradingPage() {
         []
     );
 
-    // Harga limit awal mengikuti harga acuan yang nyata (fallback trade
-    // terakhir); kalau belum ada harga, kosongkan biar user isi sendiri,
-    // jangan diisi angka karangan. Sekali terisi / diubah user, jangan ditimpa.
     useEffect(() => {
         if (limitInitRef.current || limitPrice !== '') return;
         const p = selectedAsset.referencePrice > 0 ? selectedAsset.referencePrice : selectedAsset.price;
@@ -350,8 +329,6 @@ export default function TradingPage() {
         }
     }, [selectedAsset, limitPrice]);
 
-    // Benih + parameter mesin harga, publik. Gagal fetch bukan alasan
-    // menyembunyikan rumusnya; bagian itu tetap tampil dengan catatan.
     useEffect(() => {
         let cancelled = false;
         fetch(`${API_BASE}/api/trading/asuma/price-engine`)
@@ -411,7 +388,7 @@ export default function TradingPage() {
                 oldWs.onmessage = null;
                 oldWs.onclose = null;
                 oldWs.onerror = null;
-                try { oldWs.close(); } catch { /* abaikan */ }
+                try { oldWs.close(); } catch { }
             }
             wsRef.current = null;
 
@@ -453,7 +430,7 @@ export default function TradingPage() {
                 ws.onmessage = null;
                 ws.onclose = null;
                 ws.onerror = null;
-                try { ws.close(); } catch { /* abaikan */ }
+                try { ws.close(); } catch { }
                 handleFailure();
             };
 
@@ -481,10 +458,6 @@ export default function TradingPage() {
                         setConnected(true);
                         setEverConnected(true);
                         setIsGuest(!data.authenticated);
-                        // Satu aset aktif: ASUMA. Aset lama dari init (kalau
-                        // server masih mengirim) nggak ditampilkan. Kalau
-                        // ASUMA belum ada di init, tampilan jujur menunggu
-                        // data, bukan angka karangan.
                         const rawAssets: any[] = Array.isArray(data.assets) ? data.assets : [];
                         const rawAsuma =
                             rawAssets.find((a) => a?.id === ASUMA_ID) ||
@@ -492,8 +465,6 @@ export default function TradingPage() {
                             null;
                         const md = data.marketData?.[ASUMA_ID] ?? (rawAsuma ? data.marketData?.[rawAsuma.id] : undefined);
                         const normalized = normalizeAsuma(rawAsuma, data, md);
-                        // price_tick bisa datang duluan sebelum init; jangan
-                        // ditimpa placeholder kosong.
                         if (!(normalized.referencePrice > 0) && referencePriceRef.current > 0) {
                             normalized.referencePrice = referencePriceRef.current;
                         }
@@ -533,9 +504,6 @@ export default function TradingPage() {
                         return;
                     }
 
-                    // Harga acuan live tiap 5 detik. Boleh datang sebelum
-                    // init selesai; tetap dipakai, init nggak menimpanya
-                    // dengan tampilan kosong.
                     if (data.type === 'price_tick' && (!data.assetId || data.assetId === ASUMA_ID)) {
                         const price = Number(data.price);
                         if (price > 0) {
@@ -579,7 +547,6 @@ export default function TradingPage() {
                         }));
                         setLastTrades((prev) => [...newTrades, ...prev].slice(0, 30));
 
-                        // Candle diperbarui hanya dari transaksi nyata ini.
                         if (data.assetId && timeframeRef.current === '1m') {
                             const list = [...(candlesByAssetRef.current[data.assetId] || [])];
                             for (const t of data.trades) {
@@ -610,15 +577,12 @@ export default function TradingPage() {
                         if (lastTrade) {
                             const price = Number(lastTrade.price);
                             if (price > 0) {
-                                // Trade terakhir terpisah dari harga acuan:
-                                // harga besar nggak ikut loncat ke sini.
                                 setSelectedAsset((asset) => ({ ...asset, price }));
                             }
                         }
                         return;
                     }
 
-                    // Hasil order hanya dipercaya dari konfirmasi server ini.
                     if (data.type === 'trade_executed') {
                         clearTradeTimeout();
                         setIsTrading(false);
@@ -733,13 +697,12 @@ export default function TradingPage() {
                 wsRef.current.onmessage = null;
                 wsRef.current.onclose = null;
                 wsRef.current.onerror = null;
-                try { wsRef.current.close(); } catch { /* abaikan */ }
+                try { wsRef.current.close(); } catch { }
                 wsRef.current = null;
             }
         };
     }, [showMessage, applyReferencePrice]);
 
-    // Ganti timeframe: ambil candle nyata dari API. Kosong ya kosong.
     useEffect(() => {
         if (!selectedAsset || timeframe === '1m') return;
         let cancelled = false;
@@ -762,13 +725,11 @@ export default function TradingPage() {
         return () => { cancelled = true; };
     }, [selectedAsset.id, timeframe]);
 
-    // Chart hanya menggambar candle nyata; tanpa data, area chart kosong dan
-    // overlay "Belum ada transaksi" yang bicara.
     useEffect(() => {
         if (!chartContainerRef.current) return;
 
         if (chartRef.current) {
-            try { chartRef.current.remove(); } catch { /* abaikan */ }
+            try { chartRef.current.remove(); } catch { }
             chartRef.current = null;
             candleSeriesRef.current = null;
             volumeSeriesRef.current = null;
@@ -779,26 +740,26 @@ export default function TradingPage() {
             width: chartContainerRef.current.clientWidth,
             height: 400,
             layout: {
-                background: { color: resolvedTheme === 'light' ? '#FFFFFF' : '#14171C' },
-                textColor: resolvedTheme === 'light' ? '#4B5563' : '#9AA3AF',
+                background: { color: resolvedTheme === 'light' ? '#FFFFFF' : '#15171B' },
+                textColor: resolvedTheme === 'light' ? '#4D5561' : '#858C98',
             },
             grid: {
-                vertLines: { color: resolvedTheme === 'light' ? '#D9E2EF' : '#262B33' },
-                horzLines: { color: resolvedTheme === 'light' ? '#D9E2EF' : '#262B33' },
+                vertLines: { color: resolvedTheme === 'light' ? '#D8DDE5' : '#262A32' },
+                horzLines: { color: resolvedTheme === 'light' ? '#D8DDE5' : '#262A32' },
             },
             crosshair: { mode: 1 },
-            rightPriceScale: { borderColor: resolvedTheme === 'light' ? '#D9E2EF' : '#262B33' },
-            timeScale: { borderColor: resolvedTheme === 'light' ? '#D9E2EF' : '#262B33', timeVisible: true, secondsVisible: false },
+            rightPriceScale: { borderColor: resolvedTheme === 'light' ? '#D8DDE5' : '#262A32' },
+            timeScale: { borderColor: resolvedTheme === 'light' ? '#D8DDE5' : '#262A32', timeVisible: true, secondsVisible: false },
         });
         chartRef.current = chart;
 
         const candleSeries = chart.addSeries(CandlestickSeries, {
-            upColor: resolvedTheme === 'light' ? '#059669' : '#0ecb81',
-            downColor: resolvedTheme === 'light' ? '#e11d48' : '#f6465d',
-            borderUpColor: resolvedTheme === 'light' ? '#059669' : '#0ecb81',
-            borderDownColor: resolvedTheme === 'light' ? '#e11d48' : '#f6465d',
-            wickUpColor: resolvedTheme === 'light' ? '#059669' : '#0ecb81',
-            wickDownColor: resolvedTheme === 'light' ? '#e11d48' : '#f6465d',
+            upColor: resolvedTheme === 'light' ? '#047857' : '#0ecb81',
+            downColor: resolvedTheme === 'light' ? '#BE123C' : '#f6465d',
+            borderUpColor: resolvedTheme === 'light' ? '#047857' : '#0ecb81',
+            borderDownColor: resolvedTheme === 'light' ? '#BE123C' : '#f6465d',
+            wickUpColor: resolvedTheme === 'light' ? '#047857' : '#0ecb81',
+            wickDownColor: resolvedTheme === 'light' ? '#BE123C' : '#f6465d',
         });
         candleSeriesRef.current = candleSeries;
 
@@ -824,33 +785,31 @@ export default function TradingPage() {
             }
         }
 
-        // Overlay harga acuan: garis biru putus-putus. Candle-nya sendiri
-        // tetap cuma dari trade nyata; garis ini bukan data transaksi.
         if (referencePriceRef.current > 0) {
             try {
                 priceLineRef.current = candleSeries.createPriceLine({
                     price: referencePriceRef.current,
-                    color: '#2563EB',
+                    color: '#3978EA',
                     lineWidth: 1,
                     lineStyle: 2,
                     axisLabelVisible: true,
                     title: 'Harga acuan',
                 });
-            } catch { /* chip overlay di JSX tetap menampilkan angkanya */ }
+            } catch { }
         }
 
         const handleResize = () => {
             if (chartContainerRef.current && chartRef.current) {
                 try {
                     chartRef.current.applyOptions({ width: chartContainerRef.current.clientWidth });
-                } catch { /* abaikan */ }
+                } catch { }
             }
         };
         window.addEventListener('resize', handleResize);
         return () => {
             window.removeEventListener('resize', handleResize);
             if (chartRef.current) {
-                try { chartRef.current.remove(); } catch { /* abaikan */ }
+                try { chartRef.current.remove(); } catch { }
                 chartRef.current = null;
                 candleSeriesRef.current = null;
                 volumeSeriesRef.current = null;
@@ -859,7 +818,6 @@ export default function TradingPage() {
         };
     }, [selectedAsset.id, timeframe, resolvedTheme, chartEpoch]);
 
-    // Geser garis harga acuan tiap tick, tanpa menggambar ulang chart.
     useEffect(() => {
         const price = selectedAsset.referencePrice;
         if (!(price > 0) || !candleSeriesRef.current) return;
@@ -869,14 +827,14 @@ export default function TradingPage() {
             } else {
                 priceLineRef.current = candleSeriesRef.current.createPriceLine({
                     price,
-                    color: '#2563EB',
+                    color: '#3978EA',
                     lineWidth: 1,
                     lineStyle: 2,
                     axisLabelVisible: true,
                     title: 'Harga acuan',
                 });
             }
-        } catch { /* chip overlay tetap menampilkan angkanya */ }
+        } catch { }
     }, [selectedAsset.referencePrice, chartEpoch]);
 
     const handleManualReconnect = () => {
@@ -890,8 +848,6 @@ export default function TradingPage() {
     const depth = depths[ASUMA_ID];
     const bestAsk = Math.min(...(depth?.asks || []).map((a) => a.price).filter((x) => x > 0), Infinity);
     const bestBid = Math.max(...(depth?.bids || []).map((b) => b.price).filter((x) => x > 0), 0);
-    // Lawan nyata di order book buat order market; kalau buku kosong,
-    // likuiditas sistem mengikuti harga acuan, jadi itu acuannya.
     const counterpartyPrice = isBuying
         ? (Number.isFinite(bestAsk) ? bestAsk : 0)
         : bestBid;
@@ -904,8 +860,6 @@ export default function TradingPage() {
         ? parseFloat(limitPrice) || 0
         : marketReferencePrice;
     const amountNum = parseFloat(tradeAmount) || 0;
-    // Dana yang sedang ditahan order beli terbuka (sisa x harga + fee).
-    // Saldo bebas di atas sudah dikurangi ini oleh server.
     const heldInOrders = openOrders
         .filter((o) => o.side === 'buy')
         .reduce((sum, o) => sum + o.amount * o.price * 1.001, 0);
@@ -922,9 +876,6 @@ export default function TradingPage() {
         if (amountNum > 0 && estimatePrice > 0 && isBuying && balance !== null && buyNeeded > balance) {
             return `Saldo tidak cukup. Dibutuhkan sekitar Rp ${Math.ceil(buyNeeded).toLocaleString('id-ID')} termasuk biaya, sedangkan saldo bebas saat ini Rp ${formatRupiah(balance)}.`;
         }
-        // Market nggak diblokir cuma karena belum pernah ada trade
-        // (lastPrice 0): yang penting ada lawan di order book atau harga
-        // acuan buat likuiditas sistem. Dua-duanya kosong baru ditahan.
         if (amountNum > 0 && orderType === 'market' && !(marketReferencePrice > 0)) {
             return 'Belum ada lawan di order book dan harga acuan belum termuat, sehingga order market belum dapat diproses. Silakan gunakan order limit.';
         }
@@ -937,7 +888,6 @@ export default function TradingPage() {
                 showMessage('Harga acuan belum tersedia. Silakan isi harga limit.', 'error');
                 return;
             }
-            // Sisakan ruang buat fee 0,1% biar 100% nggak langsung ditolak.
             const maxAmount = balance / (estimatePrice * 1.001);
             setTradeAmount(String(Math.floor(maxAmount * (pct / 100) * 1e6) / 1e6));
         } else {
@@ -981,8 +931,6 @@ export default function TradingPage() {
             showMessage('Gagal mengirim order.', 'error');
             return;
         }
-        // Belum berhasil apa-apa: tunggu konfirmasi server
-        // (trade_executed / order_placed / trade_error).
         setIsTrading(true);
         clearTradeTimeout();
         tradeTimeoutRef.current = setTimeout(() => {
@@ -1004,7 +952,6 @@ export default function TradingPage() {
             showMessage('Gagal mengirim pembatalan.', 'error');
             return;
         }
-        // Order tetap tampil sampai server balas order_cancelled.
         setCancellingIds((prev) => new Set(prev).add(order.id));
         if (cancelTimeoutRef.current) clearTimeout(cancelTimeoutRef.current);
         cancelTimeoutRef.current = setTimeout(() => {
@@ -1032,8 +979,6 @@ export default function TradingPage() {
         !hasReferencePrice ||
         Math.abs(selectedAsset.price - selectedAsset.referencePrice) >= 0.01;
 
-    // Field price-engine ditampilkan apa adanya; bentuk finalnya belum
-    // dikunci backend, jadi ambil dari beberapa nama yang masuk akal.
     const engine = priceEngine && typeof priceEngine === 'object' ? priceEngine : null;
     const engineSeedRaw =
         engine?.seed ?? engine?.dailySeed ?? engine?.seedHash ?? engine?.hash ??
@@ -1083,7 +1028,7 @@ export default function TradingPage() {
                 <div
                     role={message.type === 'error' ? 'alert' : 'status'}
                     className={`fixed top-20 right-4 left-4 z-50 rounded-2xl px-4 py-3 text-sm font-medium text-white shadow-[var(--shadow-float)] sm:left-auto sm:max-w-sm ${
-                        message.type === 'success' ? 'bg-[#047857]' : 'bg-[#be123c]'
+                        message.type === 'success' ? 'bg-[var(--success)]' : 'bg-[var(--danger)]'
                     }`}
                 >
                     {message.text}
@@ -1123,7 +1068,7 @@ export default function TradingPage() {
                             <button
                                 type="button"
                                 onClick={() => router.push('/login')}
-                                className={`inline-flex min-h-11 items-center gap-2 rounded-full bg-[#2563EB] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8] ${focusRing}`}
+                                className={`inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--accent-strong)] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-strong-hover)] ${focusRing}`}
                             >
                                 <LogIn className="h-4 w-4" aria-hidden="true" /> Masuk
                             </button>
@@ -1153,7 +1098,7 @@ export default function TradingPage() {
                                 ? 'Koneksi ke server terputus. Angka yang tampil adalah data terakhir, dan order belum dapat dikirim.'
                                 : 'Server trading belum terhubung. Data belum dapat ditampilkan.'}
                         </p>
-                        <button type="button" onClick={handleManualReconnect} className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-[#2563EB] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8] ${focusRing}`}>
+                        <button type="button" onClick={handleManualReconnect} className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-[var(--accent-strong)] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-strong-hover)] ${focusRing}`}>
                             <RefreshCw className="h-4 w-4" aria-hidden="true" /> Coba hubungkan lagi
                         </button>
                     </div>
@@ -1170,9 +1115,9 @@ export default function TradingPage() {
                                     <div
                                         className={`${displayFont} -ml-2 rounded-2xl px-2 text-[clamp(1.75rem,1.4rem+2vw,2.5rem)] font-extrabold leading-none tracking-tight transition-colors duration-300 ${
                                             priceDirection === 'up'
-                                                ? `${upText} bg-[#0ecb81]/10`
+                                                ? `${upText} bg-[var(--accent-soft)]`
                                                 : priceDirection === 'down'
-                                                    ? `${downText} bg-[#f6465d]/10`
+                                                    ? `${downText} bg-[var(--surface-hover)]`
                                                     : 'text-[var(--text)] bg-transparent'
                                         }`}
                                     >
@@ -1211,7 +1156,7 @@ export default function TradingPage() {
                                             aria-pressed={timeframe === tf}
                                             onClick={() => setTimeframe(tf)}
                                             className={`min-h-11 flex-1 rounded-full px-3 text-xs font-semibold transition-colors ${focusRing} ${
-                                                timeframe === tf ? 'bg-[#2563EB] text-white' : 'text-[var(--muted)] hover:text-[var(--text)]'
+                                                timeframe === tf ? 'bg-[var(--accent-strong)] text-white' : 'text-[var(--muted)] hover:text-[var(--text)]'
                                             }`}
                                         >
                                             {tf}
@@ -1224,7 +1169,7 @@ export default function TradingPage() {
                             <div ref={chartContainerRef} className="h-[400px] w-full overflow-hidden rounded-2xl" role="img" aria-label="Grafik candle ASUMA dari transaksi nyata" />
                             {hasReferencePrice && (
                                 <div className={`${monoFont} pointer-events-none absolute left-2 top-2 z-10 flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs text-[var(--text)]`}>
-                                    <span className="inline-block h-0 w-4 border-t-2 border-dashed border-[#2563EB]" aria-hidden="true" />
+                                    <span className="inline-block h-0 w-4 border-t-2 border-dashed border-[var(--accent)]" aria-hidden="true" />
                                     Harga acuan Rp {formatPrice(selectedAsset.referencePrice)}
                                 </div>
                             )}
@@ -1244,13 +1189,13 @@ export default function TradingPage() {
                     {!isGuest && (
                         <section aria-label="Formulir order" className={`${panelClass} p-4 sm:p-5`}>
                             <div className="mb-4 flex gap-1 rounded-full bg-[var(--surface-hover)] p-1" role="group" aria-label="Sisi order">
-                                <button type="button" aria-pressed={isBuying} onClick={() => setIsBuying(true)} className={`min-h-11 flex-1 rounded-full text-center text-sm font-bold transition-colors ${focusRing} ${isBuying ? 'bg-[#047857] text-white' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}>Beli</button>
-                                <button type="button" aria-pressed={!isBuying} onClick={() => setIsBuying(false)} className={`min-h-11 flex-1 rounded-full text-center text-sm font-bold transition-colors ${focusRing} ${!isBuying ? 'bg-[#be123c] text-white' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}>Jual</button>
+                                <button type="button" aria-pressed={isBuying} onClick={() => setIsBuying(true)} className={`min-h-11 flex-1 rounded-full text-center text-sm font-bold transition-colors ${focusRing} ${isBuying ? 'bg-[var(--success)] text-white' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}>Beli</button>
+                                <button type="button" aria-pressed={!isBuying} onClick={() => setIsBuying(false)} className={`min-h-11 flex-1 rounded-full text-center text-sm font-bold transition-colors ${focusRing} ${!isBuying ? 'bg-[var(--danger)] text-white' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}>Jual</button>
                             </div>
 
                             <div className="mb-4 flex gap-1 rounded-full bg-[var(--surface-hover)] p-1 sm:max-w-xs" role="group" aria-label="Jenis order">
-                                <button type="button" aria-pressed={orderType === 'market'} onClick={() => setOrderType('market')} className={`min-h-11 flex-1 rounded-full text-sm font-semibold transition-colors ${focusRing} ${orderType === 'market' ? 'bg-[#2563EB] text-white' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}>Market</button>
-                                <button type="button" aria-pressed={orderType === 'limit'} onClick={() => setOrderType('limit')} className={`min-h-11 flex-1 rounded-full text-sm font-semibold transition-colors ${focusRing} ${orderType === 'limit' ? 'bg-[#2563EB] text-white' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}>Limit</button>
+                                <button type="button" aria-pressed={orderType === 'market'} onClick={() => setOrderType('market')} className={`min-h-11 flex-1 rounded-full text-sm font-semibold transition-colors ${focusRing} ${orderType === 'market' ? 'bg-[var(--accent-strong)] text-white' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}>Market</button>
+                                <button type="button" aria-pressed={orderType === 'limit'} onClick={() => setOrderType('limit')} className={`min-h-11 flex-1 rounded-full text-sm font-semibold transition-colors ${focusRing} ${orderType === 'limit' ? 'bg-[var(--accent-strong)] text-white' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}>Limit</button>
                             </div>
 
                             <div className="space-y-4">
@@ -1305,7 +1250,7 @@ export default function TradingPage() {
                                     type="button"
                                     onClick={handleTrade}
                                     disabled={isTrading || !connected || !!validationError || !(amountNum > 0)}
-                                    className={`min-h-11 w-full rounded-full py-3.5 text-sm font-bold text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${focusRing} ${isBuying ? 'bg-[#047857] hover:bg-[#065f46]' : 'bg-[#be123c] hover:bg-[#9f1239]'}`}
+                                    className={`min-h-11 w-full rounded-full py-3.5 text-sm font-bold text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${focusRing} ${isBuying ? 'bg-[var(--success)] hover:opacity-90' : 'bg-[var(--danger)] hover:opacity-90'}`}
                                 >
                                     {isTrading
                                         ? <span className="inline-flex items-center gap-2"><Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> Menunggu konfirmasi server…</span>
@@ -1316,10 +1261,10 @@ export default function TradingPage() {
                     )}
 
                     {isGuest && (
-                        <section aria-label="Mode tamu" className="rounded-[var(--radius-card)] bg-[#2563EB] p-5 text-center text-white shadow-[var(--shadow-card)] sm:p-6">
+                        <section aria-label="Mode tamu" className="rounded-[var(--radius-card)] bg-[var(--accent-strong)] p-5 text-center text-white shadow-[var(--shadow-card)] sm:p-6">
                             <p className={`${displayFont} text-lg font-extrabold tracking-tight`}>Anda melihat sebagai tamu</p>
                             <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-white">Harga acuan dan order book berasal dari data server. Masuk untuk berlatih order dengan saldo simulasi.</p>
-                            <button type="button" onClick={() => router.push('/login')} className={`mt-5 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#1D4ED8] transition-colors hover:bg-blue-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#2563EB]`}>
+                            <button type="button" onClick={() => router.push('/login')} className={`mt-5 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[var(--accent-text)] transition-colors hover:bg-blue-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--accent-strong)]`}>
                                 <LogIn className="h-4 w-4" aria-hidden="true" /> Masuk sekarang
                             </button>
                         </section>
@@ -1328,8 +1273,8 @@ export default function TradingPage() {
                     {!isGuest && (
                         <section aria-label="Order dan transaksi pasar" className={`${panelClass} p-4 sm:p-5`}>
                             <div className="flex gap-1 rounded-full bg-[var(--surface-hover)] p-1" role="group" aria-label="Pilihan daftar">
-                                <button type="button" aria-pressed={activeTab === 'open'} onClick={() => setActiveTab('open')} className={`min-h-11 flex-1 rounded-full px-3 text-sm font-semibold transition-colors ${focusRing} ${activeTab === 'open' ? 'bg-[#2563EB] text-white' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}>Order Terbuka ({openOrders.length})</button>
-                                <button type="button" aria-pressed={activeTab === 'history'} onClick={() => setActiveTab('history')} className={`min-h-11 flex-1 rounded-full px-3 text-sm font-semibold transition-colors ${focusRing} ${activeTab === 'history' ? 'bg-[#2563EB] text-white' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}>Transaksi Pasar Terakhir</button>
+                                <button type="button" aria-pressed={activeTab === 'open'} onClick={() => setActiveTab('open')} className={`min-h-11 flex-1 rounded-full px-3 text-sm font-semibold transition-colors ${focusRing} ${activeTab === 'open' ? 'bg-[var(--accent-strong)] text-white' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}>Order Terbuka ({openOrders.length})</button>
+                                <button type="button" aria-pressed={activeTab === 'history'} onClick={() => setActiveTab('history')} className={`min-h-11 flex-1 rounded-full px-3 text-sm font-semibold transition-colors ${focusRing} ${activeTab === 'history' ? 'bg-[var(--accent-strong)] text-white' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}>Transaksi Pasar Terakhir</button>
                             </div>
                             <div className="pt-4">
                                 {activeTab === 'open' && (
@@ -1340,7 +1285,7 @@ export default function TradingPage() {
                                             {openOrders.map((order) => (
                                                 <li key={order.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-[var(--surface-hover)] p-3 text-sm">
                                                     <div className="flex min-w-0 flex-1 items-center gap-3">
-                                                        <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${order.side === 'buy' ? `bg-[#0ecb81]/10 ${upText}` : `bg-[#f6465d]/10 ${downText}`}`}>
+                                                        <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${order.side === 'buy' ? `bg-[var(--accent-soft)] ${upText}` : `bg-[var(--surface-hover)] ${downText}`}`}>
                                                             {order.side === 'buy' ? 'BELI' : 'JUAL'}
                                                         </span>
                                                         <div className="min-w-0">
@@ -1414,7 +1359,7 @@ export default function TradingPage() {
                                 <p className="px-3 py-3 text-xs text-[var(--muted)]">Belum ada order jual.</p>
                             ) : asks.map((level, i) => (
                                 <div key={`ask-${level.price}-${i}`} className={`${monoFont} relative flex justify-between rounded-lg px-3 py-1.5 text-xs`}>
-                                    <div className="absolute bottom-0 right-0 top-0 rounded-lg bg-[#f6465d]/10" style={{ width: maxDepthAmount > 0 ? `${(level.amount / maxDepthAmount) * 100}%` : '0%' }} aria-hidden="true" />
+                                    <div className="absolute bottom-0 right-0 top-0 rounded-lg bg-[var(--surface-hover)]" style={{ width: maxDepthAmount > 0 ? `${(level.amount / maxDepthAmount) * 100}%` : '0%' }} aria-hidden="true" />
                                     <span className={`${downText} relative z-10 font-medium`}>{formatPrice(level.price)}</span>
                                     <span className="relative z-10 text-[var(--muted)]">{level.amount}</span>
                                 </div>
@@ -1436,7 +1381,7 @@ export default function TradingPage() {
                                 <p className="px-3 py-3 text-xs text-[var(--muted)]">Belum ada order beli.</p>
                             ) : bids.map((level, i) => (
                                 <div key={`bid-${level.price}-${i}`} className={`${monoFont} relative flex justify-between rounded-lg px-3 py-1.5 text-xs`}>
-                                    <div className="absolute bottom-0 right-0 top-0 rounded-lg bg-[#0ecb81]/10" style={{ width: maxDepthAmount > 0 ? `${(level.amount / maxDepthAmount) * 100}%` : '0%' }} aria-hidden="true" />
+                                    <div className="absolute bottom-0 right-0 top-0 rounded-lg bg-[var(--accent-soft)]" style={{ width: maxDepthAmount > 0 ? `${(level.amount / maxDepthAmount) * 100}%` : '0%' }} aria-hidden="true" />
                                     <span className={`${upText} relative z-10 font-medium`}>{formatPrice(level.price)}</span>
                                     <span className="relative z-10 text-[var(--muted)]">{level.amount}</span>
                                 </div>
@@ -1464,7 +1409,7 @@ export default function TradingPage() {
                     </section>
 
                     {!isGuest && (
-                        <section aria-label="Saldo dan aset" className="rounded-[var(--radius-card)] bg-[#2563EB] p-4 text-white shadow-[var(--shadow-card)] sm:p-5">
+                        <section aria-label="Saldo dan aset" className="rounded-[var(--radius-card)] bg-[var(--accent-strong)] p-4 text-white shadow-[var(--shadow-card)] sm:p-5">
                             <div className="flex items-start justify-between gap-3">
                                 <h2 className="text-sm font-medium text-white">Saldo bebas (IDR)</h2>
                                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15" aria-hidden="true">
