@@ -62,6 +62,16 @@ export function AppSidebar({
     setHasToken(Boolean(getToken()));
   }, [pathname]);
 
+  // Drawer mobile: Escape menutup, sama seperti klik backdrop.
+  useEffect(() => {
+    if (!isMobileOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsMobileOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [isMobileOpen]);
+
   // Badge unread DM: ambil sekali saat mount, sesudahnya halaman DM yang
   // mengabari lewat event. Tanpa polling.
   const hasDmBadge = config.sections.some((s) =>
@@ -209,6 +219,7 @@ export function AppSidebar({
           onClick={() => setIsMobileOpen(!isMobileOpen)}
           aria-label={isMobileOpen ? 'Tutup menu' : 'Buka menu'}
           aria-expanded={isMobileOpen}
+          aria-controls="app-sidebar"
           className={`flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--surface)] border border-[var(--border)] text-[var(--text)] hover:bg-[var(--surface-hover)] transition-colors ${focusRing}`}
         >
           {isMobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -229,7 +240,8 @@ export function AppSidebar({
       </AnimatePresence>
 
       <aside
-        className={`fixed top-0 left-0 h-screen z-50 border-r border-[var(--border)] bg-[var(--bg)] flex flex-col transition-all duration-300 ease-in-out ${
+        id="app-sidebar"
+        className={`fixed top-0 left-0 h-dvh z-50 border-r border-[var(--border)] bg-[var(--bg)] flex flex-col transition-all duration-300 ease-in-out ${
           isMobileOpen ? 'translate-x-0 w-64' : '-translate-x-full md:translate-x-0'
         } ${isCollapsed ? 'md:w-20' : 'md:w-20 lg:w-64'}`}
       >

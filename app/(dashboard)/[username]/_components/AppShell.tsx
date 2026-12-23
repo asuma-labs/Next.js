@@ -6,11 +6,11 @@ import type { ReactNode } from "react";
 import {
   Activity,
   Bot,
+  ChartCandlestick,
   Home,
   LayoutDashboard,
   LogOut,
-  TrendingUp,
-  UserRound,
+  User,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
@@ -43,12 +43,12 @@ export default function AppShell({
     {
       label: isOwner ? "Dashboard" : "Profil",
       href: `/${username}`,
-      icon: isOwner ? LayoutDashboard : UserRound,
+      icon: isOwner ? LayoutDashboard : User,
       active: true,
     },
-    { label: "Trading", href: "/trading", icon: TrendingUp, active: false },
+    { label: "Trading", href: "/trading", icon: ChartCandlestick, active: false },
     { label: "Bot WhatsApp", href: "/dashboard/bot", icon: Bot, active: false },
-    { label: "Status", href: "/status", icon: Activity, active: false },
+    { label: "Status sistem", href: "/status", icon: Activity, active: false },
     { label: "Beranda", href: "/", icon: Home, active: false },
   ];
 
@@ -62,9 +62,9 @@ export default function AppShell({
       ];
 
   return (
-    <div className="flex min-h-screen w-full bg-[var(--bg)] text-[var(--text)]">
+    <div className="flex min-h-dvh w-full bg-[var(--bg)] text-[var(--text)]">
       {/* Sidebar desktop */}
-      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-[var(--border)] bg-[var(--surface)] lg:flex">
+      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-[var(--border)] bg-[var(--surface)] lg:flex">
         <Link
           href="/"
           className="flex h-14 items-center gap-2.5 border-b border-[var(--border)] px-5"
@@ -86,9 +86,9 @@ export default function AppShell({
               key={item.label}
               href={item.href}
               aria-current={item.active ? "page" : undefined}
-              className={`flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm transition-colors ${
+              className={`flex min-h-11 items-center gap-3 rounded-full px-3.5 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
                 item.active
-                  ? "bg-[var(--surface-hover)] font-semibold text-[var(--text)]"
+                  ? "bg-[var(--accent-soft)] font-semibold text-[var(--accent-soft-text)]"
                   : "text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
               }`}
             >
@@ -103,7 +103,7 @@ export default function AppShell({
         </nav>
 
         <div className="space-y-1 border-t border-[var(--border)] px-3 py-3">
-          <div className="flex min-h-10 items-center justify-between px-3">
+          <div className="flex min-h-11 items-center justify-between px-3.5">
             <span className="text-sm text-[var(--muted)]">Tema</span>
             <ThemeToggle />
           </div>
@@ -111,7 +111,7 @@ export default function AppShell({
             <button
               type="button"
               onClick={onLogout}
-              className="flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-sm text-[var(--muted)] transition-colors hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400"
+              className="flex min-h-11 w-full items-center gap-3 rounded-full px-3.5 text-left text-sm text-[var(--muted)] transition-colors hover:bg-red-500/10 hover:text-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:hover:text-red-400"
             >
               <LogOut size={18} aria-hidden="true" />
               Keluar
@@ -153,7 +153,7 @@ export default function AppShell({
             </span>
             <div className="flex items-center gap-2.5">
               <span
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-hover)] text-sm font-bold text-[var(--accent-text)]"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-[#2563EB] text-sm font-bold text-white"
                 aria-hidden="true"
               >
                 {initial}
@@ -170,7 +170,7 @@ export default function AppShell({
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 pb-28 lg:px-8 lg:py-8 lg:pb-10">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 pb-28 sm:py-6 lg:px-8 lg:py-8 lg:pb-10">
           {children}
         </main>
       </div>
@@ -186,13 +186,20 @@ export default function AppShell({
               key={item.label}
               href={item.href}
               aria-current={item.active ? "page" : undefined}
-              className={`flex min-h-14 flex-col items-center justify-center gap-1 py-2 text-[11px] transition-colors ${
+              className={`flex min-h-14 flex-col items-center justify-center gap-1 py-2 text-[11px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#2563EB] ${
                 item.active
                   ? "font-semibold text-[var(--accent-text)]"
                   : "text-[var(--muted)] hover:text-[var(--text)]"
               }`}
             >
-              <item.icon size={20} aria-hidden="true" />
+              <span
+                className={`flex h-7 w-12 items-center justify-center rounded-full ${
+                  item.active ? "bg-[var(--accent-soft)]" : ""
+                }`}
+                aria-hidden="true"
+              >
+                <item.icon size={20} />
+              </span>
               {item.label}
             </Link>
           ))}

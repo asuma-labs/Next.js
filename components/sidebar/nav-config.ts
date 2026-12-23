@@ -1,6 +1,7 @@
 import {
   Activity,
   Bot,
+  ChartCandlestick,
   Code2,
   ArrowUpRight,
   Download,
@@ -10,7 +11,6 @@ import {
   Palette,
   Settings,
   ShieldCheck,
-  TrendingUp,
   User,
   type LucideIcon,
 } from 'lucide-react';
@@ -66,7 +66,7 @@ export const dashboardNav: SidebarConfig = {
       label: 'Layanan',
       items: [
         { href: '/dashboard/billing', label: 'Upgrade', icon: ArrowUpRight },
-        { href: '/trading', label: 'Trading', icon: TrendingUp },
+        { href: '/trading', label: 'Trading', icon: ChartCandlestick },
       ],
     },
     {

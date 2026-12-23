@@ -96,6 +96,17 @@ const API_BASE = 'https://api.asuma.my.id';
 const ASUMA_ID = 'asuma';
 const displayFont = 'font-[family-name:var(--font-archivo)]';
 const monoFont = 'font-[family-name:var(--font-jetbrains)]';
+// Bahasa panel yang sama dengan Dashboard: datar, radius besar, satu biru
+// royal. Hijau/merah hanya untuk arah harga dan sisi order, dengan varian
+// lebih gelap di tema terang agar tetap lolos kontras AA.
+const panelClass =
+    'rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-card)]';
+const focusRing =
+    'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)]';
+const upText = 'text-[#047857] dark:text-[#0ecb81]';
+const downText = 'text-[#be123c] dark:text-[#f6465d]';
+const tradeInputClass =
+    'min-h-11 w-full rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--bg)] px-3.5 py-3 text-sm text-[var(--text)] placeholder:text-[var(--muted)] transition-colors hover:border-[var(--border-hover)] focus:border-[#2563EB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]';
 
 // Saldo tampil bulat tanpa desimal: 856,485 (desimal koma) gampang
 // kebaca jadi 856 ribu. Yang ditampilkan saldo bebas yang bisa dipakai.
@@ -768,26 +779,26 @@ export default function TradingPage() {
             width: chartContainerRef.current.clientWidth,
             height: 400,
             layout: {
-                background: { color: resolvedTheme === 'light' ? '#FFFFFF' : '#08090A' },
-                textColor: resolvedTheme === 'light' ? '#5C6169' : '#8A8F98',
+                background: { color: resolvedTheme === 'light' ? '#FFFFFF' : '#14171C' },
+                textColor: resolvedTheme === 'light' ? '#4B5563' : '#9AA3AF',
             },
             grid: {
-                vertLines: { color: resolvedTheme === 'light' ? '#DDDFE3' : '#25272A' },
-                horzLines: { color: resolvedTheme === 'light' ? '#DDDFE3' : '#25272A' },
+                vertLines: { color: resolvedTheme === 'light' ? '#D9E2EF' : '#262B33' },
+                horzLines: { color: resolvedTheme === 'light' ? '#D9E2EF' : '#262B33' },
             },
             crosshair: { mode: 1 },
-            rightPriceScale: { borderColor: resolvedTheme === 'light' ? '#DDDFE3' : '#25272A' },
-            timeScale: { borderColor: resolvedTheme === 'light' ? '#DDDFE3' : '#25272A', timeVisible: true, secondsVisible: false },
+            rightPriceScale: { borderColor: resolvedTheme === 'light' ? '#D9E2EF' : '#262B33' },
+            timeScale: { borderColor: resolvedTheme === 'light' ? '#D9E2EF' : '#262B33', timeVisible: true, secondsVisible: false },
         });
         chartRef.current = chart;
 
         const candleSeries = chart.addSeries(CandlestickSeries, {
-            upColor: '#0ecb81',
-            downColor: '#f6465d',
-            borderUpColor: '#0ecb81',
-            borderDownColor: '#f6465d',
-            wickUpColor: '#0ecb81',
-            wickDownColor: '#f6465d',
+            upColor: resolvedTheme === 'light' ? '#059669' : '#0ecb81',
+            downColor: resolvedTheme === 'light' ? '#e11d48' : '#f6465d',
+            borderUpColor: resolvedTheme === 'light' ? '#059669' : '#0ecb81',
+            borderDownColor: resolvedTheme === 'light' ? '#e11d48' : '#f6465d',
+            wickUpColor: resolvedTheme === 'light' ? '#059669' : '#0ecb81',
+            wickDownColor: resolvedTheme === 'light' ? '#e11d48' : '#f6465d',
         });
         candleSeriesRef.current = candleSeries;
 
@@ -1004,7 +1015,7 @@ export default function TradingPage() {
     };
 
     const formatPrice = (price: number | undefined): string => {
-        if (price === undefined || price === null || isNaN(price) || price <= 0) return '—';
+        if (price === undefined || price === null || isNaN(price) || price <= 0) return '-';
         return price.toLocaleString('id-ID', { maximumFractionDigits: 2 });
     };
 
@@ -1055,62 +1066,78 @@ export default function TradingPage() {
 
     if (loading) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-[var(--bg)]">
-                <div className="flex flex-col items-center gap-4">
-                    <Loader2 className="w-8 h-8 animate-spin text-[var(--accent-text)]" />
-                    <p className="text-[var(--muted)] text-sm">Menghubungkan ke server...</p>
+            <div className="flex min-h-dvh items-center justify-center bg-[var(--bg)] px-4" aria-busy="true">
+                <div className={`${panelClass} flex w-full max-w-sm flex-col items-center gap-3 p-6 text-center`}>
+                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-soft-text)]" aria-hidden="true">
+                        <Loader2 className="h-5 w-5 animate-spin" />
+                    </span>
+                    <p className="text-sm text-[var(--muted)]">Menghubungkan ke server trading…</p>
                 </div>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-[var(--bg)] text-[var(--text)] transition-colors duration-300">
+        <div className="min-h-dvh bg-[var(--bg)] text-[var(--text)]">
             {message && (
-                <div className={`fixed top-20 right-4 left-4 sm:left-auto z-50 px-4 py-3 rounded-lg shadow-lg text-sm font-medium ${
-                    message.type === 'success' ? 'bg-[#0ecb81] text-white' : 'bg-[#f6465d] text-white'
-                }`}>
+                <div
+                    role={message.type === 'error' ? 'alert' : 'status'}
+                    className={`fixed top-20 right-4 left-4 z-50 rounded-2xl px-4 py-3 text-sm font-medium text-white shadow-[var(--shadow-float)] sm:left-auto sm:max-w-sm ${
+                        message.type === 'success' ? 'bg-[#047857]' : 'bg-[#be123c]'
+                    }`}
+                >
                     {message.text}
                 </div>
             )}
 
-            <div className="border-b border-[var(--border)] bg-[var(--surface)] px-4 py-3 flex items-center justify-between sticky top-0 z-30">
-                <div className="flex items-center gap-4">
-                    <Link href="/dashboard" className="flex items-center text-[var(--muted)] hover:text-[var(--text)] transition-colors">
-                        <ArrowLeft className="w-5 h-5" />
-                    </Link>
-                    <div className="flex items-center gap-3">
-                        <div className="p-1.5 rounded-lg text-[var(--accent-text)] bg-[var(--surface-hover)]">
-                            <TrendingUp className="w-5 h-5" />
-                        </div>
-                        <div>
-                            <h1 className={`${displayFont} text-lg font-bold flex items-center gap-2`}>
-                                ASUMA/IDR
-                                <span className="text-xs font-normal text-[var(--muted)]">AsumaBot</span>
-                            </h1>
-                        </div>
-                    </div>
-                </div>
-                <div className="flex items-center gap-3 sm:gap-4">
-                    <ThemeToggle />
-                    <div className="flex items-center gap-2 text-sm">
-                        <span className={`w-2 h-2 rounded-full ${connected ? 'bg-green-500' : 'bg-[var(--muted)] animate-pulse'}`} />
-                        <span className="text-[var(--muted)]">
-                            {connected ? 'Terhubung' : 'Menyambung ulang'}
+            <header className="sticky top-3 z-30 mx-auto w-full max-w-[1600px] px-4">
+                <div className={`${panelClass} flex items-center justify-between gap-2 px-2.5 py-2 sm:px-3`}>
+                    <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
+                        <Link
+                            href={isGuest ? '/' : '/dashboard'}
+                            aria-label={isGuest ? 'Kembali ke Beranda' : 'Kembali ke Dashboard'}
+                            className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text)] ${focusRing}`}
+                        >
+                            <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+                        </Link>
+                        <span className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-soft-text)] min-[400px]:flex" aria-hidden="true">
+                            <TrendingUp className="h-5 w-5" />
                         </span>
+                        <div className="min-w-0">
+                            <h1 className={`${displayFont} flex flex-wrap items-baseline gap-x-2 text-base font-extrabold tracking-tight sm:text-lg`}>
+                                ASUMA/IDR
+                                <span className="text-xs font-medium text-[var(--muted)]">AsumaBot</span>
+                            </h1>
+                            <p className="flex items-center gap-1.5 text-xs text-[var(--muted)]" aria-live="polite">
+                                <span
+                                    className={`h-2 w-2 shrink-0 rounded-full ${connected ? 'bg-green-500' : 'bg-[var(--muted)]'}`}
+                                    aria-hidden="true"
+                                />
+                                {connected ? 'Terhubung' : 'Menyambung ulang'}
+                            </p>
+                        </div>
                     </div>
-                    {isGuest && (
-                        <button onClick={() => router.push('/login')} className="px-4 py-2 bg-[#2563EB] text-white text-sm font-semibold rounded-lg hover:bg-[#1D4ED8] transition-colors flex items-center gap-2">
-                            <LogIn className="w-4 h-4" /> Login
-                        </button>
-                    )}
+                    <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+                        <ThemeToggle />
+                        {isGuest && (
+                            <button
+                                type="button"
+                                onClick={() => router.push('/login')}
+                                className={`inline-flex min-h-11 items-center gap-2 rounded-full bg-[#2563EB] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8] ${focusRing}`}
+                            >
+                                <LogIn className="h-4 w-4" aria-hidden="true" /> Masuk
+                            </button>
+                        )}
+                    </div>
                 </div>
-            </div>
+            </header>
 
-            <div className="max-w-[1600px] mx-auto px-4 pt-4">
-                <div className="flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
-                    <GraduationCap className="w-5 h-5 shrink-0 text-[var(--accent-text)] mt-0.5" />
-                    <p className="text-sm text-[var(--muted)]">
+            <div className="mx-auto max-w-[1600px] px-4 pt-4">
+                <div className={`${panelClass} flex items-start gap-3 p-4 sm:p-5`}>
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-soft-text)]" aria-hidden="true">
+                        <GraduationCap className="h-5 w-5" />
+                    </span>
+                    <p className="min-w-0 pt-1 text-sm leading-relaxed text-[var(--muted)] [text-wrap:pretty]">
                         <span className="font-semibold text-[var(--text)]">Simulator edukasi trading.</span>{' '}
                         Saldo dan aset bersifat simulasi, bukan uang asli. Asuma bukan bursa atau layanan
                         investasi dan tidak menjanjikan keuntungan. Gunakan halaman ini untuk memahami
@@ -1119,33 +1146,33 @@ export default function TradingPage() {
                 </div>
 
                 {!connected && (
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3">
-                        <p className="flex items-center gap-2 text-sm text-[var(--text)]">
-                            <AlertTriangle className="w-4 h-4 shrink-0 text-amber-500" />
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] border border-amber-500/40 bg-amber-500/10 p-4 sm:p-5" role="alert">
+                        <p className="flex min-w-0 items-center gap-2 text-sm leading-relaxed text-[var(--text)]">
+                            <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
                             {everConnected
                                 ? 'Koneksi ke server terputus. Angka yang tampil adalah data terakhir, dan order belum dapat dikirim.'
                                 : 'Server trading belum terhubung. Data belum dapat ditampilkan.'}
                         </p>
-                        <button onClick={handleManualReconnect} className="inline-flex items-center gap-2 rounded-lg bg-[#2563EB] px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8]">
-                            <RefreshCw className="w-3.5 h-3.5" /> Coba hubungkan lagi
+                        <button type="button" onClick={handleManualReconnect} className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-[#2563EB] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8] ${focusRing}`}>
+                            <RefreshCw className="h-4 w-4" aria-hidden="true" /> Coba hubungkan lagi
                         </button>
                     </div>
                 )}
             </div>
 
-            <div className="max-w-[1600px] mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
-                <div className="lg:col-span-9 space-y-4">
-                    <div className="bg-[var(--surface)] rounded-xl border border-[var(--border)] p-4">
+            <div className="mx-auto grid max-w-[1600px] grid-cols-1 gap-4 p-4 lg:grid-cols-12">
+                <div className="min-w-0 space-y-4 lg:col-span-9">
+                    <section aria-label="Grafik harga ASUMA" className={`${panelClass} p-4 sm:p-5`}>
                         <div className="flex flex-col xl:flex-row xl:items-start justify-between mb-4 gap-4">
-                            <div>
-                                <p className="text-xs text-[var(--muted)] mb-1">Harga acuan</p>
+                            <div className="min-w-0">
+                                <p className="mb-1 text-sm font-medium text-[var(--muted)]">Harga acuan</p>
                                 <div className="flex flex-wrap items-baseline gap-3">
                                     <div
-                                        className={`${displayFont} text-3xl sm:text-4xl font-extrabold tracking-tight rounded-lg px-2 -ml-2 transition-all duration-300 ${
+                                        className={`${displayFont} -ml-2 rounded-2xl px-2 text-[clamp(1.75rem,1.4rem+2vw,2.5rem)] font-extrabold leading-none tracking-tight transition-colors duration-300 ${
                                             priceDirection === 'up'
-                                                ? 'text-[#0ecb81] bg-[#0ecb81]/10'
+                                                ? `${upText} bg-[#0ecb81]/10`
                                                 : priceDirection === 'down'
-                                                    ? 'text-[#f6465d] bg-[#f6465d]/10'
+                                                    ? `${downText} bg-[#f6465d]/10`
                                                     : 'text-[var(--text)] bg-transparent'
                                         }`}
                                     >
@@ -1154,8 +1181,8 @@ export default function TradingPage() {
                                             : <span className="text-xl sm:text-2xl text-[var(--muted)]">Menunggu harga acuan…</span>}
                                     </div>
                                     {hasReferencePrice && selectedAsset.hasChange24h && (
-                                        <div className={`flex items-center gap-1 text-sm font-medium ${selectedAsset.change >= 0 ? 'text-[#0ecb81]' : 'text-[#f6465d]'}`}>
-                                            {selectedAsset.change >= 0 ? <ArrowUp className="w-4 h-4" /> : <ArrowDown className="w-4 h-4" />}
+                                        <div className={`flex items-center gap-1 text-sm font-semibold ${selectedAsset.change >= 0 ? upText : downText}`}>
+                                            {selectedAsset.change >= 0 ? <ArrowUp className="h-4 w-4" aria-hidden="true" /> : <ArrowDown className="h-4 w-4" aria-hidden="true" />}
                                             {formatPct(selectedAsset.change)}
                                             <span className="text-xs font-normal text-[var(--muted)]">tick terakhir</span>
                                         </div>
@@ -1170,19 +1197,21 @@ export default function TradingPage() {
                                     </p>
                                 )}
                             </div>
-                            <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
-                                <div className="flex gap-6 text-xs">
-                                    <div><span className="text-[var(--muted)] block">Tertinggi 24j</span><span className="font-semibold">{selectedAsset.high24h > 0 ? `Rp ${formatPrice(selectedAsset.high24h)}` : '—'}</span></div>
-                                    <div><span className="text-[var(--muted)] block">Terendah 24j</span><span className="font-semibold">{selectedAsset.low24h > 0 ? `Rp ${formatPrice(selectedAsset.low24h)}` : '—'}</span></div>
-                                    <div><span className="text-[var(--muted)] block">Volume 24j</span><span className="font-semibold">{selectedAsset.volume24h > 0 ? (selectedAsset.volume24h / 1000000).toFixed(1).replace('.', ',') + 'M' : '—'}</span></div>
+                            <div className="flex w-full flex-col gap-3 xl:w-auto xl:items-end">
+                                <div className="grid grid-cols-3 gap-2">
+                                    <div className="min-w-0 rounded-2xl bg-[var(--surface-hover)] px-3 py-2.5 text-center"><span className="block text-[11px] font-medium leading-tight text-[var(--muted)]">Tertinggi 24j</span><span className={`${monoFont} mt-0.5 block truncate text-sm font-bold`}>{selectedAsset.high24h > 0 ? `Rp ${formatPrice(selectedAsset.high24h)}` : '-'}</span></div>
+                                    <div className="min-w-0 rounded-2xl bg-[var(--surface-hover)] px-3 py-2.5 text-center"><span className="block text-[11px] font-medium leading-tight text-[var(--muted)]">Terendah 24j</span><span className={`${monoFont} mt-0.5 block truncate text-sm font-bold`}>{selectedAsset.low24h > 0 ? `Rp ${formatPrice(selectedAsset.low24h)}` : '-'}</span></div>
+                                    <div className="min-w-0 rounded-2xl bg-[var(--surface-hover)] px-3 py-2.5 text-center"><span className="block text-[11px] font-medium leading-tight text-[var(--muted)]">Volume 24j</span><span className={`${monoFont} mt-0.5 block truncate text-sm font-bold`}>{selectedAsset.volume24h > 0 ? (selectedAsset.volume24h / 1000000).toFixed(1).replace('.', ',') + 'M' : '-'}</span></div>
                                 </div>
-                                <div className="flex bg-[var(--surface-hover)] rounded-lg p-1">
+                                <div className="flex max-w-full gap-1 overflow-x-auto rounded-full bg-[var(--surface-hover)] p-1" role="group" aria-label="Rentang waktu grafik">
                                     {TIMEFRAMES.map((tf) => (
                                         <button
                                             key={tf}
+                                            type="button"
+                                            aria-pressed={timeframe === tf}
                                             onClick={() => setTimeframe(tf)}
-                                            className={`px-3 py-1 text-xs font-semibold rounded-md transition-all ${
-                                                timeframe === tf ? 'bg-[#2563EB] text-white shadow-sm' : 'text-[var(--muted)] hover:text-[var(--text)]'
+                                            className={`min-h-11 flex-1 rounded-full px-3 text-xs font-semibold transition-colors ${focusRing} ${
+                                                timeframe === tf ? 'bg-[#2563EB] text-white' : 'text-[var(--muted)] hover:text-[var(--text)]'
                                             }`}
                                         >
                                             {tf}
@@ -1192,17 +1221,17 @@ export default function TradingPage() {
                             </div>
                         </div>
                         <div className="relative">
-                            <div ref={chartContainerRef} className="w-full h-[400px] rounded-lg overflow-hidden" />
+                            <div ref={chartContainerRef} className="h-[400px] w-full overflow-hidden rounded-2xl" role="img" aria-label="Grafik candle ASUMA dari transaksi nyata" />
                             {hasReferencePrice && (
-                                <div className={`${monoFont} absolute top-2 left-2 z-10 pointer-events-none flex items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--surface)]/90 px-2 py-1 text-xs text-[var(--text)]`}>
-                                    <span className="inline-block h-0 w-4 border-t-2 border-dashed border-[#2563EB]" />
+                                <div className={`${monoFont} pointer-events-none absolute left-2 top-2 z-10 flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs text-[var(--text)]`}>
+                                    <span className="inline-block h-0 w-4 border-t-2 border-dashed border-[#2563EB]" aria-hidden="true" />
                                     Harga acuan Rp {formatPrice(selectedAsset.referencePrice)}
                                 </div>
                             )}
                             {!hasCandles && (
-                                <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 rounded-lg text-center px-4 pointer-events-none">
-                                    <p className="text-sm font-medium text-[var(--text)]">Belum ada transaksi</p>
-                                    <p className="text-xs text-[var(--muted)] max-w-sm">
+                                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1 rounded-2xl px-4 text-center">
+                                    <p className="text-sm font-semibold text-[var(--text)]">Belum ada transaksi</p>
+                                    <p className="max-w-sm text-xs leading-relaxed text-[var(--muted)]">
                                         Candle terbentuk dari transaksi nyata, bukan dari harga acuan.
                                         Harga acuan tetap bergerak dan ditunjukkan oleh garis biru.
                                         Candle pertama muncul setelah transaksi pertama terjadi.
@@ -1210,52 +1239,54 @@ export default function TradingPage() {
                                 </div>
                             )}
                         </div>
-                    </div>
+                    </section>
 
                     {!isGuest && (
-                        <div className="bg-[var(--surface)] rounded-xl border border-[var(--border)] p-4">
-                            <div className="flex gap-4 mb-4 border-b border-[var(--border)] pb-4">
-                                <button onClick={() => setIsBuying(true)} className={`flex-1 py-2 text-center font-bold rounded-lg transition-all ${isBuying ? 'bg-[#0ecb81]/10 text-[#0ecb81]' : 'text-[var(--muted)]'}`}>Beli</button>
-                                <button onClick={() => setIsBuying(false)} className={`flex-1 py-2 text-center font-bold rounded-lg transition-all ${!isBuying ? 'bg-[#f6465d]/10 text-[#f6465d]' : 'text-[var(--muted)]'}`}>Jual</button>
+                        <section aria-label="Formulir order" className={`${panelClass} p-4 sm:p-5`}>
+                            <div className="mb-4 flex gap-1 rounded-full bg-[var(--surface-hover)] p-1" role="group" aria-label="Sisi order">
+                                <button type="button" aria-pressed={isBuying} onClick={() => setIsBuying(true)} className={`min-h-11 flex-1 rounded-full text-center text-sm font-bold transition-colors ${focusRing} ${isBuying ? 'bg-[#047857] text-white' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}>Beli</button>
+                                <button type="button" aria-pressed={!isBuying} onClick={() => setIsBuying(false)} className={`min-h-11 flex-1 rounded-full text-center text-sm font-bold transition-colors ${focusRing} ${!isBuying ? 'bg-[#be123c] text-white' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}>Jual</button>
                             </div>
 
-                            <div className="flex gap-2 mb-4">
-                                <button onClick={() => setOrderType('market')} className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-all ${orderType === 'market' ? 'bg-[#2563EB] text-white' : 'text-[var(--muted)]'}`}>Market</button>
-                                <button onClick={() => setOrderType('limit')} className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-all ${orderType === 'limit' ? 'bg-[#2563EB] text-white' : 'text-[var(--muted)]'}`}>Limit</button>
+                            <div className="mb-4 flex gap-1 rounded-full bg-[var(--surface-hover)] p-1 sm:max-w-xs" role="group" aria-label="Jenis order">
+                                <button type="button" aria-pressed={orderType === 'market'} onClick={() => setOrderType('market')} className={`min-h-11 flex-1 rounded-full text-sm font-semibold transition-colors ${focusRing} ${orderType === 'market' ? 'bg-[#2563EB] text-white' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}>Market</button>
+                                <button type="button" aria-pressed={orderType === 'limit'} onClick={() => setOrderType('limit')} className={`min-h-11 flex-1 rounded-full text-sm font-semibold transition-colors ${focusRing} ${orderType === 'limit' ? 'bg-[#2563EB] text-white' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}>Limit</button>
                             </div>
 
                             <div className="space-y-4">
                                 {orderType === 'limit' && (
                                     <div>
-                                        <label className="text-xs text-[var(--muted)] mb-1 block">Harga (IDR)</label>
-                                        <input type="number" min="0" value={limitPrice} onChange={(e) => { limitInitRef.current = true; setLimitPrice(e.target.value); }} placeholder="Harga limit" className="w-full px-4 py-3 rounded-lg bg-[var(--surface)] border border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[#2563EB]" />
+                                        <label htmlFor="limit-price" className="mb-2 block text-sm font-medium">Harga (IDR)</label>
+                                        <input id="limit-price" type="number" inputMode="decimal" min="0" value={limitPrice} onChange={(e) => { limitInitRef.current = true; setLimitPrice(e.target.value); }} placeholder="Harga limit" aria-invalid={!!validationError} className={`${tradeInputClass} ${monoFont}`} />
                                     </div>
                                 )}
                                 <div>
-                                    <label className="text-xs text-[var(--muted)] mb-1 block">
+                                    <label htmlFor="trade-amount" className="mb-2 block text-sm font-medium">
                                         Jumlah ASUMA
-                                        {!isBuying ? ` · tersedia ${holding}` : ''}
-                                        {isBuying && balance !== null ? ` · saldo bebas Rp ${formatRupiah(balance)}` : ''}
+                                        <span className="font-normal text-[var(--muted)]">
+                                            {!isBuying ? ` · tersedia ${holding}` : ''}
+                                            {isBuying && balance !== null ? ` · saldo bebas Rp ${formatRupiah(balance)}` : ''}
+                                        </span>
                                     </label>
-                                    <input type="number" min="0" value={tradeAmount} onChange={(e) => setTradeAmount(e.target.value)} placeholder="0.00" className="w-full px-4 py-3 rounded-lg bg-[var(--surface)] border border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[#2563EB]" />
-                                    <div className="flex gap-2 mt-2">
+                                    <input id="trade-amount" type="number" inputMode="decimal" min="0" value={tradeAmount} onChange={(e) => setTradeAmount(e.target.value)} placeholder="0.00" aria-invalid={!!validationError} aria-describedby={validationError ? 'trade-validation' : undefined} className={`${tradeInputClass} ${monoFont}`} />
+                                    <div className="mt-2 flex gap-2" role="group" aria-label="Isi jumlah berdasarkan persentase">
                                         {[25, 50, 75, 100].map((pct) => (
-                                            <button key={pct} onClick={() => handlePercentClick(pct)} className="flex-1 py-1 text-xs rounded bg-[var(--surface-hover)] transition-colors">{pct}%</button>
+                                            <button key={pct} type="button" onClick={() => handlePercentClick(pct)} className={`min-h-11 flex-1 rounded-full bg-[var(--surface-hover)] text-xs font-semibold transition-colors hover:bg-[var(--accent-soft)] hover:text-[var(--accent-soft-text)] ${focusRing}`}>{pct}%</button>
                                         ))}
                                     </div>
                                 </div>
 
-                                <div className="bg-[var(--surface)] rounded-lg p-3 space-y-2 text-sm">
-                                    <div className="flex justify-between"><span className="text-[var(--muted)]">Estimasi total</span><span className="font-medium">{estimatePrice > 0 ? `Rp ${estimatedTotal.toLocaleString('id-ID')}` : '—'}</span></div>
-                                    <div className="flex justify-between"><span className="text-[var(--muted)]">Biaya (0,1%)</span><span className="font-medium">{estimatePrice > 0 ? `Rp ${fee.toLocaleString('id-ID')}` : '—'}</span></div>
-                                    <div className="flex justify-between border-t border-[var(--border)] pt-2">
+                                <div className="space-y-2 rounded-2xl bg-[var(--surface-hover)] p-4 text-sm">
+                                    <div className="flex flex-wrap justify-between gap-x-4 gap-y-1"><span className="text-[var(--muted)]">Estimasi total</span><span className={`${monoFont} font-medium`}>{estimatePrice > 0 ? `Rp ${estimatedTotal.toLocaleString('id-ID')}` : '-'}</span></div>
+                                    <div className="flex flex-wrap justify-between gap-x-4 gap-y-1"><span className="text-[var(--muted)]">Biaya (0,1%)</span><span className={`${monoFont} font-medium`}>{estimatePrice > 0 ? `Rp ${fee.toLocaleString('id-ID')}` : '-'}</span></div>
+                                    <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 border-t border-[var(--border)] pt-2">
                                         <span className="text-[var(--muted)]">{isBuying ? 'Total dibayar (termasuk biaya)' : 'Total diterima (setelah biaya)'}</span>
-                                        <span className="font-bold text-[var(--accent-text)]">
-                                            {estimatePrice > 0 ? `Rp ${(isBuying ? buyNeeded : estimatedTotal - fee).toLocaleString('id-ID')}` : '—'}
+                                        <span className={`${monoFont} font-bold text-[var(--accent-text)]`}>
+                                            {estimatePrice > 0 ? `Rp ${(isBuying ? buyNeeded : estimatedTotal - fee).toLocaleString('id-ID')}` : '-'}
                                         </span>
                                     </div>
                                     {orderType === 'market' && (
-                                        <p className="text-xs text-[var(--muted)]">
+                                        <p className="text-xs leading-relaxed text-[var(--muted)]">
                                             Order market mengambil harga lawan terbaik di order book. Jika order book
                                             kosong, lawan transaksinya adalah likuiditas sistem di sekitar harga
                                             acuan. Total akhir dapat berbeda dari estimasi; hasil resmi mengikuti
@@ -1265,119 +1296,133 @@ export default function TradingPage() {
                                 </div>
 
                                 {validationError && (
-                                    <p className="flex items-start gap-2 text-sm text-[#f6465d]">
-                                        <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" /> {validationError}
+                                    <p id="trade-validation" role="alert" className={`flex items-start gap-2 text-sm leading-relaxed ${downText}`}>
+                                        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /> {validationError}
                                     </p>
                                 )}
 
                                 <button
+                                    type="button"
                                     onClick={handleTrade}
                                     disabled={isTrading || !connected || !!validationError || !(amountNum > 0)}
-                                    className={`w-full py-3.5 rounded-lg font-bold text-white transition-all disabled:opacity-50 ${isBuying ? 'bg-[#0ecb81] hover:bg-[#0ecb81]/90' : 'bg-[#f6465d] hover:bg-[#f6465d]/90'}`}
+                                    className={`min-h-11 w-full rounded-full py-3.5 text-sm font-bold text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${focusRing} ${isBuying ? 'bg-[#047857] hover:bg-[#065f46]' : 'bg-[#be123c] hover:bg-[#9f1239]'}`}
                                 >
                                     {isTrading
-                                        ? <span className="inline-flex items-center gap-2"><Loader2 className="w-5 h-5 animate-spin" /> Menunggu konfirmasi server…</span>
+                                        ? <span className="inline-flex items-center gap-2"><Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> Menunggu konfirmasi server…</span>
                                         : `Kirim order ${isBuying ? 'beli' : 'jual'}`}
                                 </button>
                             </div>
-                        </div>
+                        </section>
                     )}
 
                     {isGuest && (
-                        <div className="bg-[#2563EB]/10 border border-[#2563EB] rounded-xl p-6 text-center">
-                            <p className="text-[var(--accent-text)] font-bold mb-2">Anda melihat sebagai tamu</p>
-                            <p className="text-sm text-[var(--muted)] mb-4">Harga acuan dan order book berasal dari data server. Masuk untuk berlatih order dengan saldo simulasi.</p>
-                            <button onClick={() => router.push('/login')} className="px-6 py-2.5 bg-[#2563EB] text-white font-semibold rounded-lg hover:bg-[#1D4ED8] transition-colors inline-flex items-center gap-2">
-                                <LogIn className="w-4 h-4" /> Masuk sekarang
+                        <section aria-label="Mode tamu" className="rounded-[var(--radius-card)] bg-[#2563EB] p-5 text-center text-white shadow-[var(--shadow-card)] sm:p-6">
+                            <p className={`${displayFont} text-lg font-extrabold tracking-tight`}>Anda melihat sebagai tamu</p>
+                            <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-white">Harga acuan dan order book berasal dari data server. Masuk untuk berlatih order dengan saldo simulasi.</p>
+                            <button type="button" onClick={() => router.push('/login')} className={`mt-5 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#1D4ED8] transition-colors hover:bg-blue-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#2563EB]`}>
+                                <LogIn className="h-4 w-4" aria-hidden="true" /> Masuk sekarang
                             </button>
-                        </div>
+                        </section>
                     )}
 
                     {!isGuest && (
-                        <div className="bg-[var(--surface)] rounded-xl border border-[var(--border)] overflow-hidden">
-                            <div className="flex border-b border-[var(--border)]">
-                                <button onClick={() => setActiveTab('open')} className={`flex-1 py-3 text-sm font-semibold transition-colors ${activeTab === 'open' ? 'text-[var(--accent-text)] border-b-2 border-[#2563EB]' : 'text-[var(--muted)]'}`}>Order Terbuka ({openOrders.length})</button>
-                                <button onClick={() => setActiveTab('history')} className={`flex-1 py-3 text-sm font-semibold transition-colors ${activeTab === 'history' ? 'text-[var(--accent-text)] border-b-2 border-[#2563EB]' : 'text-[var(--muted)]'}`}>Transaksi Pasar Terakhir</button>
+                        <section aria-label="Order dan transaksi pasar" className={`${panelClass} p-4 sm:p-5`}>
+                            <div className="flex gap-1 rounded-full bg-[var(--surface-hover)] p-1" role="group" aria-label="Pilihan daftar">
+                                <button type="button" aria-pressed={activeTab === 'open'} onClick={() => setActiveTab('open')} className={`min-h-11 flex-1 rounded-full px-3 text-sm font-semibold transition-colors ${focusRing} ${activeTab === 'open' ? 'bg-[#2563EB] text-white' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}>Order Terbuka ({openOrders.length})</button>
+                                <button type="button" aria-pressed={activeTab === 'history'} onClick={() => setActiveTab('history')} className={`min-h-11 flex-1 rounded-full px-3 text-sm font-semibold transition-colors ${focusRing} ${activeTab === 'history' ? 'bg-[#2563EB] text-white' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}>Transaksi Pasar Terakhir</button>
                             </div>
-                            <div className="p-4">
+                            <div className="pt-4">
                                 {activeTab === 'open' && (
                                     openOrders.length === 0 ? (
-                                        <div className="text-center py-8 text-[var(--muted)] text-sm">Tidak ada order terbuka</div>
+                                        <p className="rounded-2xl bg-[var(--surface-hover)] px-4 py-8 text-center text-sm text-[var(--muted)]">Tidak ada order terbuka. Order limit yang belum terisi akan tampil di sini.</p>
                                     ) : (
-                                        <div className="space-y-2">
+                                        <ul className="space-y-2">
                                             {openOrders.map((order) => (
-                                                <div key={order.id} className="flex items-center justify-between gap-3 p-3 bg-[var(--surface)] rounded-lg text-sm">
-                                                    <div className="flex items-center gap-3 min-w-0">
-                                                        <span className={`font-bold px-2 py-0.5 rounded text-xs ${order.side === 'buy' ? 'bg-[#0ecb81]/10 text-[#0ecb81]' : 'bg-[#f6465d]/10 text-[#f6465d]'}`}>
-                                                            {order.side === 'buy' ? 'BUY' : 'SELL'}
+                                                <li key={order.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-[var(--surface-hover)] p-3 text-sm">
+                                                    <div className="flex min-w-0 flex-1 items-center gap-3">
+                                                        <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${order.side === 'buy' ? `bg-[#0ecb81]/10 ${upText}` : `bg-[#f6465d]/10 ${downText}`}`}>
+                                                            {order.side === 'buy' ? 'BELI' : 'JUAL'}
                                                         </span>
-                                                        <div>
-                                                            <div className="font-medium">{order.symbol} <span className="text-[var(--muted)] text-xs">{order.type === 'market' ? 'Market' : 'Limit'}</span></div>
-                                                            <div className="text-xs text-[var(--muted)]">
+                                                        <div className="min-w-0">
+                                                            <div className="font-semibold">{order.symbol} <span className="text-xs font-normal text-[var(--muted)]">{order.type === 'market' ? 'Market' : 'Limit'}</span></div>
+                                                            <div className="text-xs leading-relaxed text-[var(--muted)]">
                                                                 {order.time}
                                                                 {order.filledAmount > 0 ? ` · terisi ${order.filledAmount}, sisa ${order.amount}` : ' · belum terisi'}
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    <div className="text-right shrink-0">
-                                                        <div className="font-medium">{order.amount} @ Rp {order.price.toLocaleString('id-ID')}</div>
+                                                    <div className="shrink-0 text-right">
+                                                        <div className={`${monoFont} font-medium`}>{order.amount} @ Rp {order.price.toLocaleString('id-ID')}</div>
                                                         <div className="text-xs text-[var(--muted)]">Total: Rp {(order.amount * order.price).toLocaleString('id-ID')}</div>
                                                     </div>
                                                     <button
+                                                        type="button"
                                                         onClick={() => cancelOrder(order)}
                                                         disabled={cancellingIds.has(order.id)}
-                                                        title="Batalkan order"
-                                                        className="p-2 text-[var(--muted)] hover:text-red-500 transition-colors disabled:opacity-50 shrink-0"
+                                                        aria-label={`Batalkan order ${order.side === 'buy' ? 'beli' : 'jual'} ${order.symbol}`}
+                                                        className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--muted)] transition-colors hover:bg-[var(--surface)] hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:text-red-400 ${focusRing}`}
                                                     >
                                                         {cancellingIds.has(order.id)
-                                                            ? <Loader2 className="w-4 h-4 animate-spin" />
-                                                            : <X className="w-4 h-4" />}
+                                                            ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                                                            : <X className="h-4 w-4" aria-hidden="true" />}
                                                     </button>
-                                                </div>
+                                                </li>
                                             ))}
-                                        </div>
+                                        </ul>
                                     )
                                 )}
                                 {activeTab === 'history' && (
                                     lastTrades.length === 0 ? (
-                                        <div className="text-center py-8 text-[var(--muted)] text-sm">Belum ada transaksi pasar sejak halaman ini dibuka.</div>
+                                        <p className="rounded-2xl bg-[var(--surface-hover)] px-4 py-8 text-center text-sm text-[var(--muted)]">Belum ada transaksi pasar sejak halaman ini dibuka.</p>
                                     ) : (
-                                        <div className="space-y-1">
-                                            {lastTrades.map((trade) => (
-                                                <div key={trade.id} className="flex justify-between px-2 py-1.5 text-sm">
-                                                    <span className="font-medium">{trade.assetId.toUpperCase()}</span>
-                                                    <span className={trade.side === 'buy' ? 'text-[#0ecb81]' : 'text-[#f6465d]'}>Rp {formatPrice(trade.price)}</span>
-                                                    <span className="text-[var(--muted)]">{trade.amount}</span>
-                                                    <span className="text-[var(--muted)]">{trade.time}</span>
-                                                </div>
-                                            ))}
+                                        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Transaksi pasar terakhir">
+                                            <table className="w-full min-w-[420px] text-sm">
+                                                <thead>
+                                                    <tr className="border-b border-[var(--border)] text-left text-xs font-semibold text-[var(--muted)]">
+                                                        <th scope="col" className="px-2 py-2">Aset</th>
+                                                        <th scope="col" className="px-2 py-2 text-right">Harga</th>
+                                                        <th scope="col" className="px-2 py-2 text-right">Jumlah</th>
+                                                        <th scope="col" className="px-2 py-2 text-right">Waktu</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody className="divide-y divide-[var(--border)]">
+                                                    {lastTrades.map((trade) => (
+                                                        <tr key={trade.id}>
+                                                            <td className="px-2 py-2 font-medium">{trade.assetId.toUpperCase()}</td>
+                                                            <td className={`${monoFont} px-2 py-2 text-right font-medium ${trade.side === 'buy' ? upText : downText}`}>Rp {formatPrice(trade.price)}</td>
+                                                            <td className={`${monoFont} px-2 py-2 text-right text-[var(--muted)]`}>{trade.amount}</td>
+                                                            <td className="px-2 py-2 text-right text-[var(--muted)]">{trade.time}</td>
+                                                        </tr>
+                                                    ))}
+                                                </tbody>
+                                            </table>
                                         </div>
                                     )
                                 )}
                             </div>
-                        </div>
+                        </section>
                     )}
                 </div>
 
-                <div className="lg:col-span-3 space-y-4">
-                    <div className="bg-[var(--surface)] rounded-xl border border-[var(--border)] overflow-hidden">
-                        <div className="p-3 border-b border-[var(--border)] flex justify-between text-xs font-semibold text-[var(--muted)]">
+                <div className="min-w-0 space-y-4 lg:col-span-3">
+                    <section aria-label="Order book ASUMA" className={`${panelClass} overflow-hidden p-2`}>
+                        <div className="flex justify-between px-3 pb-2 pt-2 text-xs font-semibold text-[var(--muted)]">
                             <span>Order Book · Harga</span><span>Jumlah</span>
                         </div>
                         <div className="max-h-[180px] overflow-y-auto">
                             {asks.length === 0 ? (
-                                <div className="px-3 py-3 text-xs text-[var(--muted)]">Belum ada order jual.</div>
+                                <p className="px-3 py-3 text-xs text-[var(--muted)]">Belum ada order jual.</p>
                             ) : asks.map((level, i) => (
-                                <div key={`ask-${level.price}-${i}`} className="flex justify-between px-3 py-1 text-xs relative">
-                                    <div className="absolute right-0 top-0 bottom-0 bg-[#f6465d]/10" style={{ width: maxDepthAmount > 0 ? `${(level.amount / maxDepthAmount) * 100}%` : '0%' }} />
-                                    <span className="text-[#f6465d] relative z-10">{formatPrice(level.price)}</span>
-                                    <span className="text-[var(--muted)] relative z-10">{level.amount}</span>
+                                <div key={`ask-${level.price}-${i}`} className={`${monoFont} relative flex justify-between rounded-lg px-3 py-1.5 text-xs`}>
+                                    <div className="absolute bottom-0 right-0 top-0 rounded-lg bg-[#f6465d]/10" style={{ width: maxDepthAmount > 0 ? `${(level.amount / maxDepthAmount) * 100}%` : '0%' }} aria-hidden="true" />
+                                    <span className={`${downText} relative z-10 font-medium`}>{formatPrice(level.price)}</span>
+                                    <span className="relative z-10 text-[var(--muted)]">{level.amount}</span>
                                 </div>
                             ))}
                         </div>
-                        <div className="py-2 px-3 text-center border-y border-[var(--border)] bg-[var(--surface)]">
-                            <div className="text-[11px] text-[var(--muted)]">Harga acuan</div>
-                            <div className={`${monoFont} text-lg font-bold ${hasReferencePrice ? (priceDirection === 'up' ? 'text-[#0ecb81]' : priceDirection === 'down' ? 'text-[#f6465d]' : 'text-[var(--text)]') : 'text-[var(--muted)] text-sm'} transition-colors duration-300`}>
+                        <div className="my-2 rounded-2xl bg-[var(--surface-hover)] px-3 py-2.5 text-center">
+                            <div className="text-[11px] font-medium text-[var(--muted)]">Harga acuan</div>
+                            <div className={`${monoFont} text-lg font-bold transition-colors duration-300 ${hasReferencePrice ? (priceDirection === 'up' ? upText : priceDirection === 'down' ? downText : 'text-[var(--text)]') : 'text-sm text-[var(--muted)]'}`}>
                                 {hasReferencePrice ? formatPrice(selectedAsset.referencePrice) : 'Menunggu harga acuan…'}
                             </div>
                             {lastTradeDiffers && (
@@ -1388,51 +1433,55 @@ export default function TradingPage() {
                         </div>
                         <div className="max-h-[180px] overflow-y-auto">
                             {bids.length === 0 ? (
-                                <div className="px-3 py-3 text-xs text-[var(--muted)]">Belum ada order beli.</div>
+                                <p className="px-3 py-3 text-xs text-[var(--muted)]">Belum ada order beli.</p>
                             ) : bids.map((level, i) => (
-                                <div key={`bid-${level.price}-${i}`} className="flex justify-between px-3 py-1 text-xs relative">
-                                    <div className="absolute right-0 top-0 bottom-0 bg-[#0ecb81]/10" style={{ width: maxDepthAmount > 0 ? `${(level.amount / maxDepthAmount) * 100}%` : '0%' }} />
-                                    <span className="text-[#0ecb81] relative z-10">{formatPrice(level.price)}</span>
-                                    <span className="text-[var(--muted)] relative z-10">{level.amount}</span>
+                                <div key={`bid-${level.price}-${i}`} className={`${monoFont} relative flex justify-between rounded-lg px-3 py-1.5 text-xs`}>
+                                    <div className="absolute bottom-0 right-0 top-0 rounded-lg bg-[#0ecb81]/10" style={{ width: maxDepthAmount > 0 ? `${(level.amount / maxDepthAmount) * 100}%` : '0%' }} aria-hidden="true" />
+                                    <span className={`${upText} relative z-10 font-medium`}>{formatPrice(level.price)}</span>
+                                    <span className="relative z-10 text-[var(--muted)]">{level.amount}</span>
                                 </div>
                             ))}
                         </div>
-                    </div>
+                    </section>
 
-                    <div className="bg-[var(--surface)] rounded-xl border border-[var(--border)] overflow-hidden">
-                        <div className="p-3 border-b border-[var(--border)] text-xs font-semibold text-[var(--muted)] flex items-center gap-2">
-                            <Activity className="w-3 h-3" /> Transaksi Terakhir
-                        </div>
+                    <section aria-label="Transaksi terakhir" className={`${panelClass} overflow-hidden p-2`}>
+                        <h2 className="flex items-center gap-2 px-3 pb-2 pt-2 text-xs font-semibold text-[var(--muted)]">
+                            <Activity className="h-3.5 w-3.5 text-[var(--accent-text)]" aria-hidden="true" /> Transaksi Terakhir
+                        </h2>
                         <div className="max-h-[200px] overflow-y-auto">
                             {lastTrades.filter((t) => t.assetId === ASUMA_ID).length === 0 ? (
-                                <div className="text-center py-4 text-[var(--muted)] text-xs">Belum ada transaksi</div>
+                                <p className="px-3 py-4 text-center text-xs text-[var(--muted)]">Belum ada transaksi sejak halaman ini dibuka.</p>
                             ) : (
                                 lastTrades.filter((t) => t.assetId === ASUMA_ID).map((trade) => (
-                                    <div key={trade.id} className="flex justify-between px-3 py-1.5 text-xs hover:bg-[var(--surface-hover)]">
-                                        <span className={trade.side === 'buy' ? 'text-[#0ecb81]' : 'text-[#f6465d]'}>{formatPrice(trade.price)}</span>
+                                    <div key={trade.id} className={`${monoFont} flex justify-between gap-3 rounded-lg px-3 py-1.5 text-xs hover:bg-[var(--surface-hover)]`}>
+                                        <span className={`font-medium ${trade.side === 'buy' ? upText : downText}`}>{formatPrice(trade.price)}</span>
                                         <span className="text-[var(--muted)]">{trade.amount}</span>
                                         <span className="text-[var(--muted)]">{trade.time}</span>
                                     </div>
                                 ))
                             )}
                         </div>
-                    </div>
+                    </section>
 
                     {!isGuest && (
-                        <div className="bg-[var(--surface)] rounded-xl border border-[var(--border)] p-4">
-                            <h3 className="font-semibold mb-3 flex items-center gap-2 text-sm"><Wallet className="w-4 h-4" /> Saldo & Aset</h3>
-                            <div className="space-y-3">
-                                <div className="flex justify-between items-center p-3 bg-[var(--surface)] rounded-lg">
-                                    <span className="text-sm text-[var(--muted)]">Saldo bebas (IDR)</span>
-                                    <span className="font-bold">{balance !== null ? `Rp ${formatRupiah(balance)}` : '—'}</span>
-                                </div>
+                        <section aria-label="Saldo dan aset" className="rounded-[var(--radius-card)] bg-[#2563EB] p-4 text-white shadow-[var(--shadow-card)] sm:p-5">
+                            <div className="flex items-start justify-between gap-3">
+                                <h2 className="text-sm font-medium text-white">Saldo bebas (IDR)</h2>
+                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15" aria-hidden="true">
+                                    <Wallet size={18} />
+                                </span>
+                            </div>
+                            <p className={`${displayFont} mt-1 break-words text-3xl font-extrabold leading-none tracking-tight`}>
+                                {balance !== null ? `Rp ${formatRupiah(balance)}` : '-'}
+                            </p>
+                            <div className="mt-4 space-y-2">
                                 {heldInOrders > 0 && (
-                                    <div className="flex justify-between items-center p-3 bg-[var(--surface)] rounded-lg">
-                                        <span className="text-sm text-[var(--muted)]">Tertahan di order terbuka</span>
-                                        <span className="font-semibold">Rp {formatRupiah(heldInOrders)}</span>
+                                    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-2xl bg-white/10 px-3.5 py-3">
+                                        <span className="text-sm text-white">Tertahan di order terbuka</span>
+                                        <span className={`${monoFont} font-semibold`}>Rp {formatRupiah(heldInOrders)}</span>
                                     </div>
                                 )}
-                                <p className="text-xs text-[var(--muted)] leading-relaxed">
+                                <p className="text-xs leading-relaxed text-white">
                                     Saldo diperoleh dari permainan dan klaim harian di Asuma. Hasil trading
                                     simulasi menambah atau mengurangi saldo tersebut.
                                 </p>
@@ -1441,32 +1490,32 @@ export default function TradingPage() {
                                     const currentValue = priceKnown ? p.amount * selectedAsset.referencePrice : null;
                                     const pnlPercent = priceKnown && p.buyPrice > 0 ? ((selectedAsset.referencePrice - p.buyPrice) / p.buyPrice) * 100 : null;
                                     return (
-                                        <div key={p.id} className="flex justify-between items-center p-3 bg-[var(--surface)] rounded-lg">
-                                            <div>
+                                        <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white/10 px-3.5 py-3">
+                                            <div className="min-w-0">
                                                 <div className="flex items-center gap-2">
-                                                    <span className="font-bold text-sm">ASUMA</span>
-                                                    <span className="text-xs text-[var(--muted)]">{p.amount}</span>
+                                                    <span className="text-sm font-bold">ASUMA</span>
+                                                    <span className={`${monoFont} text-xs text-white`}>{p.amount}</span>
                                                 </div>
-                                                <div className="text-xs font-medium text-[var(--muted)]">
+                                                <div className="text-xs font-medium leading-relaxed text-white">
                                                     {pnlPercent !== null
-                                                        ? <span className={pnlPercent >= 0 ? 'text-[#0ecb81]' : 'text-[#f6465d]'}>{formatPct(pnlPercent)} dari harga beli rata-rata (harga acuan)</span>
-                                                        : 'belum ada harga acuan'}
+                                                        ? <span>{formatPct(pnlPercent)} dari harga beli rata-rata (harga acuan)</span>
+                                                        : 'Belum ada harga acuan'}
                                                 </div>
                                             </div>
-                                            <span className="font-medium text-sm">{currentValue !== null ? `Rp ${currentValue.toLocaleString('id-ID')}` : '—'}</span>
+                                            <span className={`${monoFont} shrink-0 text-sm font-semibold`}>{currentValue !== null ? `Rp ${currentValue.toLocaleString('id-ID')}` : '-'}</span>
                                         </div>
                                     );
                                 })}
                             </div>
-                        </div>
+                        </section>
                     )}
                 </div>
             </div>
 
-            <div className="max-w-[1600px] mx-auto px-4 pb-8">
-                <section className="bg-[var(--surface)] rounded-xl border border-[var(--border)] p-4 sm:p-6">
-                    <h2 className={`${displayFont} text-xl font-extrabold tracking-tight mb-3`}>Cara harga ASUMA bergerak</h2>
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="mx-auto max-w-[1600px] px-4 pb-8">
+                <section aria-labelledby="cara-harga-bergerak" className={`${panelClass} p-4 sm:p-5`}>
+                    <h2 id="cara-harga-bergerak" className={`${displayFont} mb-3 text-xl font-extrabold tracking-tight`}>Cara harga ASUMA bergerak</h2>
+                    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
                         <div className="space-y-3 text-sm leading-relaxed text-[var(--muted)]">
                             <p>
                                 Harga acuan ASUMA mulai dari Rp1.000 dan diperbarui mesin setiap 5 detik.
@@ -1490,7 +1539,7 @@ export default function TradingPage() {
                                 nyata; garis biru putus-putus menunjukkan harga acuan.
                             </p>
                         </div>
-                        <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-hover)] p-4 space-y-4">
+                        <div className="min-w-0 space-y-4 rounded-2xl bg-[var(--surface-hover)] p-4">
                             <div>
                                 <p className="text-xs font-semibold text-[var(--muted)] mb-1">
                                     Benih hari ini{engineDate ? ` · ${String(engineDate)}` : ''}

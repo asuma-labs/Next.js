@@ -232,6 +232,19 @@ export default function MessagesApp() {
   const viewFlushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastTypingSentRef = useRef<Record<string, number>>({});
 
+  // Menu titik tiga: Escape menutup, sama seperti tombolnya.
+  useEffect(() => {
+    if (!menuOpen && !threadMenuOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setMenuOpen(false);
+      setThreadMenuOpen(false);
+      setConfirmBlock(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [menuOpen, threadMenuOpen]);
+
   const roomSlowMs = Math.max(0, roomSlowUntil - now);
   const dmSlowMs = Math.max(0, dmSlowUntil - now);
   const mineDmCount = dmMessages.filter((m) => m.mine).length;
@@ -1024,7 +1037,7 @@ export default function MessagesApp() {
                     Dashboard
                   </Link>
                   <Link
-                    href="/settings/profile"
+                    href="/settings"
                     onClick={() => setMenuOpen(false)}
                     className={`flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)] ${focusRing}`}
                   >
@@ -1323,14 +1336,14 @@ export default function MessagesApp() {
                             type="button"
                             onClick={toggleBlock}
                             disabled={busy}
-                            className={`min-h-9 flex-1 rounded-full bg-red-600 px-2 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50 ${focusRing}`}
+                            className={`min-h-11 flex-1 rounded-full bg-red-600 px-2 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50 ${focusRing}`}
                           >
                             Ya
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmBlock(false)}
-                            className={`min-h-9 flex-1 rounded-full border border-[var(--border)] px-2 text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-hover)] ${focusRing}`}
+                            className={`min-h-11 flex-1 rounded-full border border-[var(--border)] px-2 text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-hover)] ${focusRing}`}
                           >
                             Batal
                           </button>

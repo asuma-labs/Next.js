@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import { Check, Moon, Sun } from 'lucide-react';
 import { getToken } from '@/lib/auth';
-import { PageHeader, focusRing } from '../_components';
+import { PageHeader, focusRing, panelClass } from '../_components';
 
 const OPTIONS = [
   {
@@ -42,7 +42,7 @@ export default function SettingsAppearancePage() {
         title="Tampilan"
         desc="Pilih tema tampilan. Pilihan tersimpan di browser ini untuk kunjungan berikutnya."
       />
-      <div className="grid gap-4 sm:grid-cols-2" role="radiogroup" aria-label="Pilihan tema">
+      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4" role="radiogroup" aria-label="Pilihan tema">
         {OPTIONS.map((option) => {
           const Icon = option.icon;
           const isActive = mounted && resolvedTheme === option.value;
@@ -53,21 +53,19 @@ export default function SettingsAppearancePage() {
               role="radio"
               aria-checked={isActive}
               onClick={() => setTheme(option.value)}
-              className={`min-h-11 rounded-xl border p-6 text-left transition-colors ${focusRing} ${
-                isActive
-                  ? 'border-[#2563EB] bg-[var(--surface-hover)]'
-                  : 'border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)]'
+              className={`${panelClass} min-h-11 p-4 text-left transition-colors hover:bg-[var(--surface-hover)] sm:p-5 ${focusRing} ${
+                isActive ? 'border-[#2563EB] ring-1 ring-[#2563EB]' : ''
               }`}
             >
               <span className="flex items-center justify-between gap-3">
-                <Icon
-                  className={`h-6 w-6 ${
-                    isActive ? 'text-[var(--accent-text)]' : 'text-[var(--muted)]'
-                  }`}
+                <span
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-soft-text)]"
                   aria-hidden="true"
-                />
+                >
+                  <Icon className="h-5 w-5" />
+                </span>
                 {isActive && (
-                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-text)]">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-soft-text)]">
                     <Check className="h-4 w-4" aria-hidden="true" />
                     Aktif
                   </span>

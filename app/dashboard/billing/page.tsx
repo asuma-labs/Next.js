@@ -115,7 +115,7 @@ export default function UpgradePage() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.06 }}
-              className="flex h-full flex-col rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 transition-colors hover:border-[var(--border-hover)]"
+              className="flex h-full flex-col rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] transition-colors hover:border-[var(--border-hover)] sm:p-5"
             >
               <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg)]">
                 <Icon className="h-5 w-5 text-[var(--accent-text)]" />
@@ -156,7 +156,7 @@ export default function UpgradePage() {
         })}
       </div>
 
-      <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
+      <section className="rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:p-5">
         <h2
           className={`${display} text-base font-bold tracking-tight text-[var(--text)]`}
         >
@@ -172,8 +172,9 @@ export default function UpgradePage() {
           <li>Setelah pembayaran dikonfirmasi, admin mengaktifkan paket Anda.</li>
         </ol>
         <p className="mt-4 border-t border-[var(--border)] pt-4 text-sm leading-relaxed text-[var(--muted)]">
-          Saldo Asuma tidak dijual. Saldo diperoleh dari permainan dan klaim
-          harian. Paket berbayar yang tersedia adalah VIP dan sewa bot.
+          Saldo Asuma tidak dijual. Saldo diperoleh dari permainan, klaim
+          harian, dan hasil trading. Paket berbayar yang tersedia adalah VIP
+          dan sewa bot.
         </p>
         {username && (
           <p className="mt-2 text-xs text-[var(--muted)]">

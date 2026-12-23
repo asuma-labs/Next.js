@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Bot,
+  CalendarCheck,
   Check,
   ChevronRight,
   Copy,
@@ -59,6 +60,30 @@ type DashboardData = {
 function formatNumber(value: unknown) {
   const number = Number(value ?? 0);
   return (Number.isFinite(number) ? number : 0).toLocaleString('id-ID');
+}
+
+type DailyClaimStatus = {
+  amount: number;
+  timezone: string;
+  claimDate: string;
+  claimedToday: boolean;
+  claimedAt: string | null;
+  nextClaimAt: string;
+  balance: number;
+  claimedAmount?: number;
+};
+
+function formatNextClaim(nextClaimAt: string) {
+  const date = new Date(nextClaimAt);
+  if (Number.isNaN(date.getTime())) return 'besok pukul 00.00 WIB';
+  const day = new Intl.DateTimeFormat('id-ID', {
+    timeZone: 'Asia/Jakarta',
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(date);
+  return `besok, ${day}, pukul 00.00 WIB`;
 }
 
 export default function DashboardOverviewPage() {
@@ -128,6 +153,97 @@ export default function DashboardOverviewPage() {
       cancelledRef.current = true;
     };
   }, [loadDashboard]);
+
+  const [dailyClaim, setDailyClaim] = useState<DailyClaimStatus | null>(null);
+  const [dailyClaimState, setDailyClaimState] = useState<
+    'loading' | 'ready' | 'error'
+  >('loading');
+  const [claiming, setClaiming] = useState(false);
+  const [claimMessage, setClaimMessage] = useState<string | null>(null);
+  const [claimError, setClaimError] = useState<string | null>(null);
+
+  const loadDailyClaim = useCallback(async () => {
+    setDailyClaimState('loading');
+    try {
+      const res = await apiFetch('/api/daily-claim');
+      if (cancelledRef.current) return;
+      if (res.success && res.data) {
+        setDailyClaim(res.data as DailyClaimStatus);
+        setDailyClaimState('ready');
+        return;
+      }
+      setClaimError(
+        res.message || 'Status daily claim belum dapat dimuat. Silakan coba lagi.'
+      );
+      setDailyClaimState('error');
+    } catch (error) {
+      if (cancelledRef.current) return;
+      if (isUnauthorized(error)) {
+        router.push('/login');
+        return;
+      }
+      setClaimError(
+        error instanceof Error && error.message
+          ? error.message
+          : 'Status daily claim belum dapat dimuat. Silakan coba lagi.'
+      );
+      setDailyClaimState('error');
+    }
+  }, [router]);
+
+  useEffect(() => {
+    if (getToken()) loadDailyClaim();
+  }, [loadDailyClaim]);
+
+  const handleClaim = useCallback(async () => {
+    if (claiming) return;
+    setClaiming(true);
+    setClaimMessage(null);
+    setClaimError(null);
+    try {
+      const res = await apiFetch('/api/daily-claim', { method: 'POST' });
+      if (cancelledRef.current) return;
+      if (res.success && res.data) {
+        const status = res.data as DailyClaimStatus;
+        setDailyClaim(status);
+        setDailyClaimState('ready');
+        setClaimMessage(
+          `Daily claim berhasil. Saldo bertambah Rp ${formatNumber(status.claimedAmount ?? status.amount)}.`
+        );
+        setData((prev) =>
+          prev
+            ? {
+                ...prev,
+                economy: { ...prev.economy, money: status.balance },
+              }
+            : prev
+        );
+        return;
+      }
+      // Ditolak server (mis. sudah klaim hari ini): tampilkan pesan server
+      // apa adanya dan segarkan status dari data yang dikirim server.
+      if (res.data) {
+        setDailyClaim(res.data as DailyClaimStatus);
+        setDailyClaimState('ready');
+      }
+      setClaimError(
+        res.message || 'Daily claim belum berhasil diproses. Silakan coba lagi.'
+      );
+    } catch (error) {
+      if (cancelledRef.current) return;
+      if (isUnauthorized(error)) {
+        router.push('/login');
+        return;
+      }
+      setClaimError(
+        error instanceof Error && error.message
+          ? error.message
+          : 'Daily claim belum berhasil diproses. Silakan coba lagi.'
+      );
+    } finally {
+      if (!cancelledRef.current) setClaiming(false);
+    }
+  }, [claiming, router]);
 
   if (loading) {
     return <DashboardSkeleton />;
@@ -287,6 +403,74 @@ export default function DashboardOverviewPage() {
         </div>
       </section>
 
+      <section
+        aria-labelledby="daily-claim"
+        className="rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:p-5"
+      >
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+          <div className="flex min-w-0 flex-1 items-start gap-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-soft-text)]" aria-hidden="true">
+              <CalendarCheck size={19} />
+            </span>
+            <div className="min-w-0">
+              <h2 id="daily-claim" className={`${display} text-lg`}>
+                Daily Claim
+              </h2>
+              <p className="mt-0.5 text-sm leading-relaxed text-[var(--muted)] [text-wrap:pretty]">
+                {dailyClaimState === 'loading'
+                  ? 'Memuat status daily claim…'
+                  : dailyClaim?.claimedToday
+                    ? `Sudah diklaim hari ini. Klaim berikutnya tersedia ${formatNextClaim(dailyClaim.nextClaimAt)}.`
+                    : `Klaim saldo harian sebesar Rp ${formatNumber(dailyClaim?.amount ?? 5000)}, satu kali setiap hari (WIB).`}
+              </p>
+              <div aria-live="polite">
+                {claimMessage && (
+                  <p className="mt-2 text-sm font-medium text-green-600 dark:text-green-400">
+                    {claimMessage}
+                  </p>
+                )}
+                {claimError && (
+                  <p className="mt-2 text-sm font-medium text-red-600 dark:text-red-400">
+                    {claimError}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+          {dailyClaimState === 'error' ? (
+            <button
+              type="button"
+              onClick={loadDailyClaim}
+              className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-sm font-semibold text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)] sm:min-w-40"
+            >
+              Coba lagi
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={handleClaim}
+              disabled={
+                claiming ||
+                dailyClaimState === 'loading' ||
+                !!dailyClaim?.claimedToday
+              }
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#2563EB] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)] disabled:cursor-not-allowed disabled:bg-[var(--surface-hover)] disabled:text-[var(--muted)] sm:min-w-40"
+            >
+              {dailyClaim?.claimedToday && (
+                <Check size={16} aria-hidden="true" />
+              )}
+              {claiming
+                ? 'Memproses…'
+                : dailyClaimState === 'loading'
+                  ? 'Memuat…'
+                  : dailyClaim?.claimedToday
+                    ? 'Sudah diklaim'
+                    : `Klaim Rp ${formatNumber(dailyClaim?.amount ?? 5000)}`}
+            </button>
+          )}
+        </div>
+      </section>
+
       <section aria-label="Statistik akun" className="grid grid-cols-2 gap-3 sm:gap-4">
         {stats.map((stat) => (
           <div
@@ -397,9 +581,6 @@ export default function DashboardOverviewPage() {
                 </div>
               ))}
             </div>
-            <p className="mt-3 text-xs leading-relaxed text-[var(--muted)]">
-              Daily claim belum tersedia di web.
-            </p>
           </section>
         </div>
       </div>

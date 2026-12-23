@@ -21,7 +21,8 @@ const display = 'font-[family-name:var(--font-archivo)]';
 const mono = 'font-[family-name:var(--font-jetbrains)]';
 const focusRing =
   'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)]';
-const card = 'rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6';
+const card =
+  'rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:p-5';
 
 interface DownloadHistoryItem {
   id: string;
@@ -29,7 +30,6 @@ interface DownloadHistoryItem {
   host: string;
   title: string;
   format: 'mp4' | 'mp3';
-  size: string;
   date: string;
 }
 
@@ -40,13 +40,9 @@ export default function DownloaderPage() {
   const [progressVal, setProgressVal] = useState(0);
   const [detectedEngine, setDetectedEngine] = useState<'general' | 'youtube' | 'tiktok' | 'instagram' | 'facebook'>('general');
   const [activeMediaTitle, setActiveMediaTitle] = useState('');
-  const [activeMediaSize, setActiveMediaSize] = useState('');
 
-  const [history, setHistory] = useState<DownloadHistoryItem[]>([
-    { id: '1', url: 'https://youtube.com/watch?v=dQw4w9WgXcQ', host: 'youtube', title: 'Rick Astley - Never Gonna Give You Up (Official Music Video)', format: 'mp4', size: '14.2 MB', date: 'Baru saja' },
-    { id: '2', url: 'https://tiktok.com/@tiktok/video/1234567890', host: 'tiktok', title: 'Video TikTok contoh dari riwayat', format: 'mp4', size: '4.8 MB', date: '2 jam lalu' },
-    { id: '3', url: 'https://instagram.com/p/C_abcd123456', host: 'instagram', title: 'Asuma Labs - Reel contoh', format: 'mp3', size: '3.1 MB', date: 'Kemarin' },
-  ]);
+  // Riwayat hanya dari simulasi di sesi ini, tanpa data contoh.
+  const [history, setHistory] = useState<DownloadHistoryItem[]>([]);
 
   const handleUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
@@ -73,22 +69,16 @@ export default function DownloaderPage() {
     setProgressVal(0);
 
     let title = 'Media dari tautan';
-    let size = '12.5 MB';
     if (detectedEngine === 'youtube') {
-      title = 'Asuma - Tutorial Next.js.mp4';
-      size = '22.4 MB';
+      title = 'Media YouTube (simulasi)';
     } else if (detectedEngine === 'tiktok') {
-      title = 'Video_TikTok_' + Math.floor(Math.random() * 1000) + '.mp4';
-      size = '6.1 MB';
+      title = 'Media TikTok (simulasi)';
     } else if (detectedEngine === 'instagram') {
-      title = 'Media_Instagram.mp4';
-      size = '8.9 MB';
+      title = 'Media Instagram (simulasi)';
     } else if (detectedEngine === 'facebook') {
-      title = 'Video_Facebook.mp4';
-      size = '18.0 MB';
+      title = 'Media Facebook (simulasi)';
     }
     setActiveMediaTitle(title);
-    setActiveMediaSize(size);
 
     setTimeout(() => {
       setDownloadStep('downloading');
@@ -108,7 +98,6 @@ export default function DownloaderPage() {
                   host: detectedEngine,
                   title: title,
                   format: selectedFormat,
-                  size: size,
                   date: 'Baru saja',
                 },
                 ...prevHistory,
@@ -290,7 +279,7 @@ export default function DownloaderPage() {
                       <div className="space-y-1.5 text-center">
                         <p className="text-sm font-bold text-[var(--text)]">Mengunduh (simulasi)...</p>
                         <p className={`${mono} text-xs text-[var(--muted)]`}>
-                          {progressVal}% • {activeMediaSize}
+                          {progressVal}%
                         </p>
                       </div>
                       <div
@@ -338,20 +327,14 @@ export default function DownloaderPage() {
                         <p className={`${display} text-lg font-bold text-[var(--text)]`}>Selesai (simulasi)</p>
                         <p className="max-w-sm truncate text-xs font-semibold text-[var(--muted)]">{activeMediaTitle}</p>
                         <p className={`${mono} text-xs text-emerald-700 dark:text-emerald-400`}>
-                          {selectedFormat === 'mp4' ? 'Video' : 'Audio'} • {activeMediaSize}
+                          {selectedFormat === 'mp4' ? 'Video' : 'Audio'} (simulasi)
                         </p>
                       </div>
 
+                      <p className="text-xs leading-relaxed text-[var(--muted)]">
+                        Belum ada berkas yang tersimpan atau diunduh.
+                      </p>
                       <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            alert('Fitur ini masih simulasi. Belum ada berkas yang tersimpan.');
-                          }}
-                          className={`flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8] ${focusRing}`}
-                        >
-                          Simpan berkas <Download className="h-4 w-4" />
-                        </button>
                         <button
                           type="button"
                           onClick={resetForm}
@@ -384,7 +367,7 @@ export default function DownloaderPage() {
               <div className="rounded-xl border border-dashed border-[var(--border)] bg-[var(--bg)] p-6 text-center">
                 <p className="text-sm font-semibold text-[var(--text)]">Belum ada riwayat</p>
                 <p className="mt-1 text-xs leading-relaxed text-[var(--muted)]">
-                  Hasil unduhan akan muncul di sini.
+                  Simulasi yang selesai di sesi ini akan muncul di sini.
                 </p>
               </div>
             ) : (
@@ -406,18 +389,9 @@ export default function DownloaderPage() {
 
                     <p className="line-clamp-1 text-xs font-bold text-[var(--text)]">{item.title}</p>
 
-                    <div className={`${mono} mt-1 flex items-center justify-between gap-2 text-[11px] text-[var(--muted)]`}>
-                      <span>
-                        {item.size} • <span className="font-bold uppercase">{item.format}</span>
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => alert(`Mengunduh ulang (simulasi): ${item.title}`)}
-                        className={`inline-flex min-h-8 items-center gap-1 rounded-md px-1 font-bold text-[var(--accent-text)] hover:underline ${focusRing}`}
-                      >
-                        Unduh ulang <Download className="h-3 w-3" />
-                      </button>
-                    </div>
+                    <p className={`${mono} mt-1 text-[11px] text-[var(--muted)]`}>
+                      <span className="font-bold uppercase">{item.format}</span> • simulasi
+                    </p>
                   </div>
                 ))}
               </div>
@@ -426,8 +400,8 @@ export default function DownloaderPage() {
             <div className="mt-auto space-y-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4 text-xs leading-relaxed text-[var(--muted)]">
               <p className="font-bold text-[var(--text)]">Catatan</p>
               <p>
-                Riwayat dan proses di halaman ini masih berupa data contoh. Belum ada
-                berkas yang disimpan atau diunduh melalui halaman ini.
+                Riwayat hanya mencatat simulasi di sesi ini dan tidak tersimpan ke
+                server. Belum ada berkas yang disimpan atau diunduh melalui halaman ini.
               </p>
             </div>
           </div>

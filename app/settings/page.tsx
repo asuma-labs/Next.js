@@ -8,6 +8,7 @@ import {
   PageHeader,
   Skeleton,
   mono,
+  panelClass,
 } from './_components';
 
 export default function SettingsGeneralPage() {
@@ -28,7 +29,7 @@ export default function SettingsGeneralPage() {
       />
       <section
         aria-labelledby="info-akun"
-        className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-6 py-2"
+        className={`${panelClass} px-4 py-2 sm:px-5`}
       >
         <h2 id="info-akun" className="sr-only">
           Info akun

@@ -18,7 +18,8 @@ const display = 'font-[family-name:var(--font-archivo)]';
 const mono = 'font-[family-name:var(--font-jetbrains)]';
 const focusRing =
   'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)]';
-const card = 'rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6';
+const card =
+  'rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:p-5';
 
 function Toggle({
   label,
@@ -42,10 +43,14 @@ function Toggle({
         aria-pressed={value}
         aria-label={label}
         onClick={() => onChange(!value)}
-        className={`relative flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${focusRing} ${
-          value ? 'bg-[#2563EB] hover:bg-[#1D4ED8]' : 'bg-[var(--border)] hover:bg-[var(--border-hover)]'
-        }`}
+        className={`relative flex h-11 w-12 shrink-0 items-center rounded-full transition-colors ${focusRing}`}
       >
+        <span
+          aria-hidden="true"
+          className={`absolute inset-x-0 top-1/2 h-7 -translate-y-1/2 rounded-full transition-colors ${
+            value ? 'bg-[#2563EB]' : 'bg-[var(--border)]'
+          }`}
+        />
         <motion.span
           layout
           className="absolute mx-1 h-5 w-5 rounded-full bg-white"
@@ -60,6 +65,7 @@ export default function BotConfigPage() {
   const [connectionStatus, setConnectionStatus] = useState<'disconnected' | 'connecting' | 'connected'>('disconnected');
   const [pairingMethod, setPairingMethod] = useState<'qr' | 'code'>('qr');
   const [phoneNumber, setPhoneNumber] = useState('');
+  const [phoneError, setPhoneError] = useState('');
   const [pairingCode, setPairingCode] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
   const [qrLoaded, setQrLoaded] = useState(false);
@@ -72,9 +78,10 @@ export default function BotConfigPage() {
 
   const startConnecting = () => {
     if (pairingMethod === 'code' && !phoneNumber) {
-      alert('Silakan isi nomor WhatsApp terlebih dahulu.');
+      setPhoneError('Isi nomor WhatsApp terlebih dahulu.');
       return;
     }
+    setPhoneError('');
 
     setIsGenerating(true);
     setConnectionStatus('connecting');
@@ -213,12 +220,23 @@ export default function BotConfigPage() {
                         autoComplete="tel"
                         placeholder="628123456789"
                         value={phoneNumber}
-                        onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, ''))}
+                        aria-invalid={phoneError ? true : undefined}
+                        aria-describedby={phoneError ? 'bot-phone-error' : undefined}
+                        onChange={(e) => {
+                          setPhoneNumber(e.target.value.replace(/\D/g, ''));
+                          setPhoneError('');
+                        }}
                         className={`${mono} h-12 w-full max-w-md rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 text-sm text-[var(--text)] outline-none transition-colors placeholder:text-[var(--muted)] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]`}
                       />
-                      <p className="text-xs text-[var(--muted)]">
-                        Format internasional tanpa tanda +, contohnya 62812xxxxxxx.
-                      </p>
+                      {phoneError ? (
+                        <p id="bot-phone-error" role="alert" className="text-xs font-medium text-red-600 dark:text-red-400">
+                          {phoneError}
+                        </p>
+                      ) : (
+                        <p className="text-xs text-[var(--muted)]">
+                          Format internasional tanpa tanda +, contohnya 62812xxxxxxx.
+                        </p>
+                      )}
                     </motion.div>
                   )}
 
@@ -243,24 +261,14 @@ export default function BotConfigPage() {
                 >
                   {pairingMethod === 'qr' ? (
                     <div className="flex flex-col items-center space-y-6">
-                      <div className="group relative flex h-48 w-48 items-center justify-center overflow-hidden rounded-xl border border-[var(--border)] bg-white p-3">
+                      <div className="flex h-48 w-48 max-w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface)] p-3 text-[var(--muted)]">
                         {qrLoaded ? (
                           <>
-                            {/* QR contoh buat simulasi tampilan */}
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=asuma-bot-premium-setup-2026"
-                              alt="Kode QR contoh (simulasi)"
-                              className="h-full w-full"
-                            />
-                            <div className="absolute inset-0 flex items-center justify-center bg-black/60 opacity-0 transition-opacity group-hover:opacity-100">
-                              <span className="flex items-center gap-1.5 rounded-lg bg-black/60 px-2.5 py-1.5 text-xs font-bold text-white">
-                                <RefreshCw className="h-3.5 w-3.5" /> QR simulasi
-                              </span>
-                            </div>
+                            <QrCode className="h-16 w-16" aria-hidden="true" />
+                            <span className="text-xs font-bold">QR simulasi</span>
                           </>
                         ) : (
-                          <RefreshCw className="h-8 w-8 animate-spin text-neutral-500" />
+                          <RefreshCw className="h-8 w-8 animate-spin" aria-hidden="true" />
                         )}
                       </div>
                       <div className="max-w-md space-y-2">
@@ -296,7 +304,7 @@ export default function BotConfigPage() {
                       type="button"
                       onClick={simulateConnected}
                       disabled={isGenerating}
-                      className={`min-h-11 rounded-lg bg-emerald-600 px-6 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`}
+                      className={`min-h-11 rounded-lg bg-[#2563EB] px-6 text-sm font-medium text-white transition-colors hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`}
                     >
                       {isGenerating ? 'Memproses...' : 'Simulasikan berhasil'}
                     </button>

@@ -12,14 +12,22 @@ import {
 } from 'lucide-react';
 import { apiFetch, removeToken } from '@/lib/auth';
 import { useMe } from '@/lib/use-me';
-import { ErrorState, PageHeader, Skeleton, focusRing, heading, mono } from '../_components';
+import {
+  ErrorState,
+  PageHeader,
+  Skeleton,
+  focusRing,
+  heading,
+  inputClass,
+  mono,
+  panelClass,
+  primaryButtonClass,
+  secondaryButtonClass,
+} from '../_components';
 
-const inputClass =
-  'min-h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 text-sm text-[var(--text)] placeholder:text-[var(--muted)] transition-colors hover:border-[var(--border-hover)] focus:border-[#2563EB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] disabled:cursor-not-allowed disabled:opacity-60';
 const labelClass = 'block text-sm font-medium text-[var(--text)]';
 const hintClass = 'mt-1.5 text-xs leading-relaxed text-[var(--muted)]';
-const sectionClass =
-  'mt-6 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6';
+const sectionClass = `${panelClass} mt-4 p-4 sm:mt-5 sm:p-5`;
 
 type Session = {
   id: string;
@@ -225,7 +233,7 @@ function SecurityCenter({ name }: { name?: string }) {
       {notice && (
         <p
           aria-live="polite"
-          className={`mb-6 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm ${
+          className={`${panelClass} mb-4 px-4 py-3 text-sm sm:mb-5 ${
             notice.kind === 'success'
               ? 'text-green-600 dark:text-green-400'
               : 'text-red-600 dark:text-red-400'
@@ -235,7 +243,7 @@ function SecurityCenter({ name }: { name?: string }) {
         </p>
       )}
 
-      <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
+      <section className={`${panelClass} p-4 sm:p-5`}>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h2 className={`${heading} text-lg text-[var(--text)]`}>Sesi aktif</h2>
@@ -247,7 +255,7 @@ function SecurityCenter({ name }: { name?: string }) {
             type="button"
             onClick={revokeOthers}
             disabled={revokingOthers || otherCount === 0}
-            className={`inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--border)] px-4 py-2.5 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)] disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`}
+            className={`${secondaryButtonClass} ${focusRing}`}
           >
             {revokingOthers && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
             Keluar dari semua perangkat lain
@@ -264,14 +272,14 @@ function SecurityCenter({ name }: { name?: string }) {
             <ul className="divide-y divide-[var(--border)]">
               {sessions.items.map((session) => (
                 <li key={session.id} className="flex flex-wrap items-start gap-4 py-4">
-                  <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-hover)] text-[var(--muted)]">
+                  <span className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-soft-text)]" aria-hidden="true">
                     <MonitorSmartphone className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-[var(--text)]">
                       {session.device || 'Perangkat tidak dikenal'}
                       {session.current && (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-[#2563EB] px-2 py-0.5 text-[11px] font-medium text-white">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#2563EB] px-2 py-0.5 text-[11px] font-semibold text-white">
                           <ShieldCheck className="h-3 w-3" aria-hidden="true" />
                           Sesi ini
                         </span>
@@ -301,7 +309,7 @@ function SecurityCenter({ name }: { name?: string }) {
                     type="button"
                     onClick={() => revokeSession(session)}
                     disabled={busyId !== null}
-                    className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-[var(--border)] px-4 py-2.5 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)] disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`}
+                    className={`${secondaryButtonClass} shrink-0 ${focusRing}`}
                   >
                     {busyId === session.id && (
                       <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -339,11 +347,12 @@ function SecurityCenter({ name }: { name?: string }) {
                 return (
                   <li key={item.id ?? index} className="flex flex-wrap items-start gap-3 py-3.5">
                     <span
-                      className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--border)] ${
+                      className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
                         failed
-                          ? 'text-red-600 dark:text-red-400'
-                          : 'text-green-600 dark:text-green-400'
+                          ? 'bg-red-500/10 text-red-600 dark:text-red-400'
+                          : 'bg-green-500/10 text-green-600 dark:text-green-400'
                       }`}
+                      aria-hidden="true"
                     >
                       {failed ? (
                         <X className="h-4 w-4" aria-hidden="true" />
@@ -423,7 +432,7 @@ function SecurityCenter({ name }: { name?: string }) {
         <button
           type="button"
           onClick={handleLogout}
-          className={`mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)] ${focusRing}`}
+          className={`${secondaryButtonClass} mt-4 ${focusRing}`}
         >
           <LogOut className="h-4 w-4" aria-hidden="true" />
           Keluar
@@ -450,7 +459,7 @@ function ListError({ message, onRetry }: { message: string; onRetry?: () => void
         <button
           type="button"
           onClick={onRetry}
-          className={`inline-flex min-h-11 items-center rounded-lg border border-[var(--border)] px-4 py-2 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)] ${focusRing}`}
+          className={`${secondaryButtonClass} ${focusRing}`}
         >
           Coba lagi
         </button>
@@ -600,7 +609,7 @@ function PasswordSection() {
           <button
             type="submit"
             disabled={saving}
-            className={`inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#2563EB] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`}
+            className={`${primaryButtonClass} ${focusRing}`}
           >
             {saving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
             {saving ? 'Menyimpan…' : 'Simpan password'}

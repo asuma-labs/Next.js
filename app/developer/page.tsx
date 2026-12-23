@@ -9,6 +9,7 @@ import {
   focusRing,
   heading,
   mono,
+  panelClass,
 } from '../settings/_components';
 
 const BASE_URL = 'https://api.asuma.my.id';
@@ -52,7 +53,7 @@ export default function DeveloperPage() {
         desc="API publik Asuma saat ini terbatas pada status sistem. Endpoint akun tidak didokumentasikan untuk publik."
       />
 
-      <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
+      <section className={`${panelClass} p-4 sm:p-5`}>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="text-sm font-semibold text-[var(--text)]">
@@ -75,8 +76,8 @@ export default function DeveloperPage() {
               {status === 'loading'
                 ? 'Memeriksa status'
                 : status === 'operational'
-                  ? 'API Beroperasi'
-                  : 'API Tidak Menjawab'}
+                  ? 'API beroperasi'
+                  : 'API tidak menjawab'}
             </span>
             <button
               type="button"
@@ -95,9 +96,9 @@ export default function DeveloperPage() {
 
       <section aria-labelledby="endpoint" className="mt-8">
         <h2 id="endpoint" className={`${heading} text-xl text-[var(--text)]`}>
-          Endpoint Publik
+          Endpoint publik
         </h2>
-        <div className="mt-4 divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--surface)] px-6">
+        <div className={`${panelClass} mt-4 divide-y divide-[var(--border)] px-4 sm:px-5`}>
           {ENDPOINTS.map((endpoint) => (
             <div key={endpoint.path} className="py-4">
               <p className={`${mono} break-all text-sm text-[var(--text)]`}>
@@ -123,7 +124,7 @@ export default function DeveloperPage() {
           href="https://github.com/asuma-labs"
           target="_blank"
           rel="noreferrer"
-          className={`group min-h-11 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 transition-colors hover:bg-[var(--surface-hover)] ${focusRing}`}
+          className={`group min-h-11 ${panelClass} p-4 transition-colors hover:bg-[var(--surface-hover)] sm:p-5 ${focusRing}`}
         >
           <Github className="h-6 w-6 text-[var(--muted)] group-hover:text-[var(--text)]" aria-hidden="true" />
           <span className="mt-4 flex items-center gap-1.5 font-[family-name:var(--font-archivo)] text-lg font-bold text-[var(--text)]">
@@ -136,7 +137,7 @@ export default function DeveloperPage() {
         </a>
         <Link
           href="/status"
-          className={`group min-h-11 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 transition-colors hover:bg-[var(--surface-hover)] ${focusRing}`}
+          className={`group min-h-11 ${panelClass} p-4 transition-colors hover:bg-[var(--surface-hover)] sm:p-5 ${focusRing}`}
         >
           <Activity className="h-6 w-6 text-[var(--muted)] group-hover:text-[var(--text)]" aria-hidden="true" />
           <span className="mt-4 flex items-center gap-1.5 font-[family-name:var(--font-archivo)] text-lg font-bold text-[var(--text)]">

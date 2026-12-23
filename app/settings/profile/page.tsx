@@ -7,12 +7,15 @@ import { apiFetch, getToken } from '@/lib/auth';
 import { useMe, type MeData } from '@/lib/use-me';
 import {
   ErrorState,
-  InfoRow,
   PageHeader,
   Skeleton,
   focusRing,
   heading,
+  inputClass,
   mono,
+  panelClass,
+  primaryButtonClass,
+  secondaryButtonClass,
 } from '../_components';
 
 const BIO_MAX = 200;
@@ -21,8 +24,6 @@ const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
 const COOLDOWN_MS = 30 * 24 * 60 * 60 * 1000;
 const GENDER_OPTIONS = ['Laki-laki', 'Perempuan', 'Rahasia'];
 
-const inputClass =
-  'min-h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 text-sm text-[var(--text)] placeholder:text-[var(--muted)] transition-colors hover:border-[var(--border-hover)] focus:border-[#2563EB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] disabled:cursor-not-allowed disabled:opacity-60';
 const labelClass = 'block text-sm font-medium text-[var(--text)]';
 const hintClass = 'mt-1.5 text-xs leading-relaxed text-[var(--muted)]';
 
@@ -93,7 +94,7 @@ function ProfileSettings({ data }: { data: MeData }) {
     { kind: 'success' | 'error'; message: string } | null
   >(null);
 
-  const displayName = fields.displayName.trim() || username || 'kamu';
+  const displayName = fields.displayName.trim() || username || 'Anda';
   const dirty = JSON.stringify(fields) !== JSON.stringify(savedFields);
   const computedAge = fields.birthDate ? ageFromBirthDate(fields.birthDate) : null;
 
@@ -184,7 +185,7 @@ function ProfileSettings({ data }: { data: MeData }) {
         desc="Atur tampilan profil publik. Tanggal lahir tidak ditampilkan; umur hanya tampil jika Anda mengizinkannya."
       />
 
-      <section className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+      <section className={`${panelClass} overflow-hidden`}>
         {bannerUrl && (
           // URL banner dari Cloudinary, bukan aset Next.
           // eslint-disable-next-line @next/next/no-img-element
@@ -194,7 +195,7 @@ function ProfileSettings({ data }: { data: MeData }) {
             className="h-32 w-full object-cover sm:h-40"
           />
         )}
-        <div className="p-6">
+        <div className="p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-4">
           {avatarUrl ? (
             // URL avatar dari Cloudinary, bukan aset Next.
@@ -202,12 +203,12 @@ function ProfileSettings({ data }: { data: MeData }) {
             <img
               src={avatarUrl}
               alt={`Foto profil ${displayName}`}
-              className="h-16 w-16 shrink-0 rounded-xl object-cover"
+              className="h-16 w-16 shrink-0 rounded-2xl object-cover"
             />
           ) : (
             <div
               aria-hidden="true"
-              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-[#2563EB] font-[family-name:var(--font-archivo)] text-2xl font-bold text-white"
+              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#2563EB] font-[family-name:var(--font-archivo)] text-2xl font-bold text-white"
             >
               {displayName.charAt(0).toUpperCase()}
             </div>
@@ -216,7 +217,7 @@ function ProfileSettings({ data }: { data: MeData }) {
             <h2 className={`${heading} flex flex-wrap items-center gap-2 text-2xl text-[var(--text)]`}>
               <span className="break-words">{displayName}</span>
               {profile.vip && (
-                <span className="rounded-md border border-[var(--border)] bg-[var(--surface-hover)] px-2 py-0.5 font-[family-name:var(--font-jetbrains)] text-[10px] font-medium uppercase tracking-widest text-[var(--accent-text)]">
+                <span className="rounded-full border border-yellow-500/40 bg-yellow-500/10 px-2 py-0.5 text-[11px] font-bold tracking-wide text-yellow-700 dark:text-yellow-400">
                   VIP
                 </span>
               )}
@@ -229,23 +230,29 @@ function ProfileSettings({ data }: { data: MeData }) {
           </div>
         </div>
 
-        <div className="mt-6 divide-y divide-[var(--border)] border-t border-[var(--border)]">
-          <InfoRow label="Pengikut">
-            <span className={mono}>
+        <div className="mt-5 grid grid-cols-2 gap-2">
+          <div className="min-w-0 rounded-2xl bg-[var(--surface-hover)] px-3 py-3 text-center">
+            <p className={`${mono} truncate text-lg font-bold text-[var(--text)]`}>
               {(data.social?.followers ?? 0).toLocaleString('id-ID')}
-            </span>
-          </InfoRow>
-          <InfoRow label="Profil dilihat">
-            <span className={mono}>
+            </p>
+            <p className="mt-1 text-[11px] font-medium leading-tight text-[var(--muted)]">
+              Pengikut
+            </p>
+          </div>
+          <div className="min-w-0 rounded-2xl bg-[var(--surface-hover)] px-3 py-3 text-center">
+            <p className={`${mono} truncate text-lg font-bold text-[var(--text)]`}>
               {(profile.profileViews ?? 0).toLocaleString('id-ID')}
-            </span>
-          </InfoRow>
+            </p>
+            <p className="mt-1 text-[11px] font-medium leading-tight text-[var(--muted)]">
+              Profil dilihat
+            </p>
+          </div>
         </div>
 
         {username && (
           <Link
             href={`/${encodeURIComponent(username)}`}
-            className={`mt-6 inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--border)] px-4 py-2.5 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)] ${focusRing}`}
+            className={`${secondaryButtonClass} mt-5 ${focusRing}`}
           >
             Lihat profil publik
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -264,7 +271,7 @@ function ProfileSettings({ data }: { data: MeData }) {
 
       <form
         onSubmit={handleSave}
-        className="mt-6 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6"
+        className={`${panelClass} mt-4 p-4 sm:mt-5 sm:p-5`}
       >
         <h2 className={`${heading} text-lg text-[var(--text)]`}>Edit profil</h2>
 
@@ -279,7 +286,7 @@ function ProfileSettings({ data }: { data: MeData }) {
               value={fields.displayName}
               onChange={(e) => set('displayName', e.target.value)}
               maxLength={DISPLAY_NAME_MAX}
-              placeholder={username || 'Nama kamu'}
+              placeholder={username || 'Nama tampilan Anda'}
               autoComplete="name"
               aria-describedby="display-name-hint"
               className={`${inputClass} mt-2`}
@@ -373,7 +380,7 @@ function ProfileSettings({ data }: { data: MeData }) {
           <button
             type="submit"
             disabled={saving || !dirty}
-            className={`inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#2563EB] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`}
+            className={`${primaryButtonClass} ${focusRing}`}
           >
             {saving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
             {saving ? 'Menyimpan…' : 'Simpan profil'}
@@ -426,7 +433,7 @@ function PhotoSection({
   onBannerChange: (url: string) => void;
 }) {
   return (
-    <section className="mt-6 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
+    <section className={`${panelClass} mt-4 p-4 sm:mt-5 sm:p-5`}>
       <h2 className={`${heading} text-lg text-[var(--text)]`}>Foto profil & banner</h2>
       <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
         Gunakan berkas gambar dengan ukuran maksimal 5 MB. Foto baru langsung
@@ -549,7 +556,7 @@ function ImageUploader({
     <div>
       <p className={labelClass}>{title}</p>
       <div
-        className={`mt-2 flex items-center justify-center overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-hover)] ${
+        className={`mt-2 flex items-center justify-center overflow-hidden rounded-2xl bg-[var(--surface-hover)] ${
           kind === 'avatar' ? 'h-36' : 'h-36'
         }`}
       >
@@ -561,14 +568,14 @@ function ImageUploader({
             alt={`${title} ${displayName}`}
             className={
               kind === 'avatar'
-                ? 'h-28 w-28 rounded-xl object-cover'
+                ? 'h-28 w-28 rounded-2xl object-cover'
                 : 'h-full w-full object-cover'
             }
           />
         ) : kind === 'avatar' ? (
           <span
             aria-hidden="true"
-            className="flex h-28 w-28 items-center justify-center rounded-xl bg-[#2563EB] font-[family-name:var(--font-archivo)] text-4xl font-bold text-white"
+            className="flex h-28 w-28 items-center justify-center rounded-2xl bg-[#2563EB] font-[family-name:var(--font-archivo)] text-4xl font-bold text-white"
           >
             {displayName.charAt(0).toUpperCase()}
           </span>
@@ -596,7 +603,7 @@ function ImageUploader({
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={uploading}
-          className={`inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--border)] px-4 py-2.5 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)] disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`}
+          className={`${secondaryButtonClass} ${focusRing}`}
         >
           <Camera className="h-4 w-4" aria-hidden="true" />
           {file ? 'Ganti pilihan' : 'Pilih gambar'}
@@ -606,7 +613,7 @@ function ImageUploader({
             type="button"
             onClick={upload}
             disabled={uploading}
-            className={`inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`}
+            className={`${primaryButtonClass} ${focusRing}`}
           >
             {uploading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
             {uploading ? 'Mengunggah…' : 'Simpan'}
@@ -652,7 +659,7 @@ function Toggle({
   onChange: (value: boolean) => void;
 }) {
   return (
-    <div className="mt-3 flex min-h-11 items-center justify-between gap-4">
+    <div className="mt-2 flex min-h-11 items-center justify-between gap-4 rounded-2xl bg-[var(--surface-hover)] px-3.5 py-1.5">
       <span id={`${id}-label`} className="text-sm text-[var(--text)]">
         {label}
       </span>
@@ -663,16 +670,20 @@ function Toggle({
         aria-checked={checked}
         aria-labelledby={`${id}-label`}
         onClick={() => onChange(!checked)}
-        className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${
-          checked ? 'bg-[#2563EB]' : 'bg-[var(--surface-hover)]'
-        } border border-[var(--border)] ${focusRing}`}
+        className={`relative h-11 w-14 shrink-0 rounded-full transition-colors ${focusRing}`}
       >
         <span
           aria-hidden="true"
-          className={`absolute top-1/2 h-5 w-5 -translate-y-1/2 rounded-full bg-white shadow transition-all ${
-            checked ? 'left-[26px]' : 'left-[3px]'
+          className={`absolute left-1/2 top-1/2 h-7 w-12 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[var(--border)] transition-colors ${
+            checked ? 'bg-[#2563EB]' : 'bg-[var(--surface)]'
           }`}
-        />
+        >
+          <span
+            className={`absolute top-1/2 h-5 w-5 -translate-y-1/2 rounded-full bg-white shadow transition-all ${
+              checked ? 'left-[26px]' : 'left-[3px]'
+            }`}
+          />
+        </span>
       </button>
     </div>
   );
@@ -805,7 +816,7 @@ function UsernameSection({
   };
 
   return (
-    <section className="mt-6 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
+    <section className={`${panelClass} mt-4 p-4 sm:mt-5 sm:p-5`}>
       <h2 className={`${heading} text-lg text-[var(--text)]`}>Username</h2>
       <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">
         Username sekarang{' '}
@@ -815,7 +826,7 @@ function UsernameSection({
       </p>
 
       {inCooldown && (
-        <p className="mt-4 rounded-lg border border-[var(--border)] bg-[var(--surface-hover)] px-4 py-3 text-sm text-[var(--muted)]">
+        <p className="mt-4 rounded-2xl bg-[var(--surface-hover)] px-4 py-3 text-sm text-[var(--muted)]">
           Username baru saja diganti. Perubahan berikutnya tersedia mulai {cooldownDate}.
         </p>
       )}
@@ -845,7 +856,7 @@ function UsernameSection({
           <button
             type="submit"
             disabled={changing || inCooldown || check.kind !== 'available'}
-            className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#2563EB] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`}
+            className={`${primaryButtonClass} shrink-0 ${focusRing}`}
           >
             {changing && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
             {changing ? 'Mengganti…' : 'Ganti username'}

@@ -266,7 +266,7 @@ export function GlassNav({
 
   return (
     <div
-      className={`fixed inset-x-0 bottom-0 z-40 px-3 md:hidden ${className}`}
+      className={`fixed inset-x-0 bottom-0 z-30 px-3 md:hidden ${className}`}
       style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
     >
       <div className="gn" data-press={pressed || undefined}>
