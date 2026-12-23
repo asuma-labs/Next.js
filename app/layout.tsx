@@ -80,24 +80,21 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       { url: "/brand/asuma-icon.svg", type: "image/svg+xml" },
-      { url: "/favicon.ico", sizes: "any" },
-      { url: "/icons/favicon-16x16.png", sizes: "16x16", type: "image/png" },
-      { url: "/icons/favicon-32x32.png", sizes: "32x32", type: "image/png" },
-      { url: "/icons/favicon-96x96.png", sizes: "96x96", type: "image/png" },
-      { url: "/icons/favicon.svg", type: "image/svg+xml" },
+
+
     ],
-    shortcut: "/favicon.ico",
+    shortcut: "/brand/asuma-icon.svg",
     apple: [
-      { url: "/icons/ios/180.png", sizes: "180x180", type: "image/png" },
-      { url: "/icons/ios/167.png", sizes: "167x167", type: "image/png" },
-      { url: "/icons/ios/152.png", sizes: "152x152", type: "image/png" },
-      { url: "/icons/ios/120.png", sizes: "120x120", type: "image/png" },
-      { url: "/icons/ios/76.png", sizes: "76x76", type: "image/png" },
-      { url: "/icons/ios/60.png", sizes: "60x60", type: "image/png" },
+      { url: "/brand/asuma-icon.svg", sizes: "180x180", type: "image/svg+xml" },
+      { url: "/brand/asuma-icon.svg", sizes: "167x167", type: "image/svg+xml" },
+      { url: "/brand/asuma-icon.svg", sizes: "152x152", type: "image/svg+xml" },
+      { url: "/brand/asuma-icon.svg", sizes: "120x120", type: "image/svg+xml" },
+      { url: "/brand/asuma-icon.svg", sizes: "76x76", type: "image/svg+xml" },
+      { url: "/brand/asuma-icon.svg", sizes: "60x60", type: "image/svg+xml" },
     ],
     other: [
-      { rel: "android-chrome-192x192", url: "/icons/android-chrome-192x192.png" },
-      { rel: "android-chrome-512x512", url: "/icons/android-chrome-512x512.png" },
+      { rel: "android-chrome-192x192", url: "/brand/asuma-icon.svg" },
+      { rel: "android-chrome-512x512", url: "/brand/asuma-icon.svg" },
     ],
   },
   manifest: "/manifest.json",
