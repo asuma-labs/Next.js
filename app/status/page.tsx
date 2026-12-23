@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
-import Link from 'next/link';
+import { PublicHeader } from '@/components/PublicHeader';
+import { PublicFooter } from '@/components/PublicFooter';
 import { 
   CheckCircle, 
   XCircle, 
@@ -12,7 +13,6 @@ import {
   Wifi,
   Database,
   RefreshCw,
-  ArrowLeft,
   HardDrive
 } from 'lucide-react';
 
@@ -136,23 +136,22 @@ export default function StatusPage() {
 
   if (loading) {
     return (
-      <div className="bg-[var(--bg)] min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-4 border-[var(--border)] border-t-white" />
+      <div className="bg-[var(--bg)] min-h-screen flex flex-col">
+        <PublicHeader />
+        <main className="flex flex-1 items-center justify-center" aria-label="Memuat status layanan">
+          <div className="animate-spin rounded-full h-12 w-12 border-4 border-[var(--border)] border-t-[var(--accent-solid)]" />
+        </main>
+        <PublicFooter />
       </div>
     );
   }
 
   if (isDown || !statusData) {
     return (
-      <div className="bg-[var(--bg)] min-h-screen text-[var(--text)] p-6 pt-24 flex flex-col items-center">
-        <div className="fixed inset-0 pointer-events-none overflow-hidden">
-        </div>
-
+      <div className="bg-[var(--bg)] min-h-screen text-[var(--text)] flex flex-col">
+        <PublicHeader />
+        <main className="flex flex-1 flex-col items-center p-6 py-14">
         <div className="w-full max-w-2xl mx-auto relative z-10 flex flex-col items-center text-center gap-6">
-          <Link href="/" className="self-start inline-flex items-center text-[var(--muted)] hover:text-[var(--text)] transition-colors font-medium">
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Kembali ke Beranda
-          </Link>
 
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border bg-red-500/10 border-red-500/20 text-red-600 dark:text-red-400 text-sm font-medium">
             <XCircle className="w-4 h-4" />
@@ -184,6 +183,8 @@ export default function StatusPage() {
             Percobaan terakhir: {lastUpdated.toLocaleString('id-ID')} · Pemeriksaan otomatis setiap 60 detik
           </p>
         </div>
+        </main>
+        <PublicFooter />
       </div>
     );
   }
@@ -191,21 +192,10 @@ export default function StatusPage() {
   const { system, endpoints, sqlite, json_files, meta } = statusData;
 
   return (
-    <div className="bg-[var(--bg)] min-h-screen text-[var(--text)] transition-colors duration-300 p-6 pt-24 pb-24 relative overflow-hidden">
-      <div className="fixed inset-0 pointer-events-none overflow-hidden">
-      </div>
-
+    <div className="bg-[var(--bg)] min-h-screen text-[var(--text)] transition-colors duration-300 flex flex-col">
+      <PublicHeader />
+      <main className="flex-1 p-6 py-14 relative overflow-hidden">
       <div className="w-full max-w-4xl mx-auto relative z-10">
-        <motion.div
-          initial={{ opacity: 0, x: -15 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.4 }}
-        >
-          <Link href="/" className="inline-flex items-center text-[var(--muted)] hover:text-[var(--text)] transition-colors mb-8 font-medium">
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Kembali ke Beranda
-          </Link>
-        </motion.div>
 
         <motion.div
           initial={{ opacity: 0, y: -20 }}
@@ -399,6 +389,8 @@ export default function StatusPage() {
           </p>
         </motion.div>
       </div>
+      </main>
+      <PublicFooter />
     </div>
   );
 }

@@ -2,7 +2,9 @@
 
 import Link from 'next/link';
 import { motion } from 'motion/react';
-import { ArrowLeft, User, ChevronRight } from 'lucide-react';
+import { User, ChevronRight } from 'lucide-react';
+import { PublicHeader } from '@/components/PublicHeader';
+import { PublicFooter } from '@/components/PublicFooter';
 
 export default function AboutDitssPage() {
   const containerVariants = {
@@ -23,22 +25,10 @@ export default function AboutDitssPage() {
   };
 
   return (
-    <div className="bg-[var(--bg)] min-h-screen text-[var(--text)] transition-colors duration-300 p-6 pt-24 pb-24 flex justify-center relative overflow-hidden">
-      {/* Background Glows */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden">
-      </div>
-
+    <div className="bg-[var(--bg)] min-h-screen text-[var(--text)] transition-colors duration-300 flex flex-col">
+      <PublicHeader />
+      <main className="flex flex-1 justify-center p-6 py-14 relative overflow-hidden">
       <div className="w-full max-w-3xl relative z-10">
-        <motion.div
-          initial={{ opacity: 0, x: -15 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.4 }}
-        >
-          <Link href="/about" className="inline-flex items-center text-[var(--muted)] hover:text-[var(--text)] transition-colors mb-8 mt-8 font-medium">
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Kembali ke Tentang
-          </Link>
-        </motion.div>
 
         <motion.div
           variants={containerVariants}
@@ -89,6 +79,8 @@ export default function AboutDitssPage() {
           </motion.div>
         </motion.div>
       </div>
+      </main>
+      <PublicFooter />
     </div>
   );
 }

@@ -37,6 +37,10 @@ export function FloatingThemeToggle() {
 
   const hasOwnToggle =
     pathname === '/' ||
+    pathname === '/about' ||
+    pathname.startsWith('/about/') ||
+    pathname === '/contact' ||
+    pathname === '/status' ||
     pathname === '/login' ||
     pathname === '/register' ||
     pathname === '/syarat' ||

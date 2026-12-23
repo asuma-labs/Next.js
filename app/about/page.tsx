@@ -3,7 +3,9 @@
 
 import Link from 'next/link';
 import { motion } from 'motion/react';
-import { ArrowRight, Bot, Code2, ArrowLeft } from 'lucide-react';
+import { ArrowRight, Bot, Code2 } from 'lucide-react';
+import { PublicHeader } from '@/components/PublicHeader';
+import { PublicFooter } from '@/components/PublicFooter';
 
 export default function AboutPage() {
   const containerVariants = {
@@ -26,22 +28,10 @@ export default function AboutPage() {
   };
 
   return (
-    <div className="bg-[var(--bg)] min-h-screen text-[var(--text)] transition-colors duration-300 flex flex-col items-center justify-center p-6 pt-24 pb-24 relative overflow-hidden">
-      {/* Background Glows */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden">
-      </div>
-
+    <div className="bg-[var(--bg)] min-h-screen text-[var(--text)] transition-colors duration-300 flex flex-col">
+      <PublicHeader />
+      <main className="flex flex-1 flex-col items-center justify-center p-6 py-14 relative overflow-hidden">
       <div className="w-full max-w-4xl space-y-8 relative z-10">
-        <motion.div
-          initial={{ opacity: 0, x: -15 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.4 }}
-        >
-          <Link href="/" className="inline-flex items-center text-[var(--muted)] hover:text-[var(--text)] transition-colors font-medium">
-            <ArrowLeft className="w-4 h-4 mr-2 transition-transform group-hover:-translate-x-1" />
-            Kembali ke Beranda
-          </Link>
-        </motion.div>
 
         <motion.div
           initial={{ opacity: 0, y: -20 }}
@@ -108,6 +98,8 @@ export default function AboutPage() {
           </motion.div>
         </motion.div>
       </div>
+      </main>
+      <PublicFooter />
     </div>
   );
 }

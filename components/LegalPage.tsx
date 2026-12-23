@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
-import { ThemeToggle } from '@/components/ThemeToggle';
+import { PublicHeader } from '@/components/PublicHeader';
+import { PublicFooter } from '@/components/PublicFooter';
 
 const display =
   'font-[family-name:var(--font-archivo)] font-extrabold tracking-tight [font-stretch:112%]';
@@ -28,32 +28,7 @@ export function LegalPage({
 }) {
   return (
     <main className="min-h-dvh bg-[var(--bg)] text-[var(--text)]">
-      <header className="sticky top-3 z-50 px-3 sm:top-4 sm:px-5">
-        <nav
-          aria-label="Utama"
-          className="mx-auto flex h-16 max-w-6xl items-center justify-between rounded-full border border-[var(--border)] bg-[var(--surface)]/75 pl-4 pr-2.5 shadow-[var(--shadow-float)] backdrop-blur-xl sm:pl-5"
-        >
-          <Link href="/" className={`flex items-center gap-2.5 rounded-full ${focus}`}>
-            <Image
-              src="/icons/android-chrome-192x192.png"
-              alt=""
-              width={36}
-              height={36}
-              className="h-9 w-9 rounded-xl ring-1 ring-[var(--border)]"
-            />
-            <span className={`${display} text-lg`}>Asuma</span>
-          </Link>
-          <div className="flex items-center gap-1">
-            <Link
-              href={crossHref}
-              className={`hidden min-h-11 items-center rounded-full px-4 text-sm font-medium text-[var(--muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text)] sm:inline-flex ${focus}`}
-            >
-              {crossLabel}
-            </Link>
-            <ThemeToggle />
-          </div>
-        </nav>
-      </header>
+      <PublicHeader variant="minimal" crossHref={crossHref} crossLabel={crossLabel} />
 
       <div className="mx-auto w-full max-w-3xl px-4 pb-16 pt-12 sm:px-6 sm:pt-16">
         <h1 className={`${display} text-4xl leading-[1.08] sm:text-5xl`}>
@@ -98,10 +73,7 @@ export function LegalPage({
           .
         </p>
 
-        <footer className="mt-14 flex flex-col items-center justify-between gap-3 border-t border-[var(--border)] pt-8 text-[13px] text-[var(--muted)] sm:flex-row">
-          <p>© 2026 Asuma. All rights reserved.</p>
-          <p className="font-[family-name:var(--font-jetbrains)]">asuma.my.id</p>
-        </footer>
+        <PublicFooter variant="mini" />
       </div>
     </main>
   );

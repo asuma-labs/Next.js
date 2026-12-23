@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { motion } from 'motion/react';
 import Link from 'next/link';
 import { 
-  ArrowLeft, 
   Mail, 
   MessageCircle, 
   Github, 
@@ -19,6 +18,8 @@ import {
   Smartphone
 } from 'lucide-react';
 import { apiFetch } from '@/lib/auth';
+import { PublicHeader } from '@/components/PublicHeader';
+import { PublicFooter } from '@/components/PublicFooter';
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -104,21 +105,10 @@ export default function ContactPage() {
   ];
 
   return (
-    <div className="bg-[var(--bg)] min-h-screen text-[var(--text)] transition-colors duration-300 p-6 pt-24 pb-24 relative overflow-hidden">
-      <div className="fixed inset-0 pointer-events-none overflow-hidden">
-      </div>
-
+    <div className="bg-[var(--bg)] min-h-screen text-[var(--text)] transition-colors duration-300 flex flex-col">
+      <PublicHeader />
+      <main className="flex-1 p-6 py-14 relative overflow-hidden">
       <div className="w-full max-w-4xl mx-auto relative z-10">
-        <motion.div
-          initial={{ opacity: 0, x: -15 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.4 }}
-        >
-          <Link href="/" className="inline-flex items-center text-[var(--muted)] hover:text-[var(--text)] transition-colors mb-8 font-medium">
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Kembali ke Beranda
-          </Link>
-        </motion.div>
 
         <motion.div
           initial={{ opacity: 0, y: -20 }}
@@ -365,6 +355,8 @@ export default function ContactPage() {
           </p>
         </motion.div>
       </div>
+      </main>
+      <PublicFooter />
     </div>
   );
 }

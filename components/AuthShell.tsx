@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { KeyRound, MessageCircle, ShieldCheck } from 'lucide-react';
-import { ThemeToggle } from '@/components/ThemeToggle';
+import { PublicHeader } from '@/components/PublicHeader';
 
 /*
   Kulit halaman masuk/daftar Asuma, mengikuti struktur referensi user:
@@ -108,24 +108,7 @@ export function AuthShell({
 }) {
   return (
     <main className="relative min-h-dvh overflow-x-clip bg-[var(--bg)] text-[var(--text)]">
-      <header className="sticky top-3 z-50 px-3 sm:top-4 sm:px-5">
-        <nav
-          aria-label="Utama"
-          className="mx-auto flex h-16 max-w-6xl items-center justify-between rounded-full border border-[var(--border)] bg-[var(--surface)]/75 pl-4 pr-2.5 shadow-[var(--shadow-float)] backdrop-blur-xl sm:pl-5"
-        >
-          <Link href="/" className={`flex items-center gap-2.5 rounded-full ${authFocus}`}>
-            <Image
-              src="/icons/android-chrome-192x192.png"
-              alt=""
-              width={36}
-              height={36}
-              className="h-9 w-9 rounded-xl ring-1 ring-[var(--border)]"
-            />
-            <span className={`${authDisplay} text-lg`}>Asuma</span>
-          </Link>
-          <ThemeToggle />
-        </nav>
-      </header>
+      <PublicHeader variant="minimal" />
 
       <div className="mx-auto w-full max-w-[440px] px-4 pb-16 pt-8 sm:pt-10">
         <MascotOrbit small={smallIllustration} />
