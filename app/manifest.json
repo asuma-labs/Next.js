@@ -30,7 +30,7 @@
   },
   "icons": [
     {
-      "src": "/brand/asuma-icon.svg",
+      "src": "/favicon-dark.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
@@ -44,7 +44,7 @@
       "url": "/?source=pwa",
       "icons": [
         {
-          "src": "/brand/asuma-icon.svg",
+          "src": "/favicon-dark.svg",
           "sizes": "any",
           "type": "image/svg+xml"
         }
