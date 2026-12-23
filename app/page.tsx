@@ -10,6 +10,7 @@ import {
 } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Archivo, Figtree, JetBrains_Mono } from "next/font/google";
 import {
@@ -25,6 +26,7 @@ import {
   MessageSquare,
   Shield,
   Terminal,
+  UserPlus,
   Users,
   X,
   Zap,
@@ -47,6 +49,7 @@ const links = [
   { name: "Fitur", href: "#fitur", icon: LayoutGrid },
   { name: "Tentang", href: "/about", icon: Info },
   { name: "Trading", href: "/trading", icon: ChartCandlestick },
+  { name: "Register", href: "/register", icon: UserPlus },
 ];
 
 const commands = [
@@ -191,7 +194,12 @@ function Logo() {
 }
 
 function Navbar() {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [indicator, setIndicator] = useState({ y: 0, height: 56, ready: false });
+  const itemRefs = useRef<Array<HTMLAnchorElement | null>>([]);
+  const navTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -200,6 +208,21 @@ function Navbar() {
     setOpen(false);
     triggerRef.current?.focus();
   }, []);
+
+  // Indikator pill biru meluncur ke item terpilih.
+  useEffect(() => {
+    const el = itemRefs.current[activeIndex];
+    if (el) setIndicator({ y: el.offsetTop, height: el.offsetHeight, ready: true });
+  }, [activeIndex, open]);
+
+  const pickItem = (index: number, href: string) => (e: React.MouseEvent) => {
+    setActiveIndex(index);
+    if (href.startsWith("#")) { setOpen(false); return; }
+    e.preventDefault();
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (navTimer.current) clearTimeout(navTimer.current);
+    navTimer.current = setTimeout(() => { setOpen(false); router.push(href); }, reduced ? 0 : 280);
+  };
 
   // Drawer modal: kunci scroll halaman, Escape menutup, Tab berputar di dalam.
   useEffect(() => {
@@ -238,7 +261,7 @@ function Navbar() {
         <div className="flex h-16 items-center justify-between pl-4 pr-2.5 sm:pl-5">
           <Logo />
           <div className="hidden items-center gap-1 md:flex">
-            {links.map((link) => (
+            {links.slice(0, 4).map((link) => (
               <Link
                 key={link.name}
                 href={link.href}
@@ -284,7 +307,7 @@ function Navbar() {
       <div
         aria-hidden={!open}
         onClick={close}
-        className={`fixed inset-0 z-[60] bg-black/45 backdrop-blur-[2px] transition-opacity duration-300 motion-reduce:transition-none md:hidden ${
+        className={`fixed inset-0 z-[60] bg-black/35 backdrop-blur-[6px] backdrop-saturate-150 transition-opacity duration-300 motion-reduce:transition-none md:hidden ${
           open ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
       />
@@ -295,11 +318,10 @@ function Navbar() {
         aria-modal="true"
         aria-label="Menu Asuma"
         inert={!open}
-        className={`fixed inset-y-0 right-0 z-[61] flex w-[min(86vw,22rem)] flex-col rounded-l-[2rem] border-l border-[var(--border)] shadow-[var(--shadow-float)] backdrop-blur-2xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none md:hidden ${
+        className={`fixed inset-y-0 right-0 z-[61] flex w-[min(86vw,22rem)] flex-col rounded-l-[2rem] border-l border-[var(--border)] shadow-[var(--shadow-float)] drawer-glass transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none md:hidden ${
           open ? "translate-x-0" : "translate-x-full"
         }`}
-        style={{ background: "var(--drawer-bg)" }}
-      >
+              >
         <div className="flex items-center gap-3 px-5 pb-2 pt-[max(1.25rem,env(safe-area-inset-top))]">
           <Image
             src="/icons/android-chrome-192x192.png"
@@ -325,20 +347,24 @@ function Navbar() {
           </button>
         </div>
 
-        <nav aria-label="Menu utama" className="flex-1 space-y-1.5 overflow-y-auto px-4 py-4">
+        <nav aria-label="Menu utama" className="relative flex-1 space-y-1.5 overflow-y-auto px-4 py-4">
+          <span
+            aria-hidden
+            className={`pointer-events-none absolute left-4 right-4 top-0 rounded-full bg-[var(--accent-solid)] shadow-[0_12px_28px_-10px_rgb(37_99_235/0.65)] transition-transform duration-[400ms] ease-[cubic-bezier(0.34,1.3,0.4,1)] motion-reduce:transition-none ${indicator.ready ? "opacity-100" : "opacity-0"}`}
+            style={{ height: indicator.height, transform: `translateY(${indicator.y}px)` }}
+          />
           {links.map((link, index) => {
             const Icon = link.icon;
-            const isActive = index === 0;
+            const isActive = index === activeIndex;
             return (
               <Link
                 key={link.name}
+                ref={(el) => { itemRefs.current[index] = el; }}
                 href={link.href}
-                onClick={() => setOpen(false)}
+                onClick={pickItem(index, link.href)}
                 aria-current={isActive ? "page" : undefined}
-                className={`flex min-h-14 items-center gap-3.5 rounded-full px-3 py-2.5 text-[15px] font-semibold transition active:scale-[0.98] ${focus} ${
-                  isActive
-                    ? "bg-[var(--accent-solid)] text-white shadow-[0_12px_28px_-10px_rgb(37_99_235/0.65)]"
-                    : "text-[var(--text)] hover:bg-[var(--surface)]/70"
+                className={`relative z-10 flex min-h-14 items-center gap-3.5 rounded-full px-3 py-2.5 text-[15px] font-semibold transition-colors duration-300 active:scale-[0.98] ${focus} ${
+                  isActive ? "text-white" : "text-[var(--text)] hover:bg-[var(--surface)]/50"
                 }`}
               >
                 <span
