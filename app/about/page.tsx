@@ -1,104 +1,92 @@
-'use client';
-
 import Link from 'next/link';
-import { motion } from 'motion/react';
-import { ArrowRight, Bot, Code2 } from 'lucide-react';
-import { PublicHeader } from '@/components/PublicHeader';
-import { PublicFooter } from '@/components/PublicFooter';
+import {
+  DisplayTitle,
+  IndexRow,
+  MetaLine,
+  PublicShell,
+  focusRing,
+} from '@/components/PublicEditorial';
+
+const surfaces = [
+  {
+    name: 'WhatsApp',
+    detail: 'Perintah titik di chat pribadi dan grup, termasuk moderasi dan game.',
+    meta: '.menu',
+  },
+  {
+    name: 'Dashboard web',
+    detail: 'Profil, chat antar pengguna, dan pengaturan akun dalam satu tempat.',
+    meta: 'asuma.my.id',
+  },
+  {
+    name: 'Simulator trading',
+    detail: 'Latihan membaca pasar dan mengelola saldo simulasi tanpa uang sungguhan.',
+    meta: 'ASUMA/IDR',
+  },
+];
 
 export default function AboutPage() {
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.15,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { type: 'spring' as const, stiffness: 100, damping: 15 },
-    },
-  };
-
   return (
-    <div className="bg-[var(--bg)] min-h-screen text-[var(--text)] transition-colors duration-300 flex flex-col">
-      <PublicHeader />
-      <main className="flex flex-1 flex-col items-center justify-center p-6 py-14 relative overflow-hidden">
-      <div className="w-full max-w-4xl space-y-8 relative z-10">
-
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="text-center space-y-4"
-        >
-          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-[var(--text)]">
-            Tentang Asuma
-          </h1>
-          <p className="text-[var(--muted)] max-w-2xl mx-auto text-lg leading-relaxed">
-            Kenali Asuma sebagai produk, serta founder yang memimpin pengembangannya.
+    <PublicShell>
+      <div className="grid gap-10 md:grid-cols-12">
+        <div className="md:col-span-8">
+          <MetaLine>tentang / asuma</MetaLine>
+          <DisplayTitle>
+            Satu akun untuk chat, grup, dan <span className="text-[var(--accent-text)]">dashboard.</span>
+          </DisplayTitle>
+        </div>
+        <div className="md:col-span-4 md:pt-24">
+          <p className="text-lg leading-relaxed text-[var(--muted)] [text-wrap:pretty]">
+            Asuma adalah bot WhatsApp yang terhubung ke dashboard web. Moderasi grup, downloader
+            media, game, dan chat antar pengguna berjalan dari akun yang sama.
           </p>
-        </motion.div>
-
-        <motion.div 
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          className="grid md:grid-cols-2 gap-6 mt-12"
-        >
-          <motion.div
-            variants={itemVariants}
-            whileHover={{ y: -6, transition: { duration: 0.2 } }}
+          <Link
+            href="/register"
+            className={`mt-6 inline-flex min-h-11 items-center rounded-[var(--radius-control)] bg-[var(--accent-strong)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-strong-hover)] ${focusRing}`}
           >
-            <Link href="/about/ditss">
-              <div className="group border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface)] hover:border-[var(--border)] transition-all rounded-3xl p-8 cursor-pointer h-full flex flex-col shadow-sm">
-                <div className="bg-[var(--surface)] w-14 h-14 text-[var(--accent-text)] rounded-2xl flex items-center justify-center mb-6 border border-[var(--accent)]">
-                  <Code2 className="w-7 h-7" />
-                </div>
-                <h2 className="text-2xl font-bold mb-3 text-[var(--text)] flex items-center">
-                  Founder: Ditss
-                </h2>
-                <p className="text-[var(--muted)] mb-6 flex-1 leading-relaxed text-sm">
-                  Profil founder Asuma, dengan fokus pada aplikasi web, backend API, dan bot WhatsApp.
-                </p>
-                <div className="flex items-center text-[var(--accent-text)] font-semibold group-hover:translate-x-2 transition-transform">
-                  Baca selengkapnya <ArrowRight className="w-4 h-4 ml-2" />
-                </div>
-              </div>
-            </Link>
-          </motion.div>
-
-          <motion.div
-            variants={itemVariants}
-            whileHover={{ y: -6, transition: { duration: 0.2 } }}
-          >
-            <Link href="/about/asuma">
-              <div className="group border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface)] hover:border-[var(--border)] transition-all rounded-3xl p-8 cursor-pointer h-full flex flex-col shadow-sm">
-                <div className="bg-[var(--surface)] w-14 h-14 text-[var(--accent-text)] rounded-2xl flex items-center justify-center mb-6 border border-[var(--border)]">
-                  <Bot className="w-7 h-7" />
-                </div>
-                <h2 className="text-2xl font-bold mb-3 text-[var(--text)] flex items-center">
-                  Mengenal Asuma
-                </h2>
-                <p className="text-[var(--muted)] mb-6 flex-1 leading-relaxed text-sm">
-                  Bot WhatsApp untuk moderasi grup, downloader media, game, chat, dashboard, dan simulator trading.
-                </p>
-                <div className="flex items-center text-[var(--accent-text)] font-semibold group-hover:translate-x-2 transition-transform">
-                  Baca selengkapnya <ArrowRight className="w-4 h-4 ml-2" />
-                </div>
-              </div>
-            </Link>
-          </motion.div>
-        </motion.div>
+            Buat akun Asuma
+          </Link>
+        </div>
       </div>
-      </main>
-      <PublicFooter />
-    </div>
+
+      <div className="mt-20 md:mt-28">
+        <IndexRow
+          index="01"
+          href="/about/asuma"
+          title="Mengenal Asuma"
+          description="Fitur bot WhatsApp untuk moderasi grup, utilitas media, game, dan kebutuhan chat harian."
+          meta="produk"
+        />
+        <IndexRow
+          index="02"
+          href="/about/ditss"
+          title="Founder: Ditss"
+          description="Profil founder Asuma, dengan fokus pada aplikasi web, backend API, dan bot WhatsApp."
+          meta="founder"
+        />
+        <div className="border-t border-[var(--border)]" />
+      </div>
+
+      <section aria-labelledby="permukaan" className="mt-20 grid gap-10 md:mt-28 md:grid-cols-12">
+        <h2 id="permukaan" className="type-display text-3xl text-[var(--text)] md:col-span-4 md:text-4xl">
+          Tiga permukaan, satu identitas
+        </h2>
+        <div className="md:col-span-8">
+          {surfaces.map((surface) => (
+            <div
+              key={surface.name}
+              className="grid gap-2 border-t border-[var(--border)] py-6 sm:grid-cols-12 sm:gap-6"
+            >
+              <h3 className="font-semibold text-[var(--text)] sm:col-span-3">{surface.name}</h3>
+              <p className="leading-relaxed text-[var(--muted)] sm:col-span-6">{surface.detail}</p>
+              <p className="type-meta text-[var(--accent-text)] sm:col-span-3 sm:text-right">
+                {surface.meta}
+              </p>
+            </div>
+          ))}
+          <div className="border-t border-[var(--border)]" />
+        </div>
+      </section>
+    </PublicShell>
   );
 }

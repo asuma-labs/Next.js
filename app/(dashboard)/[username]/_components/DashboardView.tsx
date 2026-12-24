@@ -15,12 +15,18 @@ import {
   Wallet,
   Zap,
 } from "lucide-react";
+import {
+  Badge,
+  Button,
+  IconButton,
+  PageHeader,
+  Panel,
+  buttonClassName,
+} from "@/components/ui";
 
 const display =
   "font-[family-name:var(--font-archivo)] font-extrabold tracking-tight [font-stretch:112%]";
 const mono = "font-[family-name:var(--font-jetbrains)]";
-const panel =
-  "rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-card)]";
 
 function formatNumber(value: unknown) {
   return Number(value ?? 0).toLocaleString("id-ID");
@@ -37,22 +43,19 @@ export default function DashboardView({ userData }: { userData: any }) {
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      <header className="pt-1">
-        <p className="text-sm font-semibold text-[var(--accent-text)]">Dashboard</p>
-        <h1 className={`${display} mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[clamp(1.5rem,1.25rem+1.5vw,2rem)] leading-tight [text-wrap:balance]`}>
-          <span className="min-w-0 break-words">
-            Halo, {String(profile.displayName ?? "").trim() || profile.name}
-          </span>
-          {profile.vip && (
-            <span className="rounded-full border border-yellow-500/40 bg-yellow-500/10 px-2 py-0.5 text-[11px] font-bold tracking-wide text-yellow-700 dark:text-yellow-400">
-              VIP
+      <PageHeader
+        label="Dashboard"
+        title={
+          <>
+            <span className="min-w-0 break-words">
+              Halo, {String(profile.displayName ?? "").trim() || profile.name}
             </span>
-          )}
-        </h1>
-        <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[var(--muted)] [text-wrap:pretty]">
-          Saldo, level, dan aktivitas akun dalam satu tempat.
-        </p>
-      </header>
+            {profile.vip && <Badge tone="warning">VIP</Badge>}
+          </>
+        }
+        description="Saldo, level, dan aktivitas akun dalam satu tempat."
+        className="pt-1"
+      />
 
       <section
         aria-label="Saldo Asuma"
@@ -74,7 +77,7 @@ export default function DashboardView({ userData }: { userData: any }) {
 
       <section aria-label="Statistik akun" className="grid grid-cols-3 gap-2 sm:gap-4">
         {stats.map((stat) => (
-          <div key={stat.label} className={`${panel} min-w-0 p-3 sm:p-5`}>
+          <Panel as="div" key={stat.label} className="min-w-0 p-3 sm:p-5">
             <div className="flex items-start justify-between gap-2">
               <p className="text-xs font-medium text-[var(--muted)] sm:text-sm">{stat.label}</p>
               <span className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-soft-text)] sm:flex" aria-hidden="true">
@@ -85,12 +88,12 @@ export default function DashboardView({ userData }: { userData: any }) {
             <p className="mt-1 hidden text-xs leading-relaxed text-[var(--muted)] sm:block sm:text-sm">
               {stat.note}
             </p>
-          </div>
+          </Panel>
         ))}
       </section>
 
       <div className="grid items-start gap-4 sm:gap-5 lg:grid-cols-5">
-        <section aria-labelledby="aksi-cepat" className={`${panel} min-w-0 p-4 sm:p-5 lg:col-span-3`}>
+        <Panel aria-labelledby="aksi-cepat" className="min-w-0 p-4 sm:p-5 lg:col-span-3">
           <h2 id="aksi-cepat" className={`${display} text-lg`}>
             Aksi cepat
           </h2>
@@ -117,9 +120,9 @@ export default function DashboardView({ userData }: { userData: any }) {
               cta="Buka Pengaturan"
             />
           </div>
-        </section>
+        </Panel>
 
-        <section aria-labelledby="info-akun" className={`${panel} min-w-0 p-4 sm:p-5 lg:col-span-2`}>
+        <Panel aria-labelledby="info-akun" className="min-w-0 p-4 sm:p-5 lg:col-span-2">
           <h2 id="info-akun" className={`${display} text-lg`}>
             Informasi akun
           </h2>
@@ -133,9 +136,9 @@ export default function DashboardView({ userData }: { userData: any }) {
               <ReferralCode code={profile.referralCode} />
             </InfoRow>
             <InfoRow label="Status akun">
-              <span className="text-sm font-medium">
+              <Badge tone={profile.vip ? "warning" : "neutral"}>
                 {profile.vip ? "VIP" : "Reguler"}
-              </span>
+              </Badge>
             </InfoRow>
             <InfoRow label="Profil dilihat">
               <span className={`${mono} inline-flex items-center gap-1.5 text-sm`}>
@@ -144,7 +147,7 @@ export default function DashboardView({ userData }: { userData: any }) {
               </span>
             </InfoRow>
           </div>
-        </section>
+        </Panel>
       </div>
     </div>
   );
@@ -165,8 +168,7 @@ function ActionRow({
   cta: string;
   onClick?: () => void;
 }) {
-  const buttonClass =
-    "inline-flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-full bg-[var(--accent-strong)] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-strong-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)] min-[480px]:min-w-32";
+  const buttonClass = `${buttonClassName("primary", "pill")} shrink-0 px-4 min-[480px]:min-w-32`;
   return (
     <div className="flex flex-col gap-3 py-4 first:pt-3 last:pb-1 min-[480px]:flex-row min-[480px]:items-center">
       <div className="flex min-w-0 flex-1 items-start gap-3">
@@ -186,10 +188,10 @@ function ActionRow({
           <ChevronRight size={15} aria-hidden="true" />
         </Link>
       ) : (
-        <button type="button" onClick={onClick} className={buttonClass}>
+        <Button size="pill" onClick={onClick} className="shrink-0 px-4 min-[480px]:min-w-32">
           {cta}
           <ChevronRight size={15} aria-hidden="true" />
-        </button>
+        </Button>
       )}
     </div>
   );
@@ -231,18 +233,17 @@ function ReferralCode({ code }: { code?: string }) {
   return (
     <span className="flex min-w-0 items-center gap-1.5">
       <span className={`${mono} truncate text-sm text-[var(--accent-text)]`}>{code}</span>
-      <button
-        type="button"
+      <IconButton
         onClick={copy}
-        aria-label={copied ? "Kode referral tersalin" : "Salin kode referral"}
-        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+        label={copied ? "Kode referral tersalin" : "Salin kode referral"}
+        className="rounded-full"
       >
         {copied ? (
           <Check size={16} className="text-green-600 dark:text-green-400" aria-hidden="true" />
         ) : (
           <Copy size={16} aria-hidden="true" />
         )}
-      </button>
+      </IconButton>
       <span aria-live="polite" className="sr-only">
         {copied ? "Tersalin" : ""}
       </span>

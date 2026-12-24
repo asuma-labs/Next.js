@@ -1,34 +1,37 @@
 'use client';
 
 import { useState } from 'react';
-import { motion } from 'motion/react';
-import Link from 'next/link';
-import { 
-  Mail, 
-  MessageCircle, 
-  Github, 
-  Send,
-  CheckCircle,
-  AlertCircle,
-  User,
-  AtSign,
-  FileText,
-  Phone,
-  Clock,
-  Smartphone
-} from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, Loader2 } from 'lucide-react';
 import { apiFetch } from '@/lib/auth';
-import { PublicHeader } from '@/components/PublicHeader';
-import { PublicFooter } from '@/components/PublicFooter';
+import { Button, Field, Input, Textarea } from '@/components/ui';
+import {
+  DisplayTitle,
+  MetaLine,
+  PublicShell,
+  focusRing,
+} from '@/components/PublicEditorial';
+
+const channels = [
+  {
+    label: 'Email',
+    value: 'support@asuma.my.id',
+    href: 'mailto:support@asuma.my.id',
+    detail: 'Untuk pertanyaan dan laporan resmi.',
+    external: false,
+  },
+  {
+    label: 'GitHub',
+    value: 'github.com/asuma-labs',
+    href: 'https://github.com/asuma-labs',
+    detail: 'Repositori publik Asuma di GitHub.',
+    external: true,
+  },
+];
+
+const emptyForm = { name: '', email: '', phone: '', subject: '', message: '' };
 
 export default function ContactPage() {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    subject: '',
-    message: '',
-  });
+  const [formData, setFormData] = useState(emptyForm);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [error, setError] = useState('');
@@ -37,326 +40,196 @@ export default function ContactPage() {
     e.preventDefault();
     setIsSubmitting(true);
     setError('');
-
+    setIsSuccess(false);
     try {
       const res = await apiFetch('/api/contact', {
         method: 'POST',
         body: JSON.stringify(formData),
       });
-
       if (res.success) {
         setIsSuccess(true);
-        setFormData({ name: '', email: '', phone: '', subject: '', message: '' });
-        setTimeout(() => setIsSuccess(false), 5000);
+        setFormData(emptyForm);
       } else {
-        setError(res.error || 'Gagal mengirim pesan');
+        setError(res.error || 'Pesan gagal dikirim. Silakan coba lagi.');
       }
-    } catch (err) {
-      setError('Gagal mengirim pesan. Silakan coba lagi.');
+    } catch {
+      setError('Pesan gagal dikirim. Periksa koneksi Anda, lalu coba lagi.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+    if (isSuccess) setIsSuccess(false);
   };
 
-  const contactMethods = [
-    {
-      icon: MessageCircle,
-      label: 'WhatsApp Business',
-      value: '+44 7920 601019',
-      href: 'https://wa.me/message/WMS27AAA5BQHL1',
-      color: 'text-green-500',
-      bg: 'bg-green-500/10 border-green-500/20',
-      description: 'Hubungi Asuma melalui WhatsApp Business',
-    },
-    {
-      icon: Phone,
-      label: 'Nomor WhatsApp',
-      value: '+44 7920 601019',
-      href: 'https://wa.me/447920601019',
-      color: 'text-emerald-500',
-      bg: 'bg-emerald-500/10 border-emerald-500/20',
-      description: 'Hubungi Asuma melalui nomor WhatsApp',
-    },
-    {
-      icon: Mail,
-      label: 'Email',
-      value: 'support@asuma.my.id',
-      href: 'mailto:support@asuma.my.id',
-      color: 'text-[var(--accent-text)]',
-      bg: 'bg-[var(--accent-soft)] border-[var(--accent)]',
-      description: 'Untuk pertanyaan dan laporan resmi',
-    },
-    {
-      icon: Github,
-      label: 'GitHub',
-      value: 'asuma-labs',
-      href: 'https://github.com/asuma-labs',
-      color: 'text-[var(--muted)]',
-      bg: 'bg-[var(--surface-hover)] border-[var(--border)]',
-      description: 'Repositori publik Asuma di GitHub',
-    },
-  ];
-
   return (
-    <div className="bg-[var(--bg)] min-h-screen text-[var(--text)] transition-colors duration-300 flex flex-col">
-      <PublicHeader />
-      <main className="flex-1 p-6 py-14 relative overflow-hidden">
-      <div className="w-full max-w-4xl mx-auto relative z-10">
-
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="text-center space-y-4 mb-12"
-        >
-          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-[var(--text)]">
-            Hubungi Asuma
-          </h1>
-          <p className="text-[var(--muted)] max-w-2xl mx-auto text-lg leading-relaxed">
-            Pertanyaan, saran, atau laporan masalah dapat disampaikan melalui kanal berikut.
+    <PublicShell>
+      <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+        <div className="lg:col-span-5">
+          <MetaLine>kontak / asuma</MetaLine>
+          <DisplayTitle>
+            Hubungi <span className="text-[var(--accent-text)]">Asuma</span>
+          </DisplayTitle>
+          <p className="mt-6 max-w-md text-lg leading-relaxed text-[var(--muted)] [text-wrap:pretty]">
+            Pertanyaan, saran, atau laporan masalah dapat disampaikan melalui kanal berikut, atau
+            lewat formulir di halaman ini.
           </p>
-        </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15 }}
-          className="bg-[var(--surface)] mb-8 p-6 rounded-2xl border border-green-500/20 text-center"
-        >
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <div className="flex items-center gap-3">
-              <div className="p-3 rounded-xl bg-green-500/20">
-                <Phone className="w-6 h-6 text-green-500" />
-              </div>
-              <div className="text-left">
-                <p className="text-sm font-medium text-[var(--muted)]">WhatsApp Asuma</p>
-                <a 
-                  href="https://wa.me/447920601019" 
-                  target="_blank" 
-                  rel="noreferrer"
-                  className="text-xl font-bold text-green-600 dark:text-green-400 hover:underline flex items-center gap-2"
-                >
-                  +44 7920 601019
-                  <MessageCircle className="w-4 h-4" />
-                </a>
-              </div>
-            </div>
-            <div className="hidden sm:block w-px h-10 bg-[var(--surface-hover)]" />
-            <div className="flex items-center gap-2 text-sm text-[var(--muted)]">
-              <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-              <span>WhatsApp Business · <span className="font-medium">Mulai Chat</span></span>
-            </div>
+          <div className="mt-12">
+            <p className="type-meta text-[var(--muted)]">whatsapp business</p>
+            <a
+              href="https://wa.me/447920601019"
+              target="_blank"
+              rel="noreferrer"
+              className={`type-display mt-2 inline-flex min-h-11 items-center gap-2 text-3xl text-[var(--text)] underline decoration-[var(--accent)] decoration-2 underline-offset-8 transition-colors hover:text-[var(--accent-text)] md:text-4xl ${focusRing}`}
+            >
+              +44 7920 601019
+              <ArrowUpRight className="h-6 w-6 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
+            </a>
+            <p className="mt-3 leading-relaxed text-[var(--muted)]">
+              Kanal utama Asuma di WhatsApp, termasuk untuk aktivasi layanan berbayar.
+            </p>
           </div>
-        </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10"
-        >
-          {contactMethods.map((method, index) => {
-            const IconComponent = method.icon;
-            return (
+          <div className="mt-10">
+            {channels.map((channel) => (
               <a
-                key={index}
-                href={method.href}
-                target={method.href.startsWith('http') ? '_blank' : undefined}
-                rel="noreferrer"
-                className={`p-6 rounded-2xl border${method.bg}bg-[var(--surface)] hover:scale-105 transition-transform duration-200 flex items-start gap-4 group`}
+                key={channel.label}
+                href={channel.href}
+                target={channel.external ? '_blank' : undefined}
+                rel={channel.external ? 'noreferrer' : undefined}
+                className={`group grid min-h-11 gap-1 border-t border-[var(--border)] py-5 transition-colors hover:bg-[var(--surface)] sm:grid-cols-12 sm:items-baseline sm:gap-4 sm:px-3 ${focusRing}`}
               >
-                <div className={`p-3 rounded-xl${method.bg}shrink-0`}>
-                  <div className={method.color}>
-                    <IconComponent className="w-5 h-5" />
-                  </div>
-                </div>
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-semibold text-[var(--text)]">{method.label}</h3>
-                  <p className="text-sm text-[var(--muted)] mt-0.5 font-mono">{method.value}</p>
-                  {method.description && (
-                    <p className="text-xs text-[var(--muted)] mt-1">{method.description}</p>
-                  )}
-                </div>
+                <span className="font-semibold text-[var(--text)] sm:col-span-3">{channel.label}</span>
+                <span className="type-meta break-all text-[var(--accent-text)] sm:col-span-5">
+                  {channel.value}
+                </span>
+                <span className="text-sm leading-relaxed text-[var(--muted)] sm:col-span-4">
+                  {channel.detail}
+                </span>
               </a>
-            );
-          })}
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.25 }}
-          className="p-4 rounded-2xl bg-[var(--accent-soft)] border border-[var(--accent)] mb-10 flex flex-col sm:flex-row items-center justify-between gap-3"
-        >
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-[var(--accent-soft)]">
-              <Clock className="w-5 h-5 text-[var(--accent-text)]" />
-            </div>
-            <div>
-              <p className="text-sm font-medium text-[var(--text)]">Kanal Kontak</p>
-              <p className="text-xs text-[var(--muted)]">Pilih kanal yang paling sesuai dengan kebutuhan Anda.</p>
-            </div>
+            ))}
+            <div className="border-t border-[var(--border)]" />
           </div>
-          <div className="flex items-center gap-2 text-sm">
-            <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-            <span className="text-[var(--muted)]">WhatsApp dan email</span>
-          </div>
-        </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-          className="p-8 rounded-3xl bg-[var(--surface)] border border-[var(--border)] shadow-sm"
+          <p className="mt-10 max-w-md leading-relaxed text-[var(--muted)]">
+            Untuk laporan masalah, sertakan username Asuma, perintah yang dipakai, dan waktu
+            kejadian. Detail tersebut membantu pemeriksaan tanpa perlu tanya jawab berulang.
+          </p>
+        </div>
+
+        <section
+          aria-labelledby="formulir"
+          className="h-fit rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8 lg:col-span-7 lg:mt-24"
         >
-          <h2 className="text-2xl font-bold mb-6 text-[var(--text)] flex items-center gap-2">
-            <Mail className="w-5 h-5 text-[var(--accent-text)]" />
-            Kirim Pesan
+          <h2 id="formulir" className="type-display text-2xl text-[var(--text)] md:text-3xl">
+            Kirim pesan
           </h2>
+          <p className="mt-2 leading-relaxed text-[var(--muted)]">
+            Pesan dari formulir ini diteruskan kepada admin Asuma.
+          </p>
 
-          {isSuccess && (
-            <div className="mb-6 p-4 rounded-xl bg-green-500/10 border border-green-500/20 text-green-600 dark:text-green-400 flex items-center gap-3">
-              <CheckCircle className="w-5 h-5 shrink-0" />
-              <span>Pesan berhasil dikirim. Terima kasih, pesan Anda sudah kami terima.</span>
+          {isSuccess ? (
+            <p
+              role="status"
+              className="mt-6 flex items-start gap-2.5 rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--bg)] px-4 py-3 text-[var(--success)]"
+            >
+              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+              <span>Pesan berhasil dikirim. Terima kasih, pesan Anda sudah diterima.</span>
+            </p>
+          ) : null}
+          {error ? (
+            <p
+              role="alert"
+              className="mt-6 rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--bg)] px-4 py-3 text-[var(--danger)]"
+            >
+              {error}
+            </p>
+          ) : null}
+
+          <form onSubmit={handleSubmit} className="mt-7 space-y-5">
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Field label="Nama lengkap" htmlFor="contact-name">
+                <Input
+                  id="contact-name"
+                  name="name"
+                  type="text"
+                  autoComplete="name"
+                  required
+                  value={formData.name}
+                  onChange={handleChange}
+                  placeholder="Nama Anda"
+                />
+              </Field>
+              <Field label="Email" htmlFor="contact-email">
+                <Input
+                  id="contact-email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  value={formData.email}
+                  onChange={handleChange}
+                  placeholder="nama@email.com"
+                />
+              </Field>
             </div>
-          )}
-
-          {error && (
-            <div className="mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 flex items-center gap-3">
-              <AlertCircle className="w-5 h-5 shrink-0" />
-              <span>{error}</span>
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-[var(--muted)] mb-2">
-                  Nama Lengkap <span className="text-red-500">*</span>
-                </label>
-                <div className="relative">
-                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--muted)]" />
-                  <input
-                    type="text"
-                    name="name"
-                    value={formData.name}
-                    onChange={handleChange}
-                    required
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent transition-all"
-                    placeholder="Nama Anda"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-[var(--muted)] mb-2">
-                  Email <span className="text-red-500">*</span>
-                </label>
-                <div className="relative">
-                  <AtSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--muted)]" />
-                  <input
-                    type="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    required
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent transition-all"
-                    placeholder="email@example.com"
-                  />
-                </div>
-              </div>
-            </div>
-
             <div>
-              <label className="block text-sm font-medium text-[var(--muted)] mb-2">
-                Nomor WhatsApp <span className="text-[var(--muted)] text-xs font-normal">(opsional)</span>
-              </label>
-              <div className="relative">
-                <Smartphone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--muted)]" />
-                <input
-                  type="tel"
+              <Field label="Nomor WhatsApp (opsional)" htmlFor="contact-phone">
+                <Input
+                  id="contact-phone"
                   name="phone"
+                  type="tel"
+                  autoComplete="tel"
+                  inputMode="tel"
+                  aria-describedby="contact-phone-hint"
                   value={formData.phone}
                   onChange={handleChange}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent transition-all"
-                  placeholder="Contoh: +447920601019"
+                  placeholder="Contoh: +6281234567890"
                 />
-              </div>
-              <p className="text-xs text-[var(--muted)] mt-1.5">
+              </Field>
+              <p id="contact-phone-hint" className="mt-1.5 text-sm text-[var(--muted)]">
                 Isi jika Anda ingin dihubungi kembali melalui WhatsApp.
               </p>
             </div>
-
-            <div>
-              <label className="block text-sm font-medium text-[var(--muted)] mb-2">
-                Subjek <span className="text-red-500">*</span>
-              </label>
-              <div className="relative">
-                <FileText className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--muted)]" />
-                <input
-                  type="text"
-                  name="subject"
-                  value={formData.subject}
-                  onChange={handleChange}
-                  required
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent transition-all"
-                  placeholder="Subjek pesan"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-[var(--muted)] mb-2">
-                Pesan <span className="text-red-500">*</span>
-              </label>
-              <textarea
+            <Field label="Subjek" htmlFor="contact-subject">
+              <Input
+                id="contact-subject"
+                name="subject"
+                type="text"
+                required
+                value={formData.subject}
+                onChange={handleChange}
+                placeholder="Subjek pesan"
+              />
+            </Field>
+            <Field label="Pesan" htmlFor="contact-message">
+              <Textarea
+                id="contact-message"
                 name="message"
+                required
+                rows={6}
                 value={formData.message}
                 onChange={handleChange}
-                required
-                rows={5}
-                className="w-full px-4 py-2.5 rounded-xl bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent transition-all resize-none"
-                placeholder="Tulis pesan Anda di sini..."
+                placeholder="Tulis pesan Anda di sini"
+                className="resize-y"
               />
-            </div>
-
-            <button
-              type="submit"
-              disabled={isSubmitting || isSuccess}
-              className="bg-[var(--surface)] w-full py-3 px-6 rounded-xl text-[var(--text)] font-semibold transition-all shadow-lg flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
+            </Field>
+            <Button type="submit" size="lg" disabled={isSubmitting} className="w-full sm:w-auto">
               {isSubmitting ? (
                 <>
-                  <div className="animate-spin rounded-full h-5 w-5 border-2 border-[var(--border)] border-t-transparent" />
-                  Mengirim...
-                </>
-              ) : isSuccess ? (
-                <>
-                  <CheckCircle className="w-5 h-5" />
-                  Terkirim
+                  <Loader2 className="h-5 w-5 motion-safe:animate-spin" aria-hidden="true" />
+                  Mengirim
                 </>
               ) : (
-                <>
-                  <Send className="w-5 h-5" />
-                  Kirim Pesan
-                </>
+                'Kirim pesan'
               )}
-            </button>
+            </Button>
           </form>
-
-          <p className="text-xs text-[var(--muted)] mt-4">
-            Pesan Anda akan diteruskan kepada admin Asuma.
-          </p>
-        </motion.div>
+        </section>
       </div>
-      </main>
-      <PublicFooter />
-    </div>
+    </PublicShell>
   );
 }

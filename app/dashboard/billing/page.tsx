@@ -10,12 +10,10 @@ import {
   Package,
 } from 'lucide-react';
 import { useMe } from '@/lib/use-me';
+import { Badge, PageHeader, Panel, buttonClassName } from '@/components/ui';
 
 const display = 'font-[family-name:var(--font-archivo)]';
 const mono = 'font-[family-name:var(--font-jetbrains)]';
-const focusRing =
-  'focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)]';
-
 const ADMIN_WHATSAPP = '447920601019';
 
 interface Plan {
@@ -85,22 +83,20 @@ export default function UpgradePage() {
         animate={{ opacity: 1, y: 0 }}
         className="border-b border-[var(--border)] pb-6"
       >
-        <h1
-          className={`${display} flex items-center gap-2.5 text-2xl font-bold tracking-tight text-[var(--text)] md:text-3xl`}
-        >
-          <ArrowUpRight className="h-6 w-6 shrink-0 text-[var(--accent-text)]" />
-          Upgrade
-        </h1>
-        <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--muted)]">
-          Pembayaran otomatis belum tersedia. Pilih paket dan tekan Beli sekarang
-          untuk diarahkan ke WhatsApp admin. Harga dan cara pembayaran disampaikan
-          melalui chat, dan paket aktif setelah pembayaran manual dikonfirmasi.
-        </p>
+        <PageHeader
+          title={
+            <>
+              <ArrowUpRight className="h-6 w-6 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
+              Upgrade
+            </>
+          }
+          description="Pembayaran otomatis belum tersedia. Pilih paket dan tekan Beli sekarang untuk diarahkan ke WhatsApp admin. Harga dan cara pembayaran disampaikan melalui chat, dan paket aktif setelah pembayaran manual dikonfirmasi."
+        />
         {isVip && (
-          <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-bold text-amber-700 dark:text-amber-400">
-            <Crown className="h-3.5 w-3.5" />
+          <Badge tone="warning" className="mt-3">
+            <Crown className="h-3.5 w-3.5" aria-hidden="true" />
             Akun ini sudah VIP
-          </p>
+          </Badge>
         )}
       </motion.div>
 
@@ -108,13 +104,14 @@ export default function UpgradePage() {
         {PLANS.map((plan, index) => {
           const Icon = plan.icon;
           return (
-            <motion.section
+            <motion.div
               key={plan.id}
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.06 }}
-              className="flex h-full flex-col rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] transition-colors hover:border-[var(--border-hover)] sm:p-5"
+              className="h-full"
             >
+              <Panel className="flex h-full flex-col p-4 transition-colors hover:border-[var(--border-hover)] sm:p-5">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg)]">
                 <Icon className="h-5 w-5 text-[var(--accent-text)]" />
               </div>
@@ -144,17 +141,18 @@ export default function UpgradePage() {
                 href={buyLink(plan, username)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`mt-3 flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[var(--accent-strong)] px-4 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-strong-hover)] ${focusRing}`}
+                className={`${buttonClassName('primary')} mt-3 w-full`}
               >
                 <MessageCircle className="h-4 w-4" />
                 Beli sekarang
               </a>
-            </motion.section>
+              </Panel>
+            </motion.div>
           );
         })}
       </div>
 
-      <section className="rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:p-5">
+      <Panel className="p-4 sm:p-5">
         <h2
           className={`${display} text-base font-bold tracking-tight text-[var(--text)]`}
         >
@@ -181,7 +179,7 @@ export default function UpgradePage() {
             mengaktifkan paket pada akun yang tepat.
           </p>
         )}
-      </section>
+      </Panel>
     </div>
   );
 }

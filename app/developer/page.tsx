@@ -2,153 +2,230 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Activity, ArrowUpRight, Github, RefreshCw } from 'lucide-react';
-import {
-  CopyValue,
-  PageHeader,
-  focusRing,
-  heading,
-  mono,
-  panelClass,
-} from '../settings/_components';
+import { ArrowUpRight, Check, Copy, RefreshCw } from 'lucide-react';
+import { Badge, IconButton } from '@/components/ui';
+import { focusRing } from '@/components/PublicEditorial';
 
 const BASE_URL = 'https://api.asuma.my.id';
 
-const ENDPOINTS = [
-  {
-    method: 'GET',
-    path: '/api/status',
-    desc: 'Status sistem dan uptime server. Terbuka untuk publik, tanpa token.',
-  },
-];
+type ApiState =
+  | { kind: 'loading' }
+  | { kind: 'operational'; checkedAt: Date }
+  | { kind: 'responded'; systemStatus: string; checkedAt: Date }
+  | { kind: 'unreachable'; checkedAt: Date };
 
-type ApiStatus = 'loading' | 'operational' | 'down';
+function CopyValue({ value }: { value: string }) {
+  const [copied, setCopied] = useState(false);
+  const [failed, setFailed] = useState(false);
 
-export default function DeveloperPage() {
-  const [status, setStatus] = useState<ApiStatus>('loading');
-
-  const checkStatus = useCallback(async () => {
-    setStatus('loading');
+  const copy = async () => {
     try {
-      const res = await fetch(`${BASE_URL}/api/status`, { cache: 'no-store' });
-      if (!res.ok) throw new Error(String(res.status));
-      const data = await res.json();
-      setStatus(
-        data?.system?.status === 'operational' ? 'operational' : 'down'
-      );
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+      setFailed(false);
+      setTimeout(() => setCopied(false), 2000);
     } catch {
-      setStatus('down');
+      setFailed(true);
     }
-  }, []);
-
-  useEffect(() => {
-    checkStatus();
-  }, [checkStatus]);
+  };
 
   return (
-    <div>
-      <PageHeader
-        label="Developer"
-        title="API Asuma"
-        desc="API publik Asuma saat ini terbatas pada status sistem. Endpoint akun tidak didokumentasikan untuk publik."
-      />
+    <span className="inline-flex max-w-full items-center gap-2">
+      <code className="type-meta break-all text-[var(--text)]">{value}</code>
+      <IconButton
+        label={copied ? 'Base URL tersalin' : 'Salin base URL'}
+        onClick={copy}
+        className="h-11 w-11"
+      >
+        {copied ? (
+          <Check className="h-4 w-4 text-[var(--success)]" aria-hidden="true" />
+        ) : (
+          <Copy className="h-4 w-4" aria-hidden="true" />
+        )}
+      </IconButton>
+      <span role="status" className="sr-only">
+        {copied ? 'Base URL tersalin' : failed ? 'Penyalinan gagal, salin teks secara manual' : ''}
+      </span>
+    </span>
+  );
+}
 
-      <section className={`${panelClass} p-4 sm:p-5`}>
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h2 className="text-sm font-semibold text-[var(--text)]">
-              Base URL
+export default function DeveloperPage() {
+  const [state, setState] = useState<ApiState>({ kind: 'loading' });
+
+  const loadStatus = useCallback(() => {
+    return fetch(`${BASE_URL}/api/status`, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(8000),
+    })
+      .then(async (res) => {
+        if (!res.ok) throw new Error(String(res.status));
+        const data = await res.json();
+        const systemStatus =
+          typeof data?.system?.status === 'string' ? data.system.status : 'tidak diketahui';
+        setState(
+          systemStatus === 'operational'
+            ? { kind: 'operational', checkedAt: new Date() }
+            : { kind: 'responded', systemStatus, checkedAt: new Date() },
+        );
+      })
+      .catch(() => {
+        setState({ kind: 'unreachable', checkedAt: new Date() });
+      });
+  }, []);
+
+  const checkStatus = useCallback(() => {
+    setState({ kind: 'loading' });
+    loadStatus();
+  }, [loadStatus]);
+
+  useEffect(() => {
+    loadStatus();
+  }, [loadStatus]);
+
+  const statusText =
+    state.kind === 'loading'
+      ? 'Memeriksa status API'
+      : state.kind === 'operational'
+        ? 'API beroperasi'
+        : state.kind === 'responded'
+          ? `API merespons, status sistem ${state.systemStatus}`
+          : 'API tidak menjawab';
+
+  return (
+    <div className="pb-16">
+      <p className="type-meta flex items-center gap-2.5 text-[var(--muted)]">
+        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
+        developer / api
+      </p>
+      <h1 className="type-display mt-4 text-[clamp(2.2rem,5vw,3.4rem)] text-[var(--text)]">
+        API <span className="text-[var(--accent-text)]">Asuma</span>
+      </h1>
+      <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[var(--muted)] [text-wrap:pretty]">
+        API publik Asuma saat ini terbatas pada status sistem. Endpoint akun tidak didokumentasikan
+        untuk publik.
+      </p>
+
+      <section
+        aria-labelledby="base-url"
+        className="mt-12 rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-6">
+          <div className="min-w-0">
+            <h2 id="base-url" className="type-meta text-[var(--muted)]">
+              base url
             </h2>
-            <div className="mt-2 text-sm text-[var(--text)]">
+            <div className="mt-2">
               <CopyValue value={BASE_URL} />
             </div>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <span
               role="status"
-              className={`inline-flex items-center gap-2 rounded-lg border border-[var(--border)] px-3 py-2 text-sm font-medium ${
-                status === 'operational'
-                  ? 'text-[var(--accent-text)]'
-                  : 'text-[var(--muted)]'
+              className={`inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg)] px-4 py-2 text-sm font-medium ${
+                state.kind === 'operational'
+                  ? 'text-[var(--success)]'
+                  : state.kind === 'unreachable'
+                    ? 'text-[var(--danger)]'
+                    : 'text-[var(--muted)]'
               }`}
             >
-              <Activity className="h-4 w-4" aria-hidden="true" />
-              {status === 'loading'
-                ? 'Memeriksa status'
-                : status === 'operational'
-                  ? 'API beroperasi'
-                  : 'API tidak menjawab'}
+              <span
+                aria-hidden="true"
+                className={`h-2 w-2 rounded-full ${
+                  state.kind === 'operational'
+                    ? 'bg-[var(--success)]'
+                    : state.kind === 'unreachable'
+                      ? 'bg-[var(--danger)]'
+                      : 'bg-[var(--muted)]'
+                }`}
+              />
+              {statusText}
             </span>
-            <button
-              type="button"
+            <IconButton
+              label="Cek ulang status API"
               onClick={checkStatus}
-              aria-label="Cek ulang status API"
-              className={`inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text)] ${focusRing}`}
+              disabled={state.kind === 'loading'}
+              className="border border-[var(--border)] bg-[var(--bg)]"
             >
               <RefreshCw
-                className={`h-4 w-4 ${status === 'loading' ? 'animate-spin' : ''}`}
+                className={`h-4 w-4 ${state.kind === 'loading' ? 'motion-safe:animate-spin' : ''}`}
                 aria-hidden="true"
               />
-            </button>
+            </IconButton>
           </div>
         </div>
+        {state.kind !== 'loading' ? (
+          <p className="type-meta mt-5 text-[var(--muted)]">
+            diperiksa {state.checkedAt.toLocaleString('id-ID')}
+          </p>
+        ) : null}
       </section>
 
-      <section aria-labelledby="endpoint" className="mt-8">
-        <h2 id="endpoint" className={`${heading} text-xl text-[var(--text)]`}>
-          Endpoint publik
-        </h2>
-        <div className={`${panelClass} mt-4 divide-y divide-[var(--border)] px-4 sm:px-5`}>
-          {ENDPOINTS.map((endpoint) => (
-            <div key={endpoint.path} className="py-4">
-              <p className={`${mono} break-all text-sm text-[var(--text)]`}>
-                <span className="mr-2 font-semibold text-[var(--accent-text)]">
-                  {endpoint.method}
-                </span>
-                {endpoint.path}
-              </p>
-              <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
-                {endpoint.desc}
-              </p>
-            </div>
-          ))}
+      <section aria-labelledby="endpoint" className="mt-16">
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <h2 id="endpoint" className="type-display text-2xl text-[var(--text)] md:text-3xl">
+            Endpoint publik
+          </h2>
+          <p className="type-meta text-[var(--muted)]">1 endpoint</p>
         </div>
-        <p className="mt-4 text-sm leading-relaxed text-[var(--muted)]">
-          Akses API key untuk pihak luar belum tersedia. Jika dibuka,
-          dokumentasinya akan diterbitkan di halaman ini.
+        <div className="mt-8 grid gap-3 border-t border-[var(--border)] py-7 sm:grid-cols-12 sm:items-baseline sm:gap-6">
+          <p className="sm:col-span-2">
+            <Badge tone="accent">GET</Badge>
+          </p>
+          <p className="type-meta break-all text-base text-[var(--text)] sm:col-span-4">
+            /api/status
+          </p>
+          <p className="leading-relaxed text-[var(--muted)] sm:col-span-4">
+            Status sistem dan uptime server. Terbuka untuk publik.
+          </p>
+          <p className="type-meta text-[var(--muted)] sm:col-span-2 sm:text-right">tanpa token</p>
+        </div>
+        <div className="border-t border-[var(--border)]" />
+
+        <h3 className="type-meta mt-10 text-[var(--muted)]">contoh permintaan</h3>
+        <pre className="type-meta mt-3 overflow-x-auto rounded-[var(--radius-panel)] border border-[var(--border)] bg-[var(--surface)] px-5 py-4 text-[var(--text)]">
+          {`GET ${BASE_URL}/api/status`}
+        </pre>
+        <p className="mt-6 max-w-2xl leading-relaxed text-[var(--muted)]">
+          Akses API key untuk pihak luar belum tersedia. Jika dibuka, dokumentasinya akan
+          diterbitkan di halaman ini.
         </p>
       </section>
 
-      <section className="mt-8 grid gap-4 sm:grid-cols-2">
+      <nav aria-label="Sumber daya developer" className="mt-16">
         <a
           href="https://github.com/asuma-labs"
           target="_blank"
           rel="noreferrer"
-          className={`group min-h-11 ${panelClass} p-4 transition-colors hover:bg-[var(--surface-hover)] sm:p-5 ${focusRing}`}
+          className={`group grid min-h-11 gap-1 border-t border-[var(--border)] py-6 transition-colors hover:bg-[var(--surface)] sm:grid-cols-12 sm:items-baseline sm:gap-6 sm:px-3 ${focusRing}`}
         >
-          <Github className="h-6 w-6 text-[var(--muted)] group-hover:text-[var(--text)]" aria-hidden="true" />
-          <span className="mt-4 flex items-center gap-1.5 font-[family-name:var(--font-archivo)] text-lg font-bold text-[var(--text)]">
+          <span className="type-display text-xl text-[var(--text)] sm:col-span-4">
             GitHub asuma-labs
-            <ArrowUpRight className="h-4 w-4 text-[var(--muted)]" aria-hidden="true" />
           </span>
-          <span className="mt-1 block text-sm text-[var(--muted)]">
+          <span className="leading-relaxed text-[var(--muted)] sm:col-span-7">
             Repositori publik Asuma di GitHub.
           </span>
+          <ArrowUpRight
+            className="hidden h-5 w-5 justify-self-end text-[var(--accent-text)] sm:col-span-1 sm:block"
+            aria-hidden="true"
+          />
         </a>
         <Link
           href="/status"
-          className={`group min-h-11 ${panelClass} p-4 transition-colors hover:bg-[var(--surface-hover)] sm:p-5 ${focusRing}`}
+          className={`group grid min-h-11 gap-1 border-t border-[var(--border)] py-6 transition-colors hover:bg-[var(--surface)] sm:grid-cols-12 sm:items-baseline sm:gap-6 sm:px-3 ${focusRing}`}
         >
-          <Activity className="h-6 w-6 text-[var(--muted)] group-hover:text-[var(--text)]" aria-hidden="true" />
-          <span className="mt-4 flex items-center gap-1.5 font-[family-name:var(--font-archivo)] text-lg font-bold text-[var(--text)]">
-            Status sistem
-            <ArrowUpRight className="h-4 w-4 text-[var(--muted)]" aria-hidden="true" />
+          <span className="type-display text-xl text-[var(--text)] sm:col-span-4">Status</span>
+          <span className="leading-relaxed text-[var(--muted)] sm:col-span-7">
+            Kondisi layanan dan uptime server, diperbarui setiap 60 detik.
           </span>
-          <span className="mt-1 block text-sm text-[var(--muted)]">
-            Kondisi layanan dan uptime server.
-          </span>
+          <ArrowUpRight
+            className="hidden h-5 w-5 justify-self-end text-[var(--accent-text)] sm:col-span-1 sm:block"
+            aria-hidden="true"
+          />
         </Link>
-      </section>
+        <div className="border-t border-[var(--border)]" />
+      </nav>
     </div>
   );
 }

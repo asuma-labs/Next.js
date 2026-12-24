@@ -13,21 +13,23 @@ import {
 import { apiFetch, removeToken } from '@/lib/auth';
 import { useMe } from '@/lib/use-me';
 import {
-  ErrorState,
+  Badge,
+  Button,
+  EmptyState,
+  Input,
   PageHeader,
+  Panel,
+  panelClassName,
+} from '@/components/ui';
+import {
+  ErrorState,
   Skeleton,
-  focusRing,
   heading,
-  inputClass,
   mono,
-  panelClass,
-  primaryButtonClass,
-  secondaryButtonClass,
 } from '../_components';
 
 const labelClass = 'block text-sm font-medium text-[var(--text)]';
 const hintClass = 'mt-1.5 text-xs leading-relaxed text-[var(--muted)]';
-const sectionClass = `${panelClass} mt-4 p-4 sm:mt-5 sm:p-5`;
 
 type Session = {
   id: string;
@@ -227,13 +229,14 @@ function SecurityCenter({ name }: { name?: string }) {
       <PageHeader
         label="Keamanan"
         title="Keamanan & sesi"
-        desc={`Sesi aktif untuk ${name ?? 'akun ini'}. Tinjau perangkat yang terhubung, cabut sesi yang tidak dikenali, dan kelola password.`}
+        description={`Sesi aktif untuk ${name ?? 'akun ini'}. Tinjau perangkat yang terhubung, cabut sesi yang tidak dikenali, dan kelola password.`}
+        className="mb-5 sm:mb-6"
       />
 
       {notice && (
         <p
           aria-live="polite"
-          className={`${panelClass} mb-4 px-4 py-3 text-sm sm:mb-5 ${
+          className={`${panelClassName()} mb-4 px-4 py-3 text-sm sm:mb-5 ${
             notice.kind === 'success'
               ? 'text-green-600 dark:text-green-400'
               : 'text-red-600 dark:text-red-400'
@@ -243,7 +246,7 @@ function SecurityCenter({ name }: { name?: string }) {
         </p>
       )}
 
-      <section className={`${panelClass} p-4 sm:p-5`}>
+      <Panel className="p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h2 className={`${heading} text-lg text-[var(--text)]`}>Sesi aktif</h2>
@@ -251,22 +254,23 @@ function SecurityCenter({ name }: { name?: string }) {
               Tidak mengenali perangkat tertentu? Cabut sesinya, kemudian ganti password.
             </p>
           </div>
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="pill"
             onClick={revokeOthers}
             disabled={revokingOthers || otherCount === 0}
-            className={`${secondaryButtonClass} ${focusRing}`}
-          >
+            className=" ${focusRing}"
+            >
             {revokingOthers && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
             Keluar dari semua perangkat lain
-          </button>
+          </Button>
         </div>
 
         <div className="mt-5">
           {sessions.kind === 'loading' && <ListLoading label="Memuat sesi aktif…" />}
           {sessions.kind === 'error' && <ListError message={sessions.message} onRetry={loadSessions} />}
           {sessions.kind === 'ready' && sessions.items.length === 0 && (
-            <p className="text-sm text-[var(--muted)]">Belum ada sesi yang tercatat.</p>
+            <EmptyState title="Belum ada sesi yang tercatat" className="px-5 py-6" />
           )}
           {sessions.kind === 'ready' && sessions.items.length > 0 && (
             <ul className="divide-y divide-[var(--border)]">
@@ -279,10 +283,10 @@ function SecurityCenter({ name }: { name?: string }) {
                     <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-[var(--text)]">
                       {session.device || 'Perangkat tidak dikenal'}
                       {session.current && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-strong)] px-2 py-0.5 text-[11px] font-semibold text-white">
+                        <Badge tone="accent">
                           <ShieldCheck className="h-3 w-3" aria-hidden="true" />
                           Sesi ini
-                        </span>
+                        </Badge>
                       )}
                     </p>
                     <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
@@ -305,33 +309,34 @@ function SecurityCenter({ name }: { name?: string }) {
                       </p>
                     )}
                   </div>
-                  <button
-                    type="button"
+                  <Button
+                    variant="secondary"
+                    size="pill"
                     onClick={() => revokeSession(session)}
                     disabled={busyId !== null}
-                    className={`${secondaryButtonClass} shrink-0 ${focusRing}`}
-                  >
+                    className=" shrink-0 ${focusRing}"
+                    >
                     {busyId === session.id && (
                       <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                     )}
                     {session.current ? 'Keluar' : 'Cabut sesi'}
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>
           )}
         </div>
-      </section>
+      </Panel>
 
       <PasswordSection />
 
-      <section className={sectionClass}>
+      <Panel className="mt-4 p-4 sm:mt-5 sm:p-5">
         <h2 className={`${heading} text-lg text-[var(--text)]`}>Riwayat login</h2>
         <div className="mt-4">
           {history.kind === 'loading' && <ListLoading label="Memuat riwayat login…" />}
           {history.kind === 'error' && <ListError message={history.message} />}
           {history.kind === 'ready' && history.items.length === 0 && (
-            <p className="text-sm text-[var(--muted)]">Belum ada riwayat login yang tercatat.</p>
+            <EmptyState title="Belum ada riwayat login yang tercatat" className="px-5 py-6" />
           )}
           {history.kind === 'ready' && history.items.length > 0 && (
             <ul className="divide-y divide-[var(--border)]">
@@ -388,15 +393,15 @@ function SecurityCenter({ name }: { name?: string }) {
             </ul>
           )}
         </div>
-      </section>
+      </Panel>
 
-      <section className={sectionClass}>
+      <Panel className="mt-4 p-4 sm:mt-5 sm:p-5">
         <h2 className={`${heading} text-lg text-[var(--text)]`}>Aktivitas akun</h2>
         <div className="mt-4">
           {activity.kind === 'loading' && <ListLoading label="Memuat aktivitas akun…" />}
           {activity.kind === 'error' && <ListError message={activity.message} />}
           {activity.kind === 'ready' && activity.items.length === 0 && (
-            <p className="text-sm text-[var(--muted)]">Belum ada aktivitas yang tercatat.</p>
+            <EmptyState title="Belum ada aktivitas yang tercatat" className="px-5 py-6" />
           )}
           {activity.kind === 'ready' && activity.items.length > 0 && (
             <ul className="divide-y divide-[var(--border)]">
@@ -419,9 +424,9 @@ function SecurityCenter({ name }: { name?: string }) {
             </ul>
           )}
         </div>
-      </section>
+      </Panel>
 
-      <section className={sectionClass}>
+      <Panel className="mt-4 p-4 sm:mt-5 sm:p-5">
         <h2 className={`${heading} text-sm font-semibold text-[var(--text)]`}>
           Keluar dari perangkat ini
         </h2>
@@ -429,15 +434,16 @@ function SecurityCenter({ name }: { name?: string }) {
           Token di browser ini akan dihapus. Untuk masuk kembali, gunakan OTP
           atau password.
         </p>
-        <button
-          type="button"
+        <Button
+          variant="secondary"
+          size="pill"
           onClick={handleLogout}
-          className={`${secondaryButtonClass} mt-4 ${focusRing}`}
-        >
+          className=" mt-4 ${focusRing}"
+          >
           <LogOut className="h-4 w-4" aria-hidden="true" />
           Keluar
-        </button>
-      </section>
+        </Button>
+      </Panel>
     </div>
   );
 }
@@ -456,13 +462,14 @@ function ListError({ message, onRetry }: { message: string; onRetry?: () => void
     <div className="flex flex-wrap items-center gap-3">
       <p className="text-sm text-red-600 dark:text-red-400">{message}</p>
       {onRetry && (
-        <button
-          type="button"
+        <Button
+          variant="secondary"
+          size="pill"
           onClick={onRetry}
-          className={`${secondaryButtonClass} ${focusRing}`}
-        >
+          className=" ${focusRing}"
+          >
           Coba lagi
-        </button>
+        </Button>
       )}
     </div>
   );
@@ -532,7 +539,7 @@ function PasswordSection() {
   };
 
   return (
-    <section className={sectionClass}>
+    <Panel className="mt-4 p-4 sm:mt-5 sm:p-5">
       <h2 className={`${heading} text-lg text-[var(--text)]`}>Password</h2>
       <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
         Jika sudah memiliki password, masukkan password lama. Jika belum, minta
@@ -545,21 +552,21 @@ function PasswordSection() {
             <label htmlFor="current-password" className={labelClass}>
               Password lama
             </label>
-            <input
+            <Input
               id="current-password"
               type="password"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               autoComplete="current-password"
               placeholder="Kosongkan jika belum memiliki password"
-              className={`${inputClass} mt-2`}
+              className="mt-2"
             />
           </div>
           <div>
             <label htmlFor="password-otp" className={labelClass}>
               Kode OTP
             </label>
-            <input
+            <Input
               id="password-otp"
               type="text"
               inputMode="numeric"
@@ -568,7 +575,7 @@ function PasswordSection() {
               onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
               placeholder="6 digit dari WhatsApp"
               aria-describedby="password-otp-hint"
-              className={`${inputClass} ${mono} mt-2`}
+              className={`${mono} mt-2`}
             />
             <p id="password-otp-hint" className={hintClass}>
               Hanya diperlukan jika akun belum memiliki password.
@@ -578,14 +585,14 @@ function PasswordSection() {
             <label htmlFor="new-password" className={labelClass}>
               Password baru
             </label>
-            <input
+            <Input
               id="new-password"
               type="password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               autoComplete="new-password"
               aria-describedby="new-password-hint"
-              className={`${inputClass} mt-2`}
+              className="mt-2"
             />
             <p id="new-password-hint" className={hintClass}>
               Minimal 6 karakter. Gunakan password yang berbeda dari akun lain.
@@ -595,25 +602,21 @@ function PasswordSection() {
             <label htmlFor="confirm-password" className={labelClass}>
               Ulangi password baru
             </label>
-            <input
+            <Input
               id="confirm-password"
               type="password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               autoComplete="new-password"
-              className={`${inputClass} mt-2`}
+              className="mt-2"
             />
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-3 border-t border-[var(--border)] pt-5">
-          <button
-            type="submit"
-            disabled={saving}
-            className={`${primaryButtonClass} ${focusRing}`}
-          >
+          <Button type="submit" size="pill" disabled={saving}>
             {saving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
             {saving ? 'Menyimpan…' : 'Simpan password'}
-          </button>
+          </Button>
           {result && (
             <p
               aria-live="polite"
@@ -633,6 +636,6 @@ function PasswordSection() {
           )}
         </div>
       </form>
-    </section>
+    </Panel>
   );
 }

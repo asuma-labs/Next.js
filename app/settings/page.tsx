@@ -1,14 +1,13 @@
 'use client';
 
 import { useMe } from '@/lib/use-me';
+import { Badge, PageHeader, Panel } from '@/components/ui';
 import {
   CopyValue,
   ErrorState,
   InfoRow,
-  PageHeader,
   Skeleton,
   mono,
-  panelClass,
 } from './_components';
 
 export default function SettingsGeneralPage() {
@@ -24,13 +23,11 @@ export default function SettingsGeneralPage() {
     <div>
       <PageHeader
         label="Pengaturan akun"
-        title="Umum"
-        desc="Informasi akun dari server. Pengaturan yang belum dapat diubah melalui web ditandai pada halaman terkait."
+        title="Pengaturan"
+        description="Informasi akun dari server. Pengaturan yang belum dapat diubah melalui web ditandai pada halaman terkait."
+        className="mb-5 sm:mb-6"
       />
-      <section
-        aria-labelledby="info-akun"
-        className={`${panelClass} px-4 py-2 sm:px-5`}
-      >
+      <Panel aria-labelledby="info-akun" className="px-4 py-2 sm:px-5">
         <h2 id="info-akun" className="sr-only">
           Info akun
         </h2>
@@ -48,7 +45,11 @@ export default function SettingsGeneralPage() {
               '-'
             )}
           </InfoRow>
-          <InfoRow label="Status">{profile.vip ? 'VIP' : 'Reguler'}</InfoRow>
+          <InfoRow label="Status">
+            <Badge tone={profile.vip ? 'warning' : 'neutral'}>
+              {profile.vip ? 'VIP' : 'Reguler'}
+            </Badge>
+          </InfoRow>
           <InfoRow label="Saldo Asuma">
             <span className={mono}>
               Rp {(economy.money ?? 0).toLocaleString('id-ID')}
@@ -58,7 +59,7 @@ export default function SettingsGeneralPage() {
             <span className={mono}>{economy.level ?? 0}</span>
           </InfoRow>
         </div>
-      </section>
+      </Panel>
     </div>
   );
 }

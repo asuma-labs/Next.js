@@ -1,20 +1,13 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { motion } from 'motion/react';
-import { PublicHeader } from '@/components/PublicHeader';
-import { PublicFooter } from '@/components/PublicFooter';
-import { 
-  CheckCircle, 
-  XCircle, 
-  AlertCircle, 
-  Clock, 
-  Server,
-  Wifi,
-  Database,
-  RefreshCw,
-  HardDrive
-} from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { RefreshCw } from 'lucide-react';
+import { Button, Skeleton } from '@/components/ui';
+import {
+  DisplayTitle,
+  MetaLine,
+  PublicShell,
+} from '@/components/PublicEditorial';
 
 interface StatusData {
   system: {
@@ -27,370 +20,367 @@ interface StatusData {
     memory_used_gb: string;
     memory_percent: number;
   };
-  endpoints: Record<string, {
-    status: string;
-    http_code?: number;
-    latency_ms?: number;
-    error?: string;
-    note?: string;
-  }>;
-  sqlite: Record<string, {
-    status: string;
-    size: string;
-    error?: string;
-  }>;
-  json_files: Record<string, {
-    status: string;
-    size: string;
-  }>;
+  endpoints: Record<
+    string,
+    {
+      status: string;
+      http_code?: number;
+      latency_ms?: number;
+      error?: string;
+      note?: string;
+    }
+  >;
+  sqlite: Record<string, { status: string; size: string; error?: string }>;
+  json_files: Record<string, { status: string; size: string }>;
   meta: {
     overall: string;
     bot_name: string;
     server_name: string;
-    stats: {
-      total: number;
-      operational: number;
-      degraded: number;
-      down: number;
-    };
+    stats: { total: number; operational: number; degraded: number; down: number };
   };
   checked_at: string;
   server_uptime: number;
+}
+
+function statusLabel(status: string) {
+  switch (status) {
+    case 'operational':
+      return 'Beroperasi';
+    case 'degraded':
+      return 'Terganggu';
+    case 'down':
+      return 'Tidak aktif';
+    case 'not_found':
+      return 'Tidak ditemukan';
+    default:
+      return status;
+  }
+}
+
+function statusTone(status: string) {
+  switch (status) {
+    case 'operational':
+      return 'text-[var(--success)]';
+    case 'degraded':
+    case 'not_found':
+      return 'text-[var(--warning)]';
+    case 'down':
+      return 'text-[var(--danger)]';
+    default:
+      return 'text-[var(--muted)]';
+  }
+}
+
+function statusDot(status: string) {
+  switch (status) {
+    case 'operational':
+      return 'bg-[var(--success)]';
+    case 'degraded':
+    case 'not_found':
+      return 'bg-[var(--warning)]';
+    case 'down':
+      return 'bg-[var(--danger)]';
+    default:
+      return 'bg-[var(--muted)]';
+  }
+}
+
+function StatusMark({ status }: { status: string }) {
+  return (
+    <span className={`inline-flex items-center gap-2 font-medium ${statusTone(status)}`}>
+      <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${statusDot(status)}`} />
+      {statusLabel(status)}
+    </span>
+  );
+}
+
+function SectionTitle({ id, children }: { id: string; children: string }) {
+  return (
+    <h2 id={id} className="type-display text-2xl text-[var(--text)] md:text-3xl">
+      {children}
+    </h2>
+  );
 }
 
 export default function StatusPage() {
   const [statusData, setStatusData] = useState<StatusData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [isDown, setIsDown] = useState(false);
-  const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  const fetchStatus = async () => {
-    setIsRefreshing(true);
-    try {
-      const res = await fetch('https://api.asuma.my.id/api/status', {
-        signal: AbortSignal.timeout(8000),
+  const loadStatus = useCallback(() => {
+    return fetch('https://api.asuma.my.id/api/status', {
+      signal: AbortSignal.timeout(8000),
+      cache: 'no-store',
+    })
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`Server merespons dengan status ${res.status}`);
+        const data = (await res.json()) as StatusData;
+        setStatusData(data);
+        setLastUpdated(new Date());
+        setError(null);
+      })
+      .catch((err: unknown) => {
+        setError(err instanceof Error ? err.message : 'Kesalahan tidak diketahui');
+        setLastUpdated(new Date());
+      })
+      .finally(() => {
+        setLoading(false);
       });
-      if (!res.ok) throw new Error(`Server responded with ${res.status}`);
-      const data = await res.json();
-      setStatusData(data);
-      setLastUpdated(new Date());
-      setError(null);
-      setIsDown(false);
-    } catch (err) {
-      setIsDown(true);
-      setError(err instanceof Error ? err.message : 'Unknown error');
-      setLastUpdated(new Date());
-    } finally {
-      setLoading(false);
-      setIsRefreshing(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchStatus();
-    const interval = setInterval(fetchStatus, 60000);
-    return () => clearInterval(interval);
   }, []);
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'operational': return 'text-green-500';
-      case 'degraded': return 'text-yellow-500';
-      case 'down': return 'text-red-500';
-      case 'not_found': return 'text-yellow-500';
-      default: return 'text-[var(--muted)]';
-    }
-  };
+  const fetchStatus = useCallback(() => {
+    setIsRefreshing(true);
+    loadStatus().finally(() => setIsRefreshing(false));
+  }, [loadStatus]);
 
-  const getStatusBg = (status: string) => {
-    switch (status) {
-      case 'operational': return 'bg-green-500/10 border-green-500/20';
-      case 'degraded': return 'bg-yellow-500/10 border-yellow-500/20';
-      case 'down': return 'bg-red-500/10 border-red-500/20';
-      case 'not_found': return 'bg-yellow-500/10 border-yellow-500/20';
-      default: return 'bg-[var(--surface-hover)] border-[var(--border)]';
-    }
-  };
+  useEffect(() => {
+    loadStatus();
+    const interval = setInterval(loadStatus, 60000);
+    return () => clearInterval(interval);
+  }, [loadStatus]);
 
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case 'operational': return <CheckCircle className="w-5 h-5" />;
-      case 'degraded': return <AlertCircle className="w-5 h-5" />;
-      case 'down': return <XCircle className="w-5 h-5" />;
-      case 'not_found': return <AlertCircle className="w-5 h-5" />;
-      default: return <AlertCircle className="w-5 h-5" />;
-    }
-  };
-
-  const getStatusLabel = (status: string) => {
-    switch (status) {
-      case 'operational': return 'Beroperasi';
-      case 'degraded': return 'Terganggu';
-      case 'down': return 'Tidak Aktif';
-      case 'not_found': return 'Tidak Ditemukan';
-      default: return status;
-    }
-  };
+  const refreshButton = (
+    <Button variant="secondary" onClick={fetchStatus} disabled={isRefreshing}>
+      <RefreshCw
+        className={`h-4 w-4 ${isRefreshing ? 'motion-safe:animate-spin' : ''}`}
+        aria-hidden="true"
+      />
+      {isRefreshing ? 'Memeriksa' : 'Perbarui'}
+    </Button>
+  );
 
   if (loading) {
     return (
-      <div className="bg-[var(--bg)] min-h-screen flex flex-col">
-        <PublicHeader />
-        <main className="flex flex-1 items-center justify-center" aria-label="Memuat status layanan">
-          <div className="animate-spin rounded-full h-12 w-12 border-4 border-[var(--border)] border-t-[var(--accent-solid)]" />
-        </main>
-        <PublicFooter />
-      </div>
+      <PublicShell>
+        <MetaLine>status / layanan</MetaLine>
+        <DisplayTitle>Status layanan</DisplayTitle>
+        <p role="status" className="mt-6 text-[var(--muted)]">
+          Memeriksa kondisi layanan Asuma.
+        </p>
+        <div className="mt-12 space-y-3" aria-hidden="true">
+          <Skeleton className="h-16 w-full" />
+          <Skeleton className="h-16 w-5/6" />
+          <Skeleton className="h-16 w-4/6" />
+        </div>
+      </PublicShell>
     );
   }
 
-  if (isDown || !statusData) {
+  if (!statusData) {
     return (
-      <div className="bg-[var(--bg)] min-h-screen text-[var(--text)] flex flex-col">
-        <PublicHeader />
-        <main className="flex flex-1 flex-col items-center p-6 py-14">
-        <div className="w-full max-w-2xl mx-auto relative z-10 flex flex-col items-center text-center gap-6">
-
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border bg-red-500/10 border-red-500/20 text-red-600 dark:text-red-400 text-sm font-medium">
-            <XCircle className="w-4 h-4" />
-            Layanan Terganggu
-          </div>
-
-          <h1 className="text-4xl font-extrabold tracking-tight">Server API Tidak Terjangkau</h1>
-
-          <p className="text-[var(--muted)] max-w-md leading-relaxed">
-            Tidak dapat terhubung ke <span className="font-mono">api.asuma.my.id</span>. Server mungkin sedang tidak aktif, dalam proses restart, atau tidak dapat dijangkau.
-          </p>
-
-          {error && (
-            <p className="text-xs font-mono text-red-500 bg-red-500/10 border border-red-500/20 px-3 py-2 rounded-lg max-w-md break-all">
-              {error}
+      <PublicShell>
+        <div className="grid gap-10 md:grid-cols-12">
+          <div className="md:col-span-8">
+            <MetaLine>status / layanan</MetaLine>
+            <DisplayTitle>
+              Server API <span className="text-[var(--danger)]">tidak terjangkau</span>
+            </DisplayTitle>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-[var(--muted)]">
+              Halaman ini tidak dapat terhubung ke{' '}
+              <span className="type-meta text-[var(--text)]">api.asuma.my.id</span>. Server mungkin
+              sedang tidak aktif, dalam proses restart, atau tidak dapat dijangkau dari jaringan
+              Anda.
             </p>
-          )}
-
-          <button
-            onClick={fetchStatus}
-            disabled={isRefreshing}
-            className="inline-flex items-center gap-2 px-6 py-2.5 bg-[var(--accent-strong)] text-white font-medium rounded-xl disabled:opacity-50"
-          >
-            <RefreshCw className={`w-4 h-4${isRefreshing ? 'animate-spin' : ''}`} />
-            {isRefreshing ? 'Memeriksa...' : 'Coba Lagi'}
-          </button>
-
-          <p className="text-xs text-[var(--muted)]">
-            Percobaan terakhir: {lastUpdated.toLocaleString('id-ID')} · Pemeriksaan otomatis setiap 60 detik
-          </p>
+          </div>
+          <div className="md:col-span-4 md:pt-24">
+            <p className="type-meta text-[var(--muted)]">kondisi</p>
+            <p className="mt-2">
+              <StatusMark status="down" />
+            </p>
+            {error ? (
+              <p className="type-meta mt-6 break-all rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-[var(--danger)]">
+                {error}
+              </p>
+            ) : null}
+            <div className="mt-6">{refreshButton}</div>
+            <p className="mt-6 text-sm leading-relaxed text-[var(--muted)]">
+              {lastUpdated
+                ? `Percobaan terakhir ${lastUpdated.toLocaleString('id-ID')}. `
+                : ''}
+              Pemeriksaan otomatis berjalan setiap 60 detik.
+            </p>
+          </div>
         </div>
-        </main>
-        <PublicFooter />
-      </div>
+      </PublicShell>
     );
   }
 
   const { system, endpoints, sqlite, json_files, meta } = statusData;
+  const overallLabel =
+    meta.overall === 'operational'
+      ? 'Semua layanan beroperasi'
+      : meta.overall === 'degraded'
+        ? 'Sebagian layanan terganggu'
+        : 'Layanan terganggu';
+  const memoryPercent = Math.min(100, Math.max(0, system.memory_percent || 0));
 
   return (
-    <div className="bg-[var(--bg)] min-h-screen text-[var(--text)] transition-colors duration-300 flex flex-col">
-      <PublicHeader />
-      <main className="flex-1 p-6 py-14 relative overflow-hidden">
-      <div className="w-full max-w-4xl mx-auto relative z-10">
-
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="text-center space-y-4 mb-12"
-        >
-          <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full border text-sm font-medium${
-            meta.overall === 'operational' 
-              ? 'bg-green-500/10 border-green-500/20 text-green-600 dark:text-green-400'
-              : meta.overall === 'degraded'
-              ? 'bg-yellow-500/10 border-yellow-500/20 text-yellow-600 dark:text-yellow-400'
-              : 'bg-red-500/10 border-red-500/20 text-red-600 dark:text-red-400'
-          }`}>
-            {meta.overall === 'operational' ? <CheckCircle className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
-            {meta.overall === 'operational' ? 'Semua Layanan Beroperasi' : 
-             meta.overall === 'degraded' ? 'Sebagian Layanan Terganggu' : 'Layanan Terganggu'}
-          </div>
-          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-[var(--text)]">
-            Status Layanan
-          </h1>
-          <p className="text-[var(--muted)] max-w-2xl mx-auto text-lg leading-relaxed">
-            Kondisi layanan Asuma, diperbarui setiap 60 detik.
+    <PublicShell>
+      <div className="grid gap-10 md:grid-cols-12">
+        <div className="md:col-span-8">
+          <MetaLine>status / layanan</MetaLine>
+          <DisplayTitle>Status layanan</DisplayTitle>
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-[var(--muted)]">
+            Kondisi layanan Asuma dari pemeriksaan server, diperbarui setiap 60 detik.
           </p>
-        </motion.div>
+        </div>
+        <div className="md:col-span-4 md:pt-24">
+          <p className="type-meta text-[var(--muted)]">kondisi keseluruhan</p>
+          <p className="type-display mt-2 text-2xl leading-tight text-[var(--text)]">
+            {overallLabel}
+          </p>
+          <p className="mt-3">
+            <StatusMark status={meta.overall} />
+          </p>
+        </div>
+      </div>
 
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.2 }}
-          className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-8 px-2"
-        >
-          <div className="flex items-center gap-2 text-sm text-[var(--muted)]">
-            <Clock className="w-4 h-4" />
-            Terakhir diperbarui: {lastUpdated.toLocaleString('id-ID')}
-          </div>
-          <button
-            onClick={fetchStatus}
-            disabled={isRefreshing}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--surface-hover)] text-[var(--muted)] hover:bg-[var(--surface-hover)] transition-colors text-sm font-medium disabled:opacity-50"
-          >
-            <RefreshCw className={`w-4 h-4${isRefreshing ? 'animate-spin' : ''}`} />
-            {isRefreshing ? 'Memperbarui...' : 'Perbarui'}
-          </button>
-        </motion.div>
+      <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-y border-[var(--border)] py-5">
+        <p className="type-meta text-[var(--muted)]" role="status">
+          {lastUpdated ? `diperbarui ${lastUpdated.toLocaleString('id-ID')}` : ''}
+          {' · '}
+          {meta.stats.operational} beroperasi · {meta.stats.degraded} terganggu ·{' '}
+          {meta.stats.down} tidak aktif
+        </p>
+        {refreshButton}
+      </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15 }}
-          className="grid grid-cols-3 gap-4 mb-8"
+      {error ? (
+        <p
+          role="alert"
+          className="mt-6 rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-[var(--warning)]"
         >
-          <div className="p-4 rounded-2xl bg-green-500/10 border border-green-500/20 text-center">
-            <p className="text-2xl font-bold text-green-500">{meta.stats.operational}</p>
-            <p className="text-xs text-[var(--muted)]">Beroperasi</p>
-          </div>
-          <div className="p-4 rounded-2xl bg-yellow-500/10 border border-yellow-500/20 text-center">
-            <p className="text-2xl font-bold text-yellow-500">{meta.stats.degraded}</p>
-            <p className="text-xs text-[var(--muted)]">Terganggu</p>
-          </div>
-          <div className="p-4 rounded-2xl bg-red-500/10 border border-red-500/20 text-center">
-            <p className="text-2xl font-bold text-red-500">{meta.stats.down}</p>
-            <p className="text-xs text-[var(--muted)]">Tidak Aktif</p>
-          </div>
-        </motion.div>
+          Pembaruan terakhir gagal, data di bawah adalah hasil pemeriksaan sebelumnya. {error}
+        </p>
+      ) : null}
 
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="p-6 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm mb-4"
-        >
-          <h3 className="font-semibold mb-4 flex items-center gap-2">
-            <Server className="w-4 h-4" />
-            Sumber Daya Sistem
-          </h3>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div>
-              <p className="text-xs text-[var(--muted)]">Uptime</p>
-              <p className="font-mono text-sm">{system.uptime}</p>
-            </div>
-            <div>
-              <p className="text-xs text-[var(--muted)]">CPU</p>
-              <p className="font-mono text-sm">{system.cpu_cores} inti</p>
-            </div>
-            <div>
-              <p className="text-xs text-[var(--muted)]">Memori</p>
-              <p className="font-mono text-sm">{system.memory_used_gb}GB / {system.memory_total_gb}GB</p>
-            </div>
-            <div>
-              <p className="text-xs text-[var(--muted)]">Platform</p>
-              <p className="font-mono text-sm text-xs">{system.platform}</p>
+      <section aria-labelledby="sumber-daya" className="mt-16 grid gap-10 md:grid-cols-12">
+        <div className="md:col-span-4">
+          <SectionTitle id="sumber-daya">Sumber daya sistem</SectionTitle>
+          <p className="type-meta mt-3 break-all text-[var(--muted)]">{system.platform}</p>
+        </div>
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-8 md:col-span-8 lg:grid-cols-4">
+          <div>
+            <dt className="type-meta text-[var(--muted)]">uptime</dt>
+            <dd className="type-meta mt-1.5 text-base text-[var(--text)]">{system.uptime}</dd>
+          </div>
+          <div>
+            <dt className="type-meta text-[var(--muted)]">cpu</dt>
+            <dd className="type-meta mt-1.5 text-base text-[var(--text)]">
+              {system.cpu_cores} inti
+            </dd>
+          </div>
+          <div className="col-span-2">
+            <dt className="type-meta text-[var(--muted)]">memori</dt>
+            <dd className="type-meta mt-1.5 text-base text-[var(--text)]">
+              {system.memory_used_gb} GB / {system.memory_total_gb} GB
+            </dd>
+            <div
+              role="progressbar"
+              aria-label="Pemakaian memori"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(memoryPercent)}
+              className="mt-3 h-1.5 overflow-hidden rounded-full bg-[var(--surface-hover)]"
+            >
+              <div
+                className="h-full rounded-full bg-[var(--accent)]"
+                style={{ width: `${memoryPercent}%` }}
+              />
             </div>
           </div>
-        </motion.div>
+        </dl>
+      </section>
 
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.25 }}
-          className="p-6 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm mb-4"
-        >
-          <h3 className="font-semibold mb-4 flex items-center gap-2">
-            <Wifi className="w-4 h-4" />
-            Endpoints
-          </h3>
-          <div className="space-y-2">
-            {Object.entries(endpoints).map(([name, data]) => (
-              <div key={name} className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl${getStatusBg(data.status)}`}>
-                <span className="text-sm font-medium">{name}</span>
-                <div className="flex items-center gap-3 text-sm">
-                  {data.latency_ms && <span className="text-[var(--muted)]">{data.latency_ms}ms</span>}
-                  {data.http_code && <span className="font-mono text-[var(--muted)]">{data.http_code}</span>}
-                  <span className={`inline-flex items-center gap-1${getStatusColor(data.status)}`}>
-                    {getStatusIcon(data.status)}
-                    {getStatusLabel(data.status)}
-                  </span>
-                </div>
-                {data.note && <p className="text-xs text-[var(--muted)] col-span-full">{data.note}</p>}
-                {data.error && <p className="text-xs text-red-500 col-span-full">{data.error}</p>}
+      <section aria-labelledby="endpoint" className="mt-20">
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <SectionTitle id="endpoint">Endpoint yang diperiksa</SectionTitle>
+          <p className="type-meta text-[var(--muted)]">{meta.stats.total} pemeriksaan</p>
+        </div>
+        <div className="mt-8">
+          {Object.entries(endpoints).map(([name, data]) => (
+            <div
+              key={name}
+              className="grid gap-2 border-t border-[var(--border)] py-5 sm:grid-cols-12 sm:items-baseline sm:gap-6"
+            >
+              <p className="font-medium text-[var(--text)] sm:col-span-5">{name}</p>
+              <p className="type-meta text-[var(--muted)] sm:col-span-3">
+                {data.latency_ms != null ? `${data.latency_ms} ms` : ''}
+                {data.latency_ms != null && data.http_code != null ? ' · ' : ''}
+                {data.http_code != null ? `HTTP ${data.http_code}` : ''}
+              </p>
+              <p className="sm:col-span-4 sm:text-right">
+                <StatusMark status={data.status} />
+              </p>
+              {data.note ? (
+                <p className="text-sm leading-relaxed text-[var(--muted)] sm:col-span-12">
+                  {data.note}
+                </p>
+              ) : null}
+              {data.error ? (
+                <p className="type-meta break-all text-[var(--danger)] sm:col-span-12">
+                  {data.error}
+                </p>
+              ) : null}
+            </div>
+          ))}
+          <div className="border-t border-[var(--border)]" />
+        </div>
+      </section>
+
+      <div className="mt-20 grid gap-14 md:grid-cols-2 md:gap-10">
+        <section aria-labelledby="sqlite">
+          <SectionTitle id="sqlite">Basis data SQLite</SectionTitle>
+          <div className="mt-8">
+            {Object.entries(sqlite).map(([name, data]) => (
+              <div
+                key={name}
+                className="grid gap-1 border-t border-[var(--border)] py-4 sm:grid-cols-12 sm:items-baseline sm:gap-4"
+              >
+                <p className="type-meta break-all text-[var(--text)] sm:col-span-5">{name}</p>
+                <p className="type-meta text-[var(--muted)] sm:col-span-3">{data.size}</p>
+                <p className="sm:col-span-4 sm:text-right">
+                  <StatusMark status={data.status} />
+                </p>
+                {data.error ? (
+                  <p className="type-meta break-all text-[var(--danger)] sm:col-span-12">
+                    {data.error}
+                  </p>
+                ) : null}
               </div>
             ))}
+            <div className="border-t border-[var(--border)]" />
           </div>
-        </motion.div>
+        </section>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-            className="p-6 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm"
-          >
-            <h3 className="font-semibold mb-4 flex items-center gap-2">
-              <Database className="w-4 h-4" />
-              SQLite
-            </h3>
-            <div className="space-y-2">
-              {Object.entries(sqlite).map(([name, data]) => (
-                <div key={name} className="flex items-center justify-between text-sm">
-                  <span>{name}</span>
-                  <div className="flex items-center gap-3">
-                    <span className="text-[var(--muted)]">{data.size}</span>
-                    <span className={`inline-flex items-center gap-1${getStatusColor(data.status)}`}>
-                      {getStatusIcon(data.status)}
-                      {getStatusLabel(data.status)}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.35 }}
-            className="p-6 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm"
-          >
-            <h3 className="font-semibold mb-4 flex items-center gap-2">
-              <HardDrive className="w-4 h-4" />
-              Berkas Konfigurasi
-            </h3>
-            <div className="space-y-2">
-              {Object.entries(json_files).map(([name, data]) => (
-                <div key={name} className="flex items-center justify-between text-sm">
-                  <span>{name}</span>
-                  <div className="flex items-center gap-3">
-                    <span className="text-[var(--muted)]">{data.size}</span>
-                    <span className={`inline-flex items-center gap-1${getStatusColor(data.status)}`}>
-                      {getStatusIcon(data.status)}
-                      {getStatusLabel(data.status)}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </motion.div>
-        </div>
-
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.4 }}
-          className="mt-8 p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm text-center"
-        >
-          <p className="text-xs text-[var(--muted)]">
-            {meta.bot_name} · {meta.server_name} · Uptime server: {Math.floor(statusData.server_uptime / 3600)}h {(Math.floor(statusData.server_uptime / 60) % 60)}m
-          </p>
-          <p className="text-xs text-[var(--muted)] mt-1">
-            Pembaruan otomatis setiap 60 detik · {new Date(statusData.checked_at).toLocaleString('id-ID')}
-          </p>
-        </motion.div>
+        <section aria-labelledby="berkas">
+          <SectionTitle id="berkas">Berkas konfigurasi</SectionTitle>
+          <div className="mt-8">
+            {Object.entries(json_files).map(([name, data]) => (
+              <div
+                key={name}
+                className="grid gap-1 border-t border-[var(--border)] py-4 sm:grid-cols-12 sm:items-baseline sm:gap-4"
+              >
+                <p className="type-meta break-all text-[var(--text)] sm:col-span-5">{name}</p>
+                <p className="type-meta text-[var(--muted)] sm:col-span-3">{data.size}</p>
+                <p className="sm:col-span-4 sm:text-right">
+                  <StatusMark status={data.status} />
+                </p>
+              </div>
+            ))}
+            <div className="border-t border-[var(--border)]" />
+          </div>
+        </section>
       </div>
-      </main>
-      <PublicFooter />
-    </div>
+
+      <p className="type-meta mt-20 border-t border-[var(--border)] pt-6 leading-relaxed text-[var(--muted)]">
+        {meta.bot_name} · {meta.server_name} · uptime server{' '}
+        {Math.floor(statusData.server_uptime / 3600)}j{' '}
+        {Math.floor(statusData.server_uptime / 60) % 60}m · pemeriksaan server{' '}
+        {new Date(statusData.checked_at).toLocaleString('id-ID')}
+      </p>
+    </PublicShell>
   );
 }

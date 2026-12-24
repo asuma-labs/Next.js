@@ -16,14 +16,12 @@ import {
   Globe,
   Clock,
 } from 'lucide-react';
-import { Badge } from '@/components/ui';
+import { Badge, Button, EmptyState, Input, PageHeader, Panel } from '@/components/ui';
 
 const display = 'font-[family-name:var(--font-archivo)]';
 const mono = 'font-[family-name:var(--font-jetbrains)]';
 const focusRing =
   'focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)]';
-const card =
-  'rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:p-5';
 
 interface DownloadHistoryItem {
   id: string;
@@ -143,16 +141,16 @@ export default function DownloaderPage() {
         animate={{ opacity: 1, y: 0 }}
         className="border-b border-[var(--border)] pb-6"
       >
-        <h1 className={`${display} flex items-center gap-2.5 text-2xl font-bold tracking-tight text-[var(--text)] md:text-3xl`}>
-          <Download className="h-6 w-6 shrink-0 text-[var(--accent-text)]" />
-          Pengunduh
-          <Badge tone="warning">Simulasi</Badge>
-        </h1>
-        <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--muted)]">
-          Tempel tautan dari YouTube, TikTok, Instagram, atau Facebook, lalu pilih
-          formatnya. Alur di halaman ini masih simulasi, sehingga berkas belum
-          benar-benar diunduh.
-        </p>
+        <PageHeader
+          title={
+            <>
+              <Download className="h-6 w-6 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
+              Pengunduh
+              <Badge tone="warning">Simulasi</Badge>
+            </>
+          }
+          description="Tempel tautan dari YouTube, TikTok, Instagram, atau Facebook, lalu pilih formatnya. Alur di halaman ini masih simulasi, sehingga berkas belum benar-benar diunduh."
+        />
       </motion.div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -162,7 +160,7 @@ export default function DownloaderPage() {
           transition={{ delay: 0.1 }}
           className="space-y-6 lg:col-span-2"
         >
-          <div className={card}>
+          <Panel className="p-4 sm:p-5">
             <h2 className={`${display} flex items-center gap-2 text-lg font-bold text-[var(--text)]`}>
               <Link2 className="h-5 w-5 text-[var(--accent-text)]" />
               Unduh dari tautan
@@ -186,14 +184,14 @@ export default function DownloaderPage() {
                       Tautan media
                     </label>
                     <div className="relative">
-                      <input
+                      <Input
                         id="downloader-url"
                         type="url"
                         required
                         placeholder="Tempel tautan, misalnya https://www.youtube.com/watch?v=..."
                         value={inputUrl}
                         onChange={handleUrlChange}
-                        className="h-12 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] pl-12 pr-4 text-sm text-[var(--text)] outline-none transition-colors placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]"
+                        className="h-12 pl-12 pr-4"
                       />
                       <div className="absolute left-4 top-1/2 -translate-y-1/2" aria-hidden="true">
                         {getPlatformIcon(detectedEngine)}
@@ -248,12 +246,9 @@ export default function DownloaderPage() {
                     </div>
                   </div>
 
-                  <button
-                    type="submit"
-                    className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent-strong)] font-semibold text-white transition-colors hover:bg-[var(--accent-strong-hover)] ${focusRing}`}
-                  >
+                  <Button type="submit" size="lg" className="w-full">
                     Mulai unduh (simulasi)
-                  </button>
+                  </Button>
                 </motion.form>
               ) : (
                 <motion.div
@@ -336,20 +331,16 @@ export default function DownloaderPage() {
                         Belum ada berkas yang tersimpan atau diunduh.
                       </p>
                       <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-                        <button
-                          type="button"
-                          onClick={resetForm}
-                          className={`min-h-11 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-6 text-sm font-semibold text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)] ${focusRing}`}
-                        >
+                        <Button variant="secondary" onClick={resetForm} className="px-6">
                           Unduh yang lain
-                        </button>
+                        </Button>
                       </div>
                     </motion.div>
                   )}
                 </motion.div>
               )}
             </AnimatePresence>
-          </div>
+          </Panel>
         </motion.div>
 
         <motion.div
@@ -358,19 +349,18 @@ export default function DownloaderPage() {
           transition={{ delay: 0.2 }}
           className="space-y-6"
         >
-          <div className={`${card} flex h-full flex-col space-y-6`}>
+          <Panel className="flex h-full flex-col space-y-6 p-4 sm:p-5">
             <h2 className={`${display} flex items-center gap-2 text-lg font-bold text-[var(--text)]`}>
               <Clock className="h-5 w-5 text-[var(--accent-text)]" />
               Riwayat unduhan
             </h2>
 
             {history.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-[var(--border)] bg-[var(--bg)] p-6 text-center">
-                <p className="text-sm font-semibold text-[var(--text)]">Belum ada riwayat</p>
-                <p className="mt-1 text-xs leading-relaxed text-[var(--muted)]">
-                  Simulasi yang selesai di sesi ini akan muncul di sini.
-                </p>
-              </div>
+              <EmptyState
+                title="Belum ada riwayat"
+                description="Simulasi yang selesai di sesi ini akan muncul di sini."
+                className="bg-[var(--bg)] px-5 py-6"
+              />
             ) : (
               <div className="max-h-[350px] space-y-3 overflow-y-auto pr-1">
                 {history.map((item) => (
@@ -405,7 +395,7 @@ export default function DownloaderPage() {
                 server. Belum ada berkas yang disimpan atau diunduh melalui halaman ini.
               </p>
             </div>
-          </div>
+          </Panel>
         </motion.div>
       </div>
     </div>
