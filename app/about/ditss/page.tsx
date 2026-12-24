@@ -37,11 +37,11 @@ export default function AboutDitssPage() {
           className="space-y-8"
         >
           <motion.div variants={itemVariants} className="flex items-center gap-4 mb-4">
-            <div className="bg-[var(--surface)] w-16 h-16 text-[var(--accent-text)] rounded-2xl flex items-center justify-center border border-[#2563EB] shadow-xs">
+            <div className="bg-[var(--surface)] w-16 h-16 text-[var(--accent-text)] rounded-2xl flex items-center justify-center border border-[var(--accent)] shadow-xs">
               <User className="w-8 h-8" />
             </div>
             <div>
-              <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight bg-clip-text text-transparent">Founder: Ditss</h1>
+              <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-[var(--text)]">Founder: Ditss</h1>
               <p className="text-[var(--muted)] text-lg font-medium">Founder Asuma</p>
             </div>
           </motion.div>
@@ -62,7 +62,7 @@ export default function AboutDitssPage() {
                 Sebagai founder, Ditss memimpin pengembangan <strong>Asuma</strong>, platform bot WhatsApp dan web untuk moderasi grup, downloader media, game, chat antar pengguna, dashboard, dan simulator trading.
               </p>
 
-              <blockquote className="border-l-4 border-[#2563EB] pl-4 py-2 italic text-[var(--muted)]">
+              <blockquote className="border-l-4 border-[var(--accent)] pl-4 py-2 italic text-[var(--muted)]">
                 &quot;Teknologi yang baik bekerja dengan sederhana dan memberi manfaat yang jelas bagi penggunanya.&quot;
               </blockquote>
             </div>

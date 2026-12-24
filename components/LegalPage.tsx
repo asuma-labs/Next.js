@@ -10,7 +10,6 @@ const focus =
 
 export type LegalSection = { heading: string; body: ReactNode };
 
-/** Kerangka halaman legal: nav pill, judul dua warna, kartu isi bernomor. */
 export function LegalPage({
   title,
   accent,

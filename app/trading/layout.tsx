@@ -1,4 +1,3 @@
-// app/trading/layout.tsx
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import { GlassNav } from "@/components/GlassNav";
@@ -17,9 +16,6 @@ export default function TradingLayout({
 }) {
     return (
         <>
-            {/* Ruang bawah di mobile supaya konten terakhir tidak
-                tertutup GlassNav; GlassNav sendiri hanya tampil
-                bila sudah login. */}
             <div className="pb-28 md:pb-0">{children}</div>
             <GlassNav />
         </>

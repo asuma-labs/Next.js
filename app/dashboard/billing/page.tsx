@@ -14,10 +14,8 @@ import { useMe } from '@/lib/use-me';
 const display = 'font-[family-name:var(--font-archivo)]';
 const mono = 'font-[family-name:var(--font-jetbrains)]';
 const focusRing =
-  'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)]';
+  'focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)]';
 
-// Nomor WhatsApp bisnis admin. Belum ada payment gateway, jadi pembelian
-// diarahkan ke chat ini dan pembayaran dikonfirmasi manual.
 const ADMIN_WHATSAPP = '447920601019';
 
 interface Plan {
@@ -146,7 +144,7 @@ export default function UpgradePage() {
                 href={buyLink(plan, username)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`mt-3 flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#2563EB] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8] ${focusRing}`}
+                className={`mt-3 flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[var(--accent-strong)] px-4 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-strong-hover)] ${focusRing}`}
               >
                 <MessageCircle className="h-4 w-4" />
                 Beli sekarang

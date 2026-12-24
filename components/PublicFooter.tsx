@@ -4,11 +4,6 @@ import { PublicLogo } from '@/components/PublicHeader';
 const mono = 'font-[family-name:var(--font-jetbrains)]';
 const linkClass = 'block transition-colors hover:text-[var(--text)]';
 
-/*
-  Footer publik bersama. Varian full untuk landing dan halaman publik,
-  varian mini untuk halaman legal. Isi tautan sama seperti footer
-  landing sebelumnya, label Login dan Register dipertahankan.
-*/
 export function PublicFooter({ variant = 'full' }: { variant?: 'full' | 'mini' }) {
   if (variant === 'mini') {
     return (

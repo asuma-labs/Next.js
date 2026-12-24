@@ -279,7 +279,7 @@ function SecurityCenter({ name }: { name?: string }) {
                     <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-[var(--text)]">
                       {session.device || 'Perangkat tidak dikenal'}
                       {session.current && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#2563EB] px-2 py-0.5 text-[11px] font-semibold text-white">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-strong)] px-2 py-0.5 text-[11px] font-semibold text-white">
                           <ShieldCheck className="h-3 w-3" aria-hidden="true" />
                           Sesi ini
                         </span>

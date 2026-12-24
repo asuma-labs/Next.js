@@ -20,7 +20,7 @@ export default function OfflinePage() {
         <button
           type="button"
           onClick={() => router.refresh()}
-          className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-[#2563EB] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)]"
+          className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-[var(--accent-strong)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-strong-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)]"
         >
           Coba lagi
         </button>

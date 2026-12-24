@@ -31,11 +31,6 @@ export interface MeData {
 const MAX_ATTEMPTS = 3;
 const RETRY_DELAYS_MS = [1000, 2000];
 
-/**
- * Ambil data akun dari /api/dashboard/me dengan perilaku sesi yang sama
- * seperti /dashboard: tanpa token/401 ke /login, error transien di-retry
- * 3x lalu state error (token tidak dibuang).
- */
 export function useMe() {
   const router = useRouter();
   const [data, setData] = useState<MeData | null>(null);

@@ -16,11 +16,12 @@ import {
   Globe,
   Clock,
 } from 'lucide-react';
+import { Badge } from '@/components/ui';
 
 const display = 'font-[family-name:var(--font-archivo)]';
 const mono = 'font-[family-name:var(--font-jetbrains)]';
 const focusRing =
-  'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)]';
+  'focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)]';
 const card =
   'rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:p-5';
 
@@ -41,7 +42,6 @@ export default function DownloaderPage() {
   const [detectedEngine, setDetectedEngine] = useState<'general' | 'youtube' | 'tiktok' | 'instagram' | 'facebook'>('general');
   const [activeMediaTitle, setActiveMediaTitle] = useState('');
 
-  // Riwayat hanya dari simulasi di sesi ini, tanpa data contoh.
   const [history, setHistory] = useState<DownloadHistoryItem[]>([]);
 
   const handleUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -132,7 +132,7 @@ export default function DownloaderPage() {
   const formatButton = (format: 'mp4' | 'mp3') =>
     `flex flex-col gap-2 rounded-xl border p-4 text-left transition-colors ${focusRing} ${
       selectedFormat === format
-        ? 'border-transparent bg-[#2563EB] text-white hover:bg-[#1D4ED8]'
+        ? 'border-transparent bg-[var(--accent-strong)] text-white hover:bg-[var(--accent-strong-hover)]'
         : 'border-[var(--border)] bg-[var(--bg)] text-[var(--text)] hover:bg-[var(--surface-hover)]'
     }`;
 
@@ -146,6 +146,7 @@ export default function DownloaderPage() {
         <h1 className={`${display} flex items-center gap-2.5 text-2xl font-bold tracking-tight text-[var(--text)] md:text-3xl`}>
           <Download className="h-6 w-6 shrink-0 text-[var(--accent-text)]" />
           Pengunduh
+          <Badge tone="warning">Simulasi</Badge>
         </h1>
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--muted)]">
           Tempel tautan dari YouTube, TikTok, Instagram, atau Facebook, lalu pilih
@@ -192,7 +193,7 @@ export default function DownloaderPage() {
                         placeholder="Tempel tautan, misalnya https://www.youtube.com/watch?v=..."
                         value={inputUrl}
                         onChange={handleUrlChange}
-                        className="h-12 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] pl-12 pr-4 text-sm text-[var(--text)] outline-none transition-colors placeholder:text-[var(--muted)] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]"
+                        className="h-12 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] pl-12 pr-4 text-sm text-[var(--text)] outline-none transition-colors placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]"
                       />
                       <div className="absolute left-4 top-1/2 -translate-y-1/2" aria-hidden="true">
                         {getPlatformIcon(detectedEngine)}
@@ -206,7 +207,7 @@ export default function DownloaderPage() {
                       animate={{ opacity: 1 }}
                       className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-xs font-semibold text-[var(--muted)]"
                     >
-                      <span className="h-2 w-2 rounded-full bg-[#2563EB]" />
+                      <span className="h-2 w-2 rounded-full bg-[var(--accent-strong)]" />
                       Platform terdeteksi:{' '}
                       <span className="font-bold capitalize text-[var(--text)]">{detectedEngine}</span>
                     </motion.p>
@@ -249,7 +250,7 @@ export default function DownloaderPage() {
 
                   <button
                     type="submit"
-                    className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#2563EB] font-semibold text-white transition-colors hover:bg-[#1D4ED8] ${focusRing}`}
+                    className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent-strong)] font-semibold text-white transition-colors hover:bg-[var(--accent-strong-hover)] ${focusRing}`}
                   >
                     Mulai unduh (simulasi)
                   </button>
@@ -291,7 +292,7 @@ export default function DownloaderPage() {
                         aria-label="Kemajuan unduhan (simulasi)"
                       >
                         <motion.div
-                          className="h-full rounded-full bg-[#2563EB]"
+                          className="h-full rounded-full bg-[var(--accent-strong)]"
                           initial={{ width: '0%' }}
                           animate={{ width: `${progressVal}%` }}
                           transition={{ duration: 0.1 }}

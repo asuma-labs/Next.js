@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
 import { SITE_URL } from '@/lib/seo';
 
-// Metadata profil publik dari data publik saja (nama, bio, foto).
-// Gagal ambil data: fallback aman, halaman tetap jalan.
 export async function generateMetadata({
   params,
 }: {

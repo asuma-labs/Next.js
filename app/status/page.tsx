@@ -173,7 +173,7 @@ export default function StatusPage() {
           <button
             onClick={fetchStatus}
             disabled={isRefreshing}
-            className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#2563EB] text-white font-medium rounded-xl disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-6 py-2.5 bg-[var(--accent-strong)] text-white font-medium rounded-xl disabled:opacity-50"
           >
             <RefreshCw className={`w-4 h-4${isRefreshing ? 'animate-spin' : ''}`} />
             {isRefreshing ? 'Memeriksa...' : 'Coba Lagi'}
@@ -214,7 +214,7 @@ export default function StatusPage() {
             {meta.overall === 'operational' ? 'Semua Layanan Beroperasi' : 
              meta.overall === 'degraded' ? 'Sebagian Layanan Terganggu' : 'Layanan Terganggu'}
           </div>
-          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight bg-clip-text text-transparent">
+          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-[var(--text)]">
             Status Layanan
           </h1>
           <p className="text-[var(--muted)] max-w-2xl mx-auto text-lg leading-relaxed">

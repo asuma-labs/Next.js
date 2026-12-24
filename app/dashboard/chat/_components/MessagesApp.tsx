@@ -179,7 +179,6 @@ export default function MessagesApp() {
   const [notice, setNotice] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
 
-  // Room Chat (global)
   const [roomMessages, setRoomMessages] = useState<RoomMessage[]>([]);
   const [roomLast, setRoomLast] = useState<RoomMessage | null>(null);
   const [roomLoading, setRoomLoading] = useState(true);
@@ -193,7 +192,6 @@ export default function MessagesApp() {
   const [confirmRoomReportId, setConfirmRoomReportId] = useState<number | null>(null);
   const [reportedRoomIds, setReportedRoomIds] = useState<Set<number>>(new Set());
 
-  // DM
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [totalUnread, setTotalUnread] = useState(0);
   const [listLoading, setListLoading] = useState(true);
@@ -232,7 +230,6 @@ export default function MessagesApp() {
   const viewFlushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastTypingSentRef = useRef<Record<string, number>>({});
 
-  // Menu titik tiga: Escape menutup, sama seperti tombolnya.
   useEffect(() => {
     if (!menuOpen && !threadMenuOpen) return;
     const onKey = (event: KeyboardEvent) => {
@@ -254,7 +251,7 @@ export default function MessagesApp() {
     if (roomSlowMs <= 0 && dmSlowMs <= 0) return;
     const timer = setInterval(() => setNow(Date.now()), 250);
     return () => clearInterval(timer);
-  }, [roomSlowMs > 0, dmSlowMs > 0]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [roomSlowMs > 0, dmSlowMs > 0]);
 
   useEffect(() => {
     window.dispatchEvent(new CustomEvent('asuma:dm-unread', { detail: totalUnread }));
@@ -281,7 +278,6 @@ export default function MessagesApp() {
     nearBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120;
   };
 
-  // Indikator mengetik hilang sendiri 3 detik setelah event terakhir.
   useEffect(() => {
     if (!Object.keys(roomTyping).length && !Object.keys(dmTyping).length) return;
     const timer = setInterval(() => {
@@ -317,7 +313,6 @@ export default function MessagesApp() {
     [flushViews]
   );
 
-  // Laporkan pesan Room Chat yang benar-benar masuk layar (batch + dedupe).
   useEffect(() => {
     if (selection.kind !== 'room') return;
     const root = scrollRef.current;
@@ -355,8 +350,6 @@ export default function MessagesApp() {
     },
     [router]
   );
-
-  /* ------------------------------ muat data ------------------------------ */
 
   const loadConversations = useCallback(async (): Promise<Conversation[]> => {
     const res = await apiFetch('/api/dm/conversations');
@@ -498,8 +491,6 @@ export default function MessagesApp() {
     };
   }, [loadRoom, loadConversations, openConversation, openNewThread, router]);
 
-  /* ------------------------------ WebSocket ------------------------------ */
-
   useEffect(() => {
     const token = getToken();
     if (!token) return;
@@ -522,7 +513,7 @@ export default function MessagesApp() {
       const old = wsRef.current;
       if (old && (old.readyState === WebSocket.CONNECTING || old.readyState === WebSocket.OPEN)) {
         old.onopen = old.onmessage = old.onclose = old.onerror = null;
-        try { old.close(); } catch { /* abaikan */ }
+        try { old.close(); } catch { }
       }
       let ws: WebSocket;
       try {
@@ -546,7 +537,7 @@ export default function MessagesApp() {
       handshakeTimer = setTimeout(() => {
         if (!opened) {
           ws.onopen = ws.onmessage = ws.onclose = ws.onerror = null;
-          try { ws.close(); } catch { /* abaikan */ }
+          try { ws.close(); } catch { }
           handleFailure();
         }
       }, 6000);
@@ -661,7 +652,6 @@ export default function MessagesApp() {
             lastDmSentRef.current = null;
           }
         }
-        // init/event trading bukan urusan halaman ini.
       };
 
       ws.onclose = handleFailure;
@@ -678,13 +668,11 @@ export default function MessagesApp() {
       const ws = wsRef.current;
       if (ws) {
         ws.onopen = ws.onmessage = ws.onclose = ws.onerror = null;
-        try { ws.close(); } catch { /* abaikan */ }
+        try { ws.close(); } catch { }
         wsRef.current = null;
       }
     };
   }, [loadConversations, flushViews]);
-
-  /* ------------------------------ aksi Room ------------------------------ */
 
   const loadRoomOlder = async () => {
     const oldest = roomMessages[0];
@@ -776,8 +764,6 @@ export default function MessagesApp() {
       fail(error, 'Gagal melaporkan pesan.');
     }
   };
-
-  /* ------------------------------ aksi DM ------------------------------ */
 
   const loadDmOlder = async () => {
     if (selection.kind !== 'conv' || dmOlder) return;
@@ -940,7 +926,6 @@ export default function MessagesApp() {
     setMenuOpen(false);
     const unreadConvs = conversations.filter((c) => c.unread > 0);
     if (!unreadConvs.length) return;
-    // Membuka thread menandai terbaca di server; pakai jalur yang sama.
     await Promise.all(
       unreadConvs.map((c) =>
         apiFetch(`/api/dm/conversations/${c.id}/messages?limit=1`).catch(() => null)
@@ -978,8 +963,6 @@ export default function MessagesApp() {
       (c.lastMessage?.body || '').toLowerCase().includes(q)
   );
 
-  /* ------------------------------ render ------------------------------ */
-
   const roomTypingNames = Object.values(roomTyping).map((v) => v.displayName);
   const roomTypingLabel = roomTypingNames.length
     ? roomTypingNames.length === 1
@@ -997,7 +980,6 @@ export default function MessagesApp() {
 
   return (
     <div className="flex h-full w-full overflow-hidden bg-[var(--bg)]">
-      {/* ---------- daftar obrolan ---------- */}
       <section
         aria-label="Daftar obrolan"
         className={`relative w-full flex-col border-[var(--border)] md:flex md:w-[340px] md:shrink-0 md:border-r ${
@@ -1263,7 +1245,6 @@ export default function MessagesApp() {
         </button>
       </section>
 
-      {/* ---------- thread ---------- */}
       <section
         aria-label={isRoom ? 'Room Chat' : 'Isi percakapan'}
         className={`min-w-0 flex-1 flex-col md:flex ${mobileThread ? 'flex' : 'hidden'}`}
@@ -1624,7 +1605,6 @@ export default function MessagesApp() {
           )}
         </div>
 
-        {/* input */}
         <div className="border-t border-[var(--border)] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 md:px-4">
           {notice && (
             <p role="alert" className="mb-2 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-300">

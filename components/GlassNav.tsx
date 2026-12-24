@@ -1,13 +1,5 @@
 'use client';
 
-/*
- * Diadaptasi dari kode GlassNav yang diberikan user: geometri garis
- * bercahaya di dasar pill yang naik melengkung mengelilingi ikon
- * aktif, spring physics dengan stretch mengikuti kecepatan, drag
- * mengikuti jari, lens kaca saat ditekan, dan bar membesar saat
- * press. Item, warna, dan navigasinya disesuaikan ke Asuma.
- */
-
 import {
   useCallback,
   useEffect,
@@ -19,7 +11,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   ArrowUpRight,
   ChartCandlestick,
-  Home,
+  LayoutDashboard,
   MessageCircle,
   User,
   type LucideIcon,
@@ -31,13 +23,11 @@ export type GlassNavItem = {
   label: string;
   icon: LucideIcon;
   badgeKey?: 'dm-unread';
-  /** Cocok persis saja, untuk /dashboard yang jadi awalan route lain. */
   exact?: boolean;
 };
 
-/** Item utama area login. Semua route nyata, tidak ada route palsu. */
 export const glassNavItems: GlassNavItem[] = [
-  { href: '/dashboard', label: 'Beranda', icon: Home, exact: true },
+  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, exact: true },
   { href: '/dashboard/chat', label: 'Chat', icon: MessageCircle, badgeKey: 'dm-unread' },
   { href: '/trading', label: 'Trading', icon: ChartCandlestick },
   { href: '/dashboard/billing', label: 'Upgrade', icon: ArrowUpRight },
@@ -62,8 +52,8 @@ const css = `
 .gn[data-press] .gn-bar{transform:scale(1.035);cursor:grabbing}
 .gn-glass{position:absolute;inset:0;border-radius:40px;overflow:hidden;background:color-mix(in srgb,var(--surface) 55%,transparent);border:1px solid color-mix(in srgb,var(--text) 22%,transparent);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);box-shadow:0 16px 40px rgba(0,0,0,.35),inset 0 1px 1px color-mix(in srgb,var(--text) 25%,transparent)}
 .gn-glass svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.gn-line{fill:none;stroke:var(--accent-text);stroke-width:2.5;filter:drop-shadow(0 0 4px #2563eb) drop-shadow(0 0 9px #2563eb)}
-.gn-lens{position:absolute;left:0;top:-8px;height:96px;border-radius:48px;pointer-events:none;opacity:0;scale:.6;transition:opacity .2s,scale .35s cubic-bezier(.3,1.7,.5,1);background:radial-gradient(120% 80% at 50% 0%,color-mix(in srgb,var(--text) 28%,transparent),color-mix(in srgb,var(--text) 4%,transparent) 55%,color-mix(in srgb,var(--text) 14%,transparent));border:1px solid color-mix(in srgb,var(--text) 45%,transparent);backdrop-filter:blur(2px) brightness(1.18) saturate(1.8);-webkit-backdrop-filter:blur(2px) brightness(1.18) saturate(1.8);box-shadow:inset 0 2px 6px color-mix(in srgb,var(--text) 45%,transparent),inset 0 -6px 14px rgba(37,99,235,.3),inset 6px 0 10px rgba(255,160,140,.12),inset -6px 0 10px rgba(140,180,255,.16),0 10px 24px rgba(0,0,0,.3)}
+.gn-line{fill:none;stroke:var(--accent-text);stroke-width:2.5;filter:drop-shadow(0 0 4px var(--accent)) drop-shadow(0 0 9px var(--accent))}
+.gn-lens{position:absolute;left:0;top:-8px;height:96px;border-radius:48px;pointer-events:none;opacity:0;scale:.6;transition:opacity .2s,scale .35s cubic-bezier(.3,1.7,.5,1);background:radial-gradient(120% 80% at 50% 0%,color-mix(in srgb,var(--text) 28%,transparent),color-mix(in srgb,var(--text) 4%,transparent) 55%,color-mix(in srgb,var(--text) 14%,transparent));border:1px solid color-mix(in srgb,var(--text) 45%,transparent);backdrop-filter:blur(2px) brightness(1.18) saturate(1.8);-webkit-backdrop-filter:blur(2px) brightness(1.18) saturate(1.8);box-shadow:inset 0 2px 6px color-mix(in srgb,var(--text) 45%,transparent),inset 0 -6px 14px rgba(57,120,234,.3),inset 6px 0 10px rgba(255,160,140,.12),inset -6px 0 10px rgba(140,180,255,.16),0 10px 24px rgba(0,0,0,.3)}
 .gn[data-press] .gn-lens{opacity:1;scale:1}
 .gn-list{position:relative;display:grid;height:100%;padding:0 ${PAD}px;list-style:none}
 .gn-list li{min-width:0}
@@ -73,7 +63,7 @@ const css = `
 .gn-tab[data-on] svg{transform:translateY(-3px)}
 .gn[data-press] .gn-tab[data-on] svg{transform:translateY(-4px) scale(1.3)}
 .gn-tab:focus-visible{outline:2px solid var(--accent-text);outline-offset:-10px;border-radius:24px}
-.gn-badge{position:absolute;top:14px;left:calc(50% + 6px);display:inline-flex;align-items:center;justify-content:center;min-width:20px;min-height:20px;padding:0 5px;border-radius:999px;background:#2563eb;color:#fff;font-size:11px;font-weight:700;line-height:1}
+.gn-badge{position:absolute;top:14px;left:calc(50% + 6px);display:inline-flex;align-items:center;justify-content:center;min-width:20px;min-height:20px;padding:0 5px;border-radius:999px;background:var(--accent-strong);color:#fff;font-size:11px;font-weight:700;line-height:1}
 @media (prefers-reduced-motion:reduce){.gn *{transition:none!important}}
 `;
 
@@ -109,8 +99,6 @@ export function GlassNav({
     const W = bar.current?.clientWidth ?? 0;
     const b = 75;
     const t = 7;
-    // Halaman di luar lima item (mis. /developer) dan tidak sedang
-    // ditekan: garis rata di dasar, tidak ada lengkungan palsu.
     if (current.current < 0 && !motion.current.down) {
       line.current?.setAttribute('d', `M0 ${b}L${W} ${b}`);
       area.current?.setAttribute('d', '');
@@ -187,7 +175,6 @@ export function GlassNav({
     };
   }, []);
 
-  // Badge unread Chat: pola yang sama dengan sidebar, tanpa polling.
   const hasDmBadge = items.some((item) => item.badgeKey === 'dm-unread');
   useEffect(() => {
     if (!hasDmBadge || !getToken()) return;
@@ -199,7 +186,6 @@ export function GlassNav({
         }
       })
       .catch(() => {
-        /* badge opsional, abaikan gagal */
       });
     const onUnread = (event: Event) => {
       const detail = (event as CustomEvent<number>).detail;

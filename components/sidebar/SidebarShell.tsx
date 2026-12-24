@@ -16,12 +16,6 @@ const CONFIGS: Record<string, SidebarConfig> = {
   developer: developerNav,
 };
 
-/**
- * Kerangka layout bersama untuk area bersidebar kontekstual.
- * Konfigurasi dipilih di sisi client (ikon Lucide adalah komponen,
- * tidak bisa diteruskan dari server layout), jadi layout cukup
- * menyebut variannya dan sidebar berubah mengikuti route group.
- */
 export function SidebarShell({
   variant,
   logoutMode = 'always',
@@ -32,8 +26,6 @@ export function SidebarShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname() ?? '';
-  // Chat adalah aplikasi pesan layar penuh: lewati padding + max-width
-  // dashboard yang membuatnya terasa seperti kartu ngambang.
   const isChat =
     variant === 'dashboard' &&
     (pathname === '/dashboard/chat' ||

@@ -18,7 +18,6 @@ export default function PublicProfileView({ userData }: { userData: any }) {
   const displayName =
     String(profile.displayName ?? "").trim() || String(profile.name ?? "");
   const initial = (displayName.trim().charAt(0) || "A").toUpperCase();
-  // Umur/gender hanya ditampilkan bila API mengirimnya (artinya publik).
   const age =
     typeof profile.age === "number" && profile.age > 0 ? profile.age : null;
   const gender =
@@ -41,14 +40,13 @@ export default function PublicProfileView({ userData }: { userData: any }) {
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      {/* Header profil */}
       <section
         aria-label={`Profil ${displayName}`}
         className={`${panel} p-4 sm:p-5`}
       >
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
           <div
-            className={`${display} flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#2563EB] text-2xl text-white sm:h-20 sm:w-20 sm:text-3xl`}
+            className={`${display} flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[var(--accent-strong)] text-2xl text-white sm:h-20 sm:w-20 sm:text-3xl`}
             aria-hidden="true"
           >
             {initial}
@@ -107,7 +105,7 @@ export default function PublicProfileView({ userData }: { userData: any }) {
         {profile.name && (
           <Link
             href={`/dashboard/chat?to=${encodeURIComponent(profile.name)}`}
-            className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#2563EB] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)] sm:w-auto"
+            className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--accent-strong)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-strong-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)] sm:w-auto"
           >
             <MessageCircle size={16} aria-hidden="true" />
             Kirim pesan
@@ -115,7 +113,6 @@ export default function PublicProfileView({ userData }: { userData: any }) {
         )}
       </section>
 
-      {/* Statistik permainan */}
       <section aria-labelledby="statistik-permainan" className={`${panel} p-4 sm:p-5`}>
         <h2 id="statistik-permainan" className={`${display} flex items-center gap-2 text-lg`}>
           <Gamepad2 size={18} className="shrink-0 text-[var(--accent-text)]" aria-hidden="true" />

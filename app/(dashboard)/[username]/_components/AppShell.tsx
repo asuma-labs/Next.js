@@ -22,7 +22,6 @@ type AppShellProps = {
   username: string;
   displayName?: string;
   isOwner: boolean;
-  /** Label halaman aktif untuk breadcrumb topbar, mis. "dashboard" / "profil". */
   pageLabel: string;
   onLogout?: () => void;
   children: ReactNode;
@@ -63,7 +62,6 @@ export default function AppShell({
 
   return (
     <div className="flex min-h-dvh w-full bg-[var(--bg)] text-[var(--text)]">
-      {/* Sidebar desktop */}
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-[var(--border)] bg-[var(--surface)] lg:flex">
         <Link
           href="/"
@@ -86,7 +84,7 @@ export default function AppShell({
               key={item.label}
               href={item.href}
               aria-current={item.active ? "page" : undefined}
-              className={`flex min-h-11 items-center gap-3 rounded-full px-3.5 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
+              className={`flex min-h-11 items-center gap-3 rounded-full px-3.5 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                 item.active
                   ? "bg-[var(--accent-soft)] font-semibold text-[var(--accent-soft-text)]"
                   : "text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
@@ -111,7 +109,7 @@ export default function AppShell({
             <button
               type="button"
               onClick={onLogout}
-              className="flex min-h-11 w-full items-center gap-3 rounded-full px-3.5 text-left text-sm text-[var(--muted)] transition-colors hover:bg-red-500/10 hover:text-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:hover:text-red-400"
+              className="flex min-h-11 w-full items-center gap-3 rounded-full px-3.5 text-left text-sm text-[var(--muted)] transition-colors hover:bg-red-500/10 hover:text-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] dark:hover:text-red-400"
             >
               <LogOut size={18} aria-hidden="true" />
               Keluar
@@ -120,10 +118,8 @@ export default function AppShell({
         </div>
       </aside>
 
-      {/* Kolom konten */}
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--bg)] px-4 lg:px-8">
-          {/* Kiri: logo di mobile, breadcrumb di desktop */}
           <Link
             href="/"
             className="flex items-center gap-2.5 lg:hidden"
@@ -146,14 +142,13 @@ export default function AppShell({
             <span className="text-[var(--text)]">{pageLabel}</span>
           </p>
 
-          {/* Kanan: toggle tema (mobile) + identitas user */}
           <div className="flex items-center gap-3">
             <span className="lg:hidden">
               <ThemeToggle />
             </span>
             <div className="flex items-center gap-2.5">
               <span
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-[#2563EB] text-sm font-bold text-white"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--accent-strong)] text-sm font-bold text-white"
                 aria-hidden="true"
               >
                 {initial}
@@ -175,7 +170,6 @@ export default function AppShell({
         </main>
       </div>
 
-      {/* Bottom navigation mobile */}
       <nav
         aria-label="Navigasi utama"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border)] bg-[var(--surface)] pb-[env(safe-area-inset-bottom)] lg:hidden"
@@ -186,7 +180,7 @@ export default function AppShell({
               key={item.label}
               href={item.href}
               aria-current={item.active ? "page" : undefined}
-              className={`flex min-h-14 flex-col items-center justify-center gap-1 py-2 text-[11px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#2563EB] ${
+              className={`flex min-h-14 flex-col items-center justify-center gap-1 py-2 text-[11px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)] ${
                 item.active
                   ? "font-semibold text-[var(--accent-text)]"
                   : "text-[var(--muted)] hover:text-[var(--text)]"

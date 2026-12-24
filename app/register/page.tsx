@@ -49,7 +49,6 @@ export default function RegisterPage() {
   const router = useRouter();
   const checkSeq = useRef(0);
 
-  // Cek username real-time, debounce 400ms
   useEffect(() => {
     const u = username.trim().toLowerCase();
     if (!u) {
@@ -214,15 +213,15 @@ export default function RegisterPage() {
             {usernameState === 'checking' && (
               <Loader2 className="w-4 h-4 animate-spin text-[var(--muted)]" />
             )}
-            {usernameState === 'available' && <Check className="w-4 h-4 text-[#0ecb81]" />}
-            {usernameState === 'taken' && <X className="w-4 h-4 text-[#f6465d]" />}
+            {usernameState === 'available' && <Check className="w-4 h-4 text-[var(--market-up)]" />}
+            {usernameState === 'taken' && <X className="w-4 h-4 text-[var(--market-down)]" />}
           </span>
         </div>
         {usernameState === 'available' && (
-          <p className="text-xs text-[#0ecb81]">Username tersedia.</p>
+          <p className="text-xs text-[var(--market-up)]">Username tersedia.</p>
         )}
         {usernameState === 'taken' && usernameReason && (
-          <p className="text-xs text-[#f6465d]">{usernameReason}</p>
+          <p className="text-xs text-[var(--market-down)]">{usernameReason}</p>
         )}
       </div>
 

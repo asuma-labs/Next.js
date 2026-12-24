@@ -148,7 +148,6 @@ function ProfileSettings({ data }: { data: MeData }) {
       if (res?.success === false || res?.error) {
         throw new Error(errorMessage(res, 'Gagal menyimpan profil.'));
       }
-      // Kontrak: data berisi profil terbaru (langsung atau di data.profile).
       const latest = res?.data?.profile ?? res?.data;
       const next =
         latest && typeof latest === 'object'
@@ -187,8 +186,6 @@ function ProfileSettings({ data }: { data: MeData }) {
 
       <section className={`${panelClass} overflow-hidden`}>
         {bannerUrl && (
-          // URL banner dari Cloudinary, bukan aset Next.
-          // eslint-disable-next-line @next/next/no-img-element
           <img
             src={bannerUrl}
             alt={`Banner ${displayName}`}
@@ -198,8 +195,6 @@ function ProfileSettings({ data }: { data: MeData }) {
         <div className="p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-4">
           {avatarUrl ? (
-            // URL avatar dari Cloudinary, bukan aset Next.
-            // eslint-disable-next-line @next/next/no-img-element
             <img
               src={avatarUrl}
               alt={`Foto profil ${displayName}`}
@@ -208,7 +203,7 @@ function ProfileSettings({ data }: { data: MeData }) {
           ) : (
             <div
               aria-hidden="true"
-              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#2563EB] font-[family-name:var(--font-archivo)] text-2xl font-bold text-white"
+              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[var(--accent-strong)] font-[family-name:var(--font-archivo)] text-2xl font-bold text-white"
             >
               {displayName.charAt(0).toUpperCase()}
             </div>
@@ -561,8 +556,6 @@ function ImageUploader({
         }`}
       >
         {shownUrl ? (
-          // URL dari Cloudinary/preview lokal, bukan aset Next.
-          // eslint-disable-next-line @next/next/no-img-element
           <img
             src={shownUrl}
             alt={`${title} ${displayName}`}
@@ -575,7 +568,7 @@ function ImageUploader({
         ) : kind === 'avatar' ? (
           <span
             aria-hidden="true"
-            className="flex h-28 w-28 items-center justify-center rounded-2xl bg-[#2563EB] font-[family-name:var(--font-archivo)] text-4xl font-bold text-white"
+            className="flex h-28 w-28 items-center justify-center rounded-2xl bg-[var(--accent-strong)] font-[family-name:var(--font-archivo)] text-4xl font-bold text-white"
           >
             {displayName.charAt(0).toUpperCase()}
           </span>
@@ -675,7 +668,7 @@ function Toggle({
         <span
           aria-hidden="true"
           className={`absolute left-1/2 top-1/2 h-7 w-12 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[var(--border)] transition-colors ${
-            checked ? 'bg-[#2563EB]' : 'bg-[var(--surface)]'
+            checked ? 'bg-[var(--accent-strong)]' : 'bg-[var(--surface)]'
           }`}
         >
           <span

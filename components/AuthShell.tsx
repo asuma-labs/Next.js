@@ -6,14 +6,6 @@ import Link from 'next/link';
 import { KeyRound, MessageCircle, ShieldCheck } from 'lucide-react';
 import { PublicHeader } from '@/components/PublicHeader';
 
-/*
-  Kulit halaman masuk/daftar Asuma, mengikuti struktur referensi user:
-  nav pill melayang, ilustrasi melayang di tengah, kartu radius besar.
-  Ilustrasinya maskot Asuma sendiri dengan cincin orbit dan chip kaca,
-  bukan aset pihak lain. Glass hanya di nav dan chip; glow satu momen
-  di belakang ilustrasi.
-*/
-
 export const authDisplay =
   'font-[family-name:var(--font-archivo)] font-extrabold tracking-tight [font-stretch:112%]';
 export const authFocus =
@@ -36,9 +28,7 @@ function MascotOrbit({ small = false }: { small?: boolean }) {
       aria-hidden
       className={`relative mx-auto w-full ${small ? 'max-w-[240px]' : 'max-w-[320px]'}`}
     >
-      {/* Glow biru satu momen di belakang ilustrasi */}
       <div className="absolute inset-0 -z-10 scale-110 rounded-full bg-[radial-gradient(closest-side,rgb(37_99_235/0.28),transparent)] blur-2xl" />
-      {/* Cincin orbit elips */}
       <svg viewBox="0 0 320 220" className="w-full" fill="none">
         <ellipse
           cx="160"
@@ -80,7 +70,6 @@ function MascotOrbit({ small = false }: { small?: boolean }) {
           <Icon size={19} aria-hidden />
         </span>
       ))}
-      {/* Bayangan lantai lembut di bawah maskot */}
       <div className="mx-auto -mt-3 h-4 w-36 rounded-[50%] bg-black/25 blur-md dark:bg-black/50" />
       <style>{`
         @keyframes auth-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -9px; } }

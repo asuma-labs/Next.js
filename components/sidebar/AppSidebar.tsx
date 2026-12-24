@@ -11,7 +11,7 @@ import { apiFetch, getToken, removeToken } from '@/lib/auth';
 import type { NavItem, SidebarConfig } from './nav-config';
 
 const focusRing =
-  'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]';
+  'focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]';
 
 function isItemActive(pathname: string, item: NavItem): boolean {
   if (item.external) return false;
@@ -21,18 +21,11 @@ function isItemActive(pathname: string, item: NavItem): boolean {
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
 
-/**
- * Sidebar generik untuk semua area (dashboard/settings/developer).
- * Perilaku sama, isi mengikuti konfigurasi nav per route group:
- * accordion per section, section berisi route aktif otomatis terbuka,
- * icon rail di breakpoint md / saat diciutkan, drawer di mobile.
- */
 export function AppSidebar({
   config,
   logoutMode = 'always',
 }: {
   config: SidebarConfig;
-  /** 'always' area akun, 'if-token' area publik seperti developer. */
   logoutMode?: 'always' | 'if-token';
 }) {
   const pathname = usePathname() ?? '';
@@ -51,7 +44,6 @@ export function AppSidebar({
 
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
 
-  // Section berisi halaman aktif selalu terbuka saat pindah route.
   useEffect(() => {
     if (activeSectionLabel) {
       setOpenSections((prev) => ({ ...prev, [activeSectionLabel]: true }));
@@ -62,7 +54,6 @@ export function AppSidebar({
     setHasToken(Boolean(getToken()));
   }, [pathname]);
 
-  // Drawer mobile: Escape menutup, sama seperti klik backdrop.
   useEffect(() => {
     if (!isMobileOpen) return;
     const onKey = (event: KeyboardEvent) => {
@@ -72,8 +63,6 @@ export function AppSidebar({
     return () => document.removeEventListener('keydown', onKey);
   }, [isMobileOpen]);
 
-  // Badge unread DM: ambil sekali saat mount, sesudahnya halaman DM yang
-  // mengabari lewat event. Tanpa polling.
   const hasDmBadge = config.sections.some((s) =>
     s.items.some((item) => item.badgeKey === 'dm-unread')
   );
@@ -87,7 +76,6 @@ export function AppSidebar({
         }
       })
       .catch(() => {
-        /* badge opsional, abaikan gagal */
       });
     const onUnread = (event: Event) => {
       const detail = (event as CustomEvent<number>).detail;
@@ -129,7 +117,7 @@ export function AppSidebar({
         {isActive && (
           <motion.span
             layoutId="sidebar-active"
-            className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-[#2563EB] rounded-r-full"
+            className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-[var(--accent-strong)] rounded-r-full"
           />
         )}
         <Icon
@@ -148,7 +136,7 @@ export function AppSidebar({
         </span>
         {item.badgeKey === 'dm-unread' && dmUnread > 0 && (
           <span
-            className={`inline-flex min-h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[#2563EB] px-1.5 text-[11px] font-bold text-white ${
+            className={`inline-flex min-h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[var(--accent-strong)] px-1.5 text-[11px] font-bold text-white ${
               isCollapsed
                 ? 'md:absolute md:right-1 md:top-1'
                 : 'md:absolute md:right-1 md:top-1 lg:static'
@@ -211,8 +199,6 @@ export function AppSidebar({
 
   return (
     <>
-      {/* Di chat layar penuh tombol menu melayang ini menutupi header
-          aplikasi pesan; navigasi keluar ada di menu titik tiga chat. */}
       <div className={`${isChatRoute ? 'hidden' : 'md:hidden'} fixed top-4 left-4 z-40`}>
         <button
           type="button"
@@ -323,7 +309,6 @@ export function AppSidebar({
                 openSections[section.label] ?? section.label === activeSectionLabel;
               return (
                 <div key={section.label} className="mb-1">
-                  {/* Header accordion: tampil penuh di mobile & lg, ikon rail di md/collapsed */}
                   <button
                     type="button"
                     onClick={() => toggleSection(section.label)}
@@ -358,7 +343,6 @@ export function AppSidebar({
                       </motion.div>
                     )}
                   </AnimatePresence>
-                  {/* Icon rail: section tertutup tetap menampilkan item sebagai ikon */}
                   {!isOpen && (
                     <div
                       className={`flex-col gap-1 pb-2 ${
