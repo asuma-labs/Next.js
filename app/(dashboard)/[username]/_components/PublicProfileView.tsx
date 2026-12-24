@@ -2,12 +2,11 @@
 
 import Link from "next/link";
 import { Eye, Gamepad2, MessageCircle, Trophy, Users, Zap } from "lucide-react";
+import { Badge, Panel, buttonClassName } from "@/components/ui";
 
 const display =
   "font-[family-name:var(--font-archivo)] font-extrabold tracking-tight [font-stretch:112%]";
 const mono = "font-[family-name:var(--font-jetbrains)]";
-const panel =
-  "rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-card)]";
 
 function formatNumber(value: unknown) {
   return Number(value ?? 0).toLocaleString("id-ID");
@@ -40,10 +39,7 @@ export default function PublicProfileView({ userData }: { userData: any }) {
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      <section
-        aria-label={`Profil ${displayName}`}
-        className={`${panel} p-4 sm:p-5`}
-      >
+      <Panel aria-label={`Profil ${displayName}`} className="p-4 sm:p-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
           <div
             className={`${display} flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[var(--accent-strong)] text-2xl text-white sm:h-20 sm:w-20 sm:text-3xl`}
@@ -54,11 +50,7 @@ export default function PublicProfileView({ userData }: { userData: any }) {
           <div className="min-w-0">
             <h1 className={`${display} flex flex-wrap items-center gap-2.5 text-[clamp(1.5rem,1.25rem+1.5vw,2rem)] leading-tight`}>
               <span className="min-w-0 break-words">{displayName}</span>
-              {profile.vip && (
-                <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[11px] font-bold tracking-wide text-amber-700 dark:text-amber-400">
-                  VIP
-                </span>
-              )}
+              {profile.vip && <Badge tone="warning">VIP</Badge>}
             </h1>
             {profile.name && displayName !== profile.name && (
               <p className={`${mono} mt-1 break-all text-sm text-[var(--muted)]`}>
@@ -71,14 +63,10 @@ export default function PublicProfileView({ userData }: { userData: any }) {
             {(age !== null || gender) && (
               <p className="mt-2 flex flex-wrap gap-2 text-xs text-[var(--muted)]">
                 {age !== null && (
-                  <span className="rounded-full bg-[var(--surface-hover)] px-2.5 py-1 font-medium">
-                    {age} tahun
-                  </span>
+                  <Badge>{age} tahun</Badge>
                 )}
                 {gender && (
-                  <span className="rounded-full bg-[var(--surface-hover)] px-2.5 py-1 font-medium">
-                    {gender}
-                  </span>
+                  <Badge>{gender}</Badge>
                 )}
               </p>
             )}
@@ -105,15 +93,15 @@ export default function PublicProfileView({ userData }: { userData: any }) {
         {profile.name && (
           <Link
             href={`/dashboard/chat?to=${encodeURIComponent(profile.name)}`}
-            className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--accent-strong)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-strong-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)] sm:w-auto"
+            className={`${buttonClassName("primary", "pill")} mt-5 w-full sm:w-auto`}
           >
             <MessageCircle size={16} aria-hidden="true" />
             Kirim pesan
           </Link>
         )}
-      </section>
+      </Panel>
 
-      <section aria-labelledby="statistik-permainan" className={`${panel} p-4 sm:p-5`}>
+      <Panel aria-labelledby="statistik-permainan" className="p-4 sm:p-5">
         <h2 id="statistik-permainan" className={`${display} flex items-center gap-2 text-lg`}>
           <Gamepad2 size={18} className="shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
           Statistik permainan
@@ -123,7 +111,7 @@ export default function PublicProfileView({ userData }: { userData: any }) {
             <GameCard key={game.title} {...game} />
           ))}
         </div>
-      </section>
+      </Panel>
     </div>
   );
 }

@@ -23,6 +23,15 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { getToken, apiFetch, isUnauthorized } from '@/lib/auth';
+import {
+  Badge,
+  Button,
+  IconButton,
+  PageHeader,
+  Panel,
+  Skeleton,
+  buttonClassName,
+} from '@/components/ui';
 
 const MAX_ATTEMPTS = 3;
 const RETRY_DELAYS_MS = [1000, 2000];
@@ -244,7 +253,7 @@ export default function DashboardOverviewPage() {
   if (failed || !data) {
     return (
       <div className="flex min-h-[60dvh] items-center justify-center px-4 py-10">
-        <div className="w-full max-w-sm rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-6 text-center">
+        <Panel as="div" className="w-full max-w-sm p-6 text-center">
           <h1 className={`${display} text-xl text-[var(--text)]`}>
             Dashboard belum dapat dimuat
           </h1>
@@ -252,22 +261,19 @@ export default function DashboardOverviewPage() {
             Koneksi sedang bermasalah dan sesi Anda tidak berakhir. Silakan coba lagi sesaat lagi.
           </p>
           <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-            <button
-              type="button"
-              onClick={loadDashboard}
-              className="min-h-11 flex-1 rounded-full bg-[var(--accent-strong)] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-strong-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)]"
-            >
+            <Button size="pill" onClick={loadDashboard} className="flex-1">
               Coba lagi
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="secondary"
+              size="pill"
               onClick={() => router.push('/')}
-              className="min-h-11 flex-1 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)]"
+              className="flex-1"
             >
               Ke Beranda
-            </button>
+            </Button>
           </div>
-        </div>
+        </Panel>
       </div>
     );
   }
@@ -305,7 +311,7 @@ export default function DashboardOverviewPage() {
     },
     {
       icon: Bot,
-      title: 'Bot WhatsApp',
+      title: 'Bot',
       desc: 'Pratinjau penautan bot. Masih simulasi dan belum terhubung ke WhatsApp.',
       href: '/dashboard/bot',
       cta: 'Lihat Bot',
@@ -329,7 +335,7 @@ export default function DashboardOverviewPage() {
       title: 'Profil publik',
       desc:
         name === '-'
-          ? 'Nama profil belum termuat dari server, sehingga tautan ini kembali ke Ringkasan.'
+          ? 'Nama profil belum termuat dari server, sehingga tautan ini kembali ke Dashboard.'
           : `Profil publik Anda di /${name}.`,
       href: profileHref,
       cta: 'Lihat Profil',
@@ -344,22 +350,21 @@ export default function DashboardOverviewPage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-4 text-[var(--text)] sm:space-y-5">
-      <header className="pt-1">
-        <p className="text-sm font-semibold text-[var(--accent-text)]">Dashboard</p>
-        <h1 className={`${display} mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[clamp(1.5rem,1.25rem+1.5vw,2rem)] leading-tight [text-wrap:balance]`}>
-          <span className="min-w-0 break-words">Halo, {greetingName}</span>
-          {profile.vip && (
-            <span className="rounded-full border border-yellow-500/40 bg-yellow-500/10 px-2 py-0.5 text-[11px] font-bold tracking-wide text-yellow-700 dark:text-yellow-400">
-              VIP
-            </span>
-          )}
-        </h1>
-        <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[var(--muted)] [text-wrap:pretty]">
-          {profile.bio?.trim()
+      <PageHeader
+        label="Dashboard"
+        title={
+          <>
+            <span className="min-w-0 break-words">Halo, {greetingName}</span>
+            {profile.vip && <Badge tone="warning">VIP</Badge>}
+          </>
+        }
+        description={
+          profile.bio?.trim()
             ? profile.bio.trim()
-            : 'Ringkasan saldo, level, dan aktivitas akun Anda.'}
-        </p>
-      </header>
+            : 'Ringkasan saldo, level, dan aktivitas akun Anda.'
+        }
+        className="pt-1"
+      />
 
       <section
         aria-label="Saldo Asuma"
@@ -395,10 +400,7 @@ export default function DashboardOverviewPage() {
         </div>
       </section>
 
-      <section
-        aria-labelledby="daily-claim"
-        className="rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:p-5"
-      >
+      <Panel aria-labelledby="daily-claim" className="p-4 sm:p-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
           <div className="flex min-w-0 flex-1 items-start gap-3">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-soft-text)]" aria-hidden="true">
@@ -430,23 +432,24 @@ export default function DashboardOverviewPage() {
             </div>
           </div>
           {dailyClaimState === 'error' ? (
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              size="pill"
               onClick={loadDailyClaim}
-              className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-sm font-semibold text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)] sm:min-w-40"
+              className="shrink-0 sm:min-w-40"
             >
               Coba lagi
-            </button>
+            </Button>
           ) : (
-            <button
-              type="button"
+            <Button
+              size="pill"
               onClick={handleClaim}
               disabled={
                 claiming ||
                 dailyClaimState === 'loading' ||
                 !!dailyClaim?.claimedToday
               }
-              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--accent-strong)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-strong-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)] disabled:cursor-not-allowed disabled:bg-[var(--surface-hover)] disabled:text-[var(--muted)] sm:min-w-40"
+              className="shrink-0 disabled:bg-[var(--surface-hover)] disabled:text-[var(--muted)] disabled:opacity-100 sm:min-w-40"
             >
               {dailyClaim?.claimedToday && (
                 <Check size={16} aria-hidden="true" />
@@ -458,17 +461,14 @@ export default function DashboardOverviewPage() {
                   : dailyClaim?.claimedToday
                     ? 'Sudah diklaim'
                     : `Klaim Rp ${formatNumber(dailyClaim?.amount ?? 5000)}`}
-            </button>
+            </Button>
           )}
         </div>
-      </section>
+      </Panel>
 
       <section aria-label="Statistik akun" className="grid grid-cols-2 gap-3 sm:gap-4">
         {stats.map((stat) => (
-          <div
-            key={stat.label}
-            className="min-w-0 rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:p-5"
-          >
+          <Panel as="div" key={stat.label} className="min-w-0 p-4 sm:p-5">
             <div className="flex items-start justify-between gap-2">
               <p className="text-sm font-medium text-[var(--muted)]">{stat.label}</p>
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-soft-text)]" aria-hidden="true">
@@ -477,14 +477,11 @@ export default function DashboardOverviewPage() {
             </div>
             <p className={`${display} mt-1 truncate text-2xl sm:text-3xl`}>{stat.value}</p>
             <p className="mt-1 text-xs leading-relaxed text-[var(--muted)] sm:text-sm">{stat.note}</p>
-          </div>
+          </Panel>
         ))}
       </section>
 
-      <section
-        aria-label="Total EXP"
-        className="rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:p-5"
-      >
+      <Panel aria-label="Total EXP" className="p-4 sm:p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-sm font-medium text-[var(--muted)]">Total EXP</p>
@@ -499,12 +496,12 @@ export default function DashboardOverviewPage() {
             <Zap size={16} />
           </span>
         </div>
-      </section>
+      </Panel>
 
       <div className="grid items-start gap-4 sm:gap-5 lg:grid-cols-5">
-        <section
+        <Panel
           aria-labelledby="akses-cepat"
-          className="min-w-0 rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:p-5 lg:col-span-3"
+          className="min-w-0 p-4 sm:p-5 lg:col-span-3"
         >
           <h2 id="akses-cepat" className={`${display} text-lg`}>
             Akses cepat
@@ -514,13 +511,10 @@ export default function DashboardOverviewPage() {
               <ActionRow key={action.title} {...action} />
             ))}
           </div>
-        </section>
+        </Panel>
 
         <div className="min-w-0 space-y-4 sm:space-y-5 lg:col-span-2">
-          <section
-            aria-labelledby="info-akun"
-            className="rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:p-5"
-          >
+          <Panel aria-labelledby="info-akun" className="p-4 sm:p-5">
             <h2 id="info-akun" className={`${display} text-lg`}>
               Informasi akun
             </h2>
@@ -545,12 +539,9 @@ export default function DashboardOverviewPage() {
                 </span>
               </InfoRow>
             </div>
-          </section>
+          </Panel>
 
-          <section
-            aria-labelledby="statistik-permainan"
-            className="rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:p-5"
-          >
+          <Panel aria-labelledby="statistik-permainan" className="p-4 sm:p-5">
             <h2
               id="statistik-permainan"
               className={`${display} flex items-center gap-2 text-lg`}
@@ -573,7 +564,7 @@ export default function DashboardOverviewPage() {
                 </div>
               ))}
             </div>
-          </section>
+          </Panel>
         </div>
       </div>
     </div>
@@ -582,51 +573,48 @@ export default function DashboardOverviewPage() {
 
 function DashboardSkeleton() {
   return (
-    <div className="space-y-6" aria-busy="true" aria-label="Memuat ringkasan dashboard">
-      <div className="animate-pulse border-b border-[var(--border)] pb-5">
-        <div className="h-3 w-24 rounded bg-[var(--surface-hover)]" />
-        <div className="mt-3 h-9 w-56 max-w-full rounded-lg bg-[var(--surface-hover)]" />
-        <div className="mt-3 h-4 w-80 max-w-full rounded bg-[var(--surface-hover)]" />
+    <div className="space-y-6" aria-busy="true" aria-label="Memuat Dashboard">
+      <div className="border-b border-[var(--border)] pb-5" aria-hidden="true">
+        <Skeleton className="h-3 w-24" />
+        <Skeleton className="mt-3 h-9 w-56 max-w-full" />
+        <Skeleton className="mt-3 h-4 w-80 max-w-full" />
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-hidden="true">
         {Array.from({ length: 4 }).map((_, index) => (
-          <div
-            key={index}
-            className="animate-pulse rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-4"
-          >
-            <div className="h-3 w-20 rounded bg-[var(--surface-hover)]" />
-            <div className="mt-3 h-7 w-24 max-w-full rounded bg-[var(--surface-hover)]" />
-          </div>
+          <Panel as="div" key={index} className="p-4">
+            <Skeleton className="h-3 w-20" />
+            <Skeleton className="mt-3 h-7 w-24 max-w-full" />
+          </Panel>
         ))}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-5" aria-hidden="true">
-        <div className="animate-pulse rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-4 lg:col-span-3">
-          <div className="h-5 w-32 rounded bg-[var(--surface-hover)]" />
+        <Panel as="div" className="p-4 lg:col-span-3">
+          <Skeleton className="h-5 w-32" />
           <div className="mt-5 space-y-4">
             {Array.from({ length: 5 }).map((_, index) => (
               <div key={index} className="flex items-center gap-3">
-                <div className="h-10 w-10 shrink-0 rounded-lg bg-[var(--surface-hover)]" />
+                <Skeleton className="h-10 w-10 shrink-0" />
                 <div className="min-w-0 flex-1">
-                  <div className="h-4 w-32 max-w-full rounded bg-[var(--surface-hover)]" />
-                  <div className="mt-2 h-3 w-56 max-w-full rounded bg-[var(--surface-hover)]" />
+                  <Skeleton className="h-4 w-32 max-w-full" />
+                  <Skeleton className="mt-2 h-3 w-56 max-w-full" />
                 </div>
               </div>
             ))}
           </div>
-        </div>
-        <div className="animate-pulse rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-4 lg:col-span-2">
-          <div className="h-5 w-28 rounded bg-[var(--surface-hover)]" />
+        </Panel>
+        <Panel as="div" className="p-4 lg:col-span-2">
+          <Skeleton className="h-5 w-28" />
           <div className="mt-5 space-y-4">
             {Array.from({ length: 4 }).map((_, index) => (
               <div key={index} className="flex items-center justify-between gap-4">
-                <div className="h-4 w-28 rounded bg-[var(--surface-hover)]" />
-                <div className="h-4 w-20 rounded bg-[var(--surface-hover)]" />
+                <Skeleton className="h-4 w-28" />
+                <Skeleton className="h-4 w-20" />
               </div>
             ))}
           </div>
-        </div>
+        </Panel>
       </div>
     </div>
   );
@@ -660,7 +648,7 @@ function ActionRow({
       </div>
       <Link
         href={href}
-        className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-full bg-[var(--accent-strong)] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-strong-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)] min-[480px]:min-w-32"
+        className={`${buttonClassName('primary', 'pill')} shrink-0 px-4 min-[480px]:min-w-32`}
       >
         {cta}
         <ChevronRight size={15} aria-hidden="true" />
@@ -713,11 +701,9 @@ function ReferralCode({ code }: { code?: string }) {
       <span className={`${mono} truncate text-sm text-[var(--accent-text)]`}>
         {code}
       </span>
-      <button
-        type="button"
+      <IconButton
         onClick={copy}
-        aria-label={copied ? 'Kode referral tersalin' : 'Salin kode referral'}
-        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-[var(--muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+        label={copied ? 'Kode referral tersalin' : 'Salin kode referral'}
       >
         {copied ? (
           <Check
@@ -728,7 +714,7 @@ function ReferralCode({ code }: { code?: string }) {
         ) : (
           <Copy size={16} aria-hidden="true" />
         )}
-      </button>
+      </IconButton>
       <span aria-live="polite" className="sr-only">
         {copied ? 'Tersalin' : ''}
       </span>

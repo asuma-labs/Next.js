@@ -1,43 +1,42 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ChevronDown, ChevronLeft, ExternalLink, LogOut, Menu, X } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ExternalLink, LogOut, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { apiFetch, getToken, removeToken } from '@/lib/auth';
+import { isNavActive } from '@/lib/nav';
 import type { NavItem, SidebarConfig } from './nav-config';
 
 const focusRing =
   'focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]';
 
-function isItemActive(pathname: string, item: NavItem): boolean {
-  if (item.external) return false;
-  if (item.href === '/dashboard' || item.href === '/settings' || item.href === '/developer') {
-    return pathname === item.href;
-  }
-  return pathname === item.href || pathname.startsWith(`${item.href}/`);
-}
-
 export function AppSidebar({
   config,
   logoutMode = 'always',
+  mobileOpen,
+  onMobileOpenChange,
 }: {
   config: SidebarConfig;
   logoutMode?: 'always' | 'if-token';
+  mobileOpen: boolean;
+  onMobileOpenChange: (open: boolean) => void;
 }) {
   const pathname = usePathname() ?? '';
   const router = useRouter();
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const isMobileOpen = mobileOpen;
+  const setIsMobileOpen = onMobileOpenChange;
+  const closeRef = useRef<HTMLButtonElement>(null);
   const [hasToken, setHasToken] = useState(false);
   const [dmUnread, setDmUnread] = useState(0);
 
   const activeSectionLabel = useMemo(() => {
     const section = config.sections.find((s) =>
-      s.items.some((item) => isItemActive(pathname, item))
+      s.items.some((item) => isNavActive(pathname, item))
     );
     return section?.label ?? config.sections[0]?.label;
   }, [config, pathname]);
@@ -56,12 +55,18 @@ export function AppSidebar({
 
   useEffect(() => {
     if (!isMobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    closeRef.current?.focus();
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setIsMobileOpen(false);
     };
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [isMobileOpen]);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [isMobileOpen, setIsMobileOpen]);
 
   const hasDmBadge = config.sections.some((s) =>
     s.items.some((item) => item.badgeKey === 'dm-unread')
@@ -104,7 +109,7 @@ export function AppSidebar({
 
   const renderItem = (item: NavItem) => {
     const Icon = item.icon;
-    const isActive = isItemActive(pathname, item);
+    const isActive = isNavActive(pathname, item);
     const className = `relative flex min-h-11 items-center md:justify-center ${
       isCollapsed ? '' : 'lg:justify-start'
     } gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-colors group ${focusRing} ${
@@ -191,27 +196,8 @@ export function AppSidebar({
     );
   };
 
-  const isChatRoute =
-    pathname === '/dashboard/chat' ||
-    pathname.startsWith('/dashboard/chat/') ||
-    pathname === '/dashboard/dm' ||
-    pathname.startsWith('/dashboard/dm/');
-
   return (
     <>
-      <div className={`${isChatRoute ? 'hidden' : 'md:hidden'} fixed top-4 left-4 z-40`}>
-        <button
-          type="button"
-          onClick={() => setIsMobileOpen(!isMobileOpen)}
-          aria-label={isMobileOpen ? 'Tutup menu' : 'Buka menu'}
-          aria-expanded={isMobileOpen}
-          aria-controls="app-sidebar"
-          className={`flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--surface)] border border-[var(--border)] text-[var(--text)] hover:bg-[var(--surface-hover)] transition-colors ${focusRing}`}
-        >
-          {isMobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
-      </div>
-
       <AnimatePresence>
         {isMobileOpen && (
           <motion.div
@@ -277,6 +263,15 @@ export function AppSidebar({
                 />
               </Link>
             )}
+            <button
+              ref={closeRef}
+              type="button"
+              onClick={() => setIsMobileOpen(false)}
+              aria-label="Tutup menu"
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[var(--muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text)] md:hidden ${focusRing}`}
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
             <button
               type="button"
               onClick={() => setIsCollapsed(!isCollapsed)}

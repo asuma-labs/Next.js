@@ -1,22 +1,16 @@
-import type { Metadata } from "next";
+import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = {
-  title: "Founder: Ditss - Asuma",
-  description: "Ditss adalah founder Asuma. Fokus pada pengembangan aplikasi web, backend API, dan bot WhatsApp.",
-  openGraph: {
-    title: "Founder: Ditss - Asuma",
-    description: "Ditss (Aditia) adalah founder Asuma. Fokus pada pengembangan aplikasi web, backend API, dan bot WhatsApp.",
-    url: "https://asuma.my.id/about/ditss",
-  },
-  alternates: {
-    canonical: "https://asuma.my.id/about/ditss",
-  },
+  ...pageMetadata({
+    title: 'Founder: Ditss',
+    description:
+      'Ditss adalah founder Asuma, dengan fokus pada aplikasi web, backend API, dan bot WhatsApp.',
+    path: '/about/ditss',
+  }),
+  title: { absolute: 'Founder: Ditss | AsumaBot' },
 };
 
-export default function AboutDitssLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function AboutDitssLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }

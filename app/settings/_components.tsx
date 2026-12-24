@@ -2,64 +2,44 @@
 
 import { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
-import { Button, IconButton } from '@/components/ui';
+import {
+  Button,
+  IconButton,
+  Panel,
+  Skeleton as SkeletonBar,
+  buttonClassName,
+  inputClassName,
+  panelClassName,
+} from '@/components/ui';
 
 export const heading =
   'font-[family-name:var(--font-archivo)] font-extrabold tracking-tight [font-stretch:112%]';
 export const mono = 'font-[family-name:var(--font-jetbrains)]';
 export const focusRing =
-  'focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)]';
-export const panelClass =
-  'rounded-[var(--radius-panel)] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-card)]';
-export const inputClass =
-  'min-h-11 w-full rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-sm text-[var(--text)] placeholder:text-[var(--muted)] transition-colors hover:border-[var(--border-hover)] focus:border-[var(--accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60';
-export const primaryButtonClass =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[var(--accent-strong)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-strong-hover)] disabled:cursor-not-allowed disabled:opacity-60';
-export const secondaryButtonClass =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)] disabled:cursor-not-allowed disabled:opacity-60';
-
-export function PageHeader({
-  label,
-  title,
-  desc,
-}: {
-  label: string;
-  title: string;
-  desc: string;
-}) {
-  return (
-    <header className="mb-5 pt-1 sm:mb-6">
-      <p className="text-sm font-semibold text-[var(--accent-text)]">{label}</p>
-      <h1
-        className={`${heading} mt-1 text-[clamp(1.5rem,1.25rem+1.5vw,2rem)] leading-tight text-[var(--text)] [text-wrap:balance]`}
-      >
-        {title}
-      </h1>
-      <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[var(--muted)] [text-wrap:pretty]">
-        {desc}
-      </p>
-    </header>
-  );
-}
+  'focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)]';
+export const panelClass = panelClassName();
+export const inputClass = inputClassName;
+export const primaryButtonClass = buttonClassName('primary', 'pill');
+export const secondaryButtonClass = buttonClassName('secondary', 'pill');
 
 export function Skeleton() {
   return (
-    <div aria-busy="true" aria-label="Memuat" className="animate-pulse">
-      <div className="mb-6 pt-1">
-        <div className="h-3 w-24 rounded bg-[var(--surface-hover)]" />
-        <div className="mt-3 h-9 w-56 max-w-full rounded-lg bg-[var(--surface-hover)]" />
-        <div className="mt-3 h-4 w-80 max-w-full rounded bg-[var(--surface-hover)]" />
+    <div aria-busy="true" aria-label="Memuat">
+      <div className="mb-6 pt-1" aria-hidden="true">
+        <SkeletonBar className="h-3 w-24" />
+        <SkeletonBar className="mt-3 h-9 w-56 max-w-full rounded-lg" />
+        <SkeletonBar className="mt-3 h-4 w-80 max-w-full" />
       </div>
-      <div className={`${panelClass} p-4 sm:p-5`} aria-hidden="true">
+      <Panel className="p-4 sm:p-5" aria-hidden="true">
         <div className="space-y-4">
           {[0, 1, 2, 3].map((i) => (
             <div key={i} className="flex items-center justify-between gap-4">
-              <div className="h-4 w-32 rounded bg-[var(--surface-hover)]" />
-              <div className="h-4 w-24 rounded bg-[var(--surface-hover)]" />
+              <SkeletonBar className="h-4 w-32" />
+              <SkeletonBar className="h-4 w-24" />
             </div>
           ))}
         </div>
-      </div>
+      </Panel>
     </div>
   );
 }
@@ -67,7 +47,7 @@ export function Skeleton() {
 export function ErrorState({ onRetry }: { onRetry: () => void }) {
   return (
     <div className="flex min-h-[50dvh] items-center justify-center px-4 py-10">
-      <div className={`${panelClass} w-full max-w-sm p-6 text-center`}>
+      <Panel className="w-full max-w-sm p-6 text-center">
         <h1 className={`${heading} text-xl text-[var(--text)]`}>
           Belum dapat dimuat
         </h1>
@@ -77,7 +57,7 @@ export function ErrorState({ onRetry }: { onRetry: () => void }) {
         <Button onClick={onRetry} size="pill" className="mt-5 w-full">
           Coba lagi
         </Button>
-      </div>
+      </Panel>
     </div>
   );
 }

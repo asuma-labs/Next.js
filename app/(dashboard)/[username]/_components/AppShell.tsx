@@ -3,16 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import {
-  Activity,
-  Bot,
-  ChartCandlestick,
-  Home,
-  LayoutDashboard,
-  LogOut,
-  User,
-} from "lucide-react";
+import { LogOut } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { NAV } from "@/lib/nav";
 
 const display =
   "font-[family-name:var(--font-archivo)] font-extrabold tracking-tight [font-stretch:112%]";
@@ -40,25 +33,20 @@ export default function AppShell({
 
   const navItems = [
     {
-      label: isOwner ? "Dashboard" : "Profil",
+      label: isOwner ? NAV.dashboard.label : NAV.profile.label,
       href: `/${username}`,
-      icon: isOwner ? LayoutDashboard : User,
+      icon: isOwner ? NAV.dashboard.icon : NAV.profile.icon,
       active: true,
     },
-    { label: "Trading", href: "/trading", icon: ChartCandlestick, active: false },
-    { label: "Bot WhatsApp", href: "/dashboard/bot", icon: Bot, active: false },
-    { label: "Status sistem", href: "/status", icon: Activity, active: false },
-    { label: "Beranda", href: "/", icon: Home, active: false },
+    { ...NAV.trading, active: false },
+    { ...NAV.bot, active: false },
+    { ...NAV.status, active: false },
+    { ...NAV.home, active: false },
   ];
 
   const bottomItems = isOwner
     ? navItems.slice(0, 3)
-    : [
-        navItems[0],
-        navItems[1],
-        navItems[2],
-        { label: "Beranda", href: "/", icon: Home, active: false },
-      ];
+    : [navItems[0], navItems[1], navItems[2], navItems[4]];
 
   return (
     <div className="flex min-h-dvh w-full bg-[var(--bg)] text-[var(--text)]">

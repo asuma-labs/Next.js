@@ -5,45 +5,16 @@ import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import {
-  ArrowRight,
-  ChartCandlestick,
-  Home as HomeIcon,
-  Info,
-  LayoutGrid,
-  Menu,
-  UserPlus,
-  X,
-} from 'lucide-react';
+import { ArrowRight, Menu, X } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { isNavActive, navEntries } from '@/lib/nav';
 
 const focus =
   'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-text)]';
 
-const links = [
-  { name: 'Beranda', href: '/', icon: HomeIcon, match: (p: string) => p === '/' },
-  { name: 'Fitur', href: '/#fitur', icon: LayoutGrid, match: () => false },
-  {
-    name: 'Tentang',
-    href: '/about',
-    icon: Info,
-    match: (p: string) => p === '/about' || p.startsWith('/about/'),
-  },
-  {
-    name: 'Trading',
-    href: '/trading',
-    icon: ChartCandlestick,
-    match: (p: string) => p === '/trading' || p.startsWith('/trading/'),
-  },
-  {
-    name: 'Register',
-    href: '/register',
-    icon: UserPlus,
-    match: (p: string) => p === '/register',
-  },
-];
+const links = navEntries(['home', 'features', 'about', 'trading', 'register']);
 
-const drawerLinks = links.filter((link) => link.name !== 'Register');
+const drawerLinks = links.filter((link) => link.key !== 'register');
 
 export function PublicLogo() {
   return (
@@ -75,7 +46,7 @@ export function PublicHeader({
   const [mounted, setMounted] = useState(false);
   const initialActive = Math.max(
     0,
-    drawerLinks.findIndex((link) => link.match(pathname)),
+    drawerLinks.findIndex((link) => isNavActive(pathname, link)),
   );
   const [activeIndex, setActiveIndex] = useState(initialActive);
   const [indicator, setIndicator] = useState({ y: 0, height: 36, ready: false });
@@ -95,7 +66,7 @@ export function PublicHeader({
   }, []);
 
   useEffect(() => {
-    const index = drawerLinks.findIndex((link) => link.match(pathname));
+    const index = drawerLinks.findIndex((link) => isNavActive(pathname, link));
     if (index >= 0) setActiveIndex(index);
   }, [pathname]);
 
@@ -220,13 +191,13 @@ export function PublicHeader({
             const isActive = index === activeIndex;
             return (
               <Link
-                key={link.name}
+                key={link.key}
                 ref={(el) => {
                   itemRefs.current[index] = el;
                 }}
                 href={link.href}
                 onClick={pickItem(index, link.href)}
-                aria-current={link.match(pathname) ? 'page' : undefined}
+                aria-current={isNavActive(pathname, link) ? 'page' : undefined}
                 className={`relative z-10 flex h-9 items-center gap-2.5 rounded-full px-1 pr-3 text-xs font-semibold transition-colors duration-300 active:scale-[0.98] ${focus} ${
                   isActive ? 'text-white' : 'text-[var(--text)] hover:bg-white/50 dark:hover:bg-white/10'
                 }`}
@@ -240,7 +211,7 @@ export function PublicHeader({
                 >
                   <Icon size={14} aria-hidden />
                 </span>
-                {link.name}
+                {link.label}
               </Link>
             );
           })}
@@ -291,10 +262,10 @@ export function PublicHeader({
             <>
               <div className="hidden items-center gap-1 md:flex">
                 {links.map((link) => {
-                  const isCurrent = link.match(pathname);
+                  const isCurrent = isNavActive(pathname, link);
                   return (
                     <Link
-                      key={link.name}
+                      key={link.key}
                       href={link.href}
                       aria-current={isCurrent ? 'page' : undefined}
                       className={`rounded-full px-3.5 py-2 text-sm transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text)] ${focus} ${
@@ -303,7 +274,7 @@ export function PublicHeader({
                           : 'font-medium text-[var(--muted)]'
                       }`}
                     >
-                      {link.name}
+                      {link.label}
                     </Link>
                   );
                 })}

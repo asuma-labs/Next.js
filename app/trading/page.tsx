@@ -20,6 +20,7 @@ import {
 import { getToken } from '@/lib/auth';
 import { useTheme } from 'next-themes';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { Button, EmptyState, Input, Panel } from '@/components/ui';
 import { createChart, CandlestickSeries, HistogramSeries, UTCTimestamp } from 'lightweight-charts';
 
 interface Asset {
@@ -89,14 +90,10 @@ const API_BASE = 'https://api.asuma.my.id';
 const ASUMA_ID = 'asuma';
 const displayFont = 'font-[family-name:var(--font-archivo)]';
 const monoFont = 'font-[family-name:var(--font-jetbrains)]';
-const panelClass =
-    'rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-card)]';
 const focusRing =
     'focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)]';
 const upText = 'text-[var(--market-up)]';
 const downText = 'text-[#be123c] dark:text-[var(--market-down)]';
-const tradeInputClass =
-    'min-h-11 w-full rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--bg)] px-3.5 py-3 text-sm text-[var(--text)] placeholder:text-[var(--muted)] transition-colors hover:border-[var(--border-hover)] focus:border-[var(--accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]';
 
 function formatRupiah(value: number): string {
     return Math.floor(value).toLocaleString('id-ID');
@@ -1012,12 +1009,12 @@ export default function TradingPage() {
     if (loading) {
         return (
             <div className="flex min-h-dvh items-center justify-center bg-[var(--bg)] px-4" aria-busy="true">
-                <div className={`${panelClass} flex w-full max-w-sm flex-col items-center gap-3 p-6 text-center`}>
+                <Panel as="div" className="flex w-full max-w-sm flex-col items-center gap-3 p-6 text-center">
                     <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-soft-text)]" aria-hidden="true">
                         <Loader2 className="h-5 w-5 animate-spin" />
                     </span>
                     <p className="text-sm text-[var(--muted)]">Menghubungkan ke server trading…</p>
-                </div>
+                </Panel>
             </div>
         );
     }
@@ -1036,7 +1033,7 @@ export default function TradingPage() {
             )}
 
             <header className="sticky top-3 z-30 mx-auto w-full max-w-[1600px] px-4">
-                <div className={`${panelClass} flex items-center justify-between gap-2 px-2.5 py-2 sm:px-3`}>
+                <Panel as="div" className="flex items-center justify-between gap-2 px-2.5 py-2 sm:px-3">
                     <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
                         <Link
                             href={isGuest ? '/' : '/dashboard'}
@@ -1065,20 +1062,16 @@ export default function TradingPage() {
                     <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
                         <ThemeToggle />
                         {isGuest && (
-                            <button
-                                type="button"
-                                onClick={() => router.push('/login')}
-                                className={`inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--accent-strong)] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-strong-hover)] ${focusRing}`}
-                            >
+                            <Button size="pill" onClick={() => router.push('/login')} className="px-4">
                                 <LogIn className="h-4 w-4" aria-hidden="true" /> Masuk
-                            </button>
+                            </Button>
                         )}
                     </div>
-                </div>
+                </Panel>
             </header>
 
             <div className="mx-auto max-w-[1600px] px-4 pt-4">
-                <div className={`${panelClass} flex items-start gap-3 p-4 sm:p-5`}>
+                <Panel as="div" className="flex items-start gap-3 p-4 sm:p-5">
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-soft-text)]" aria-hidden="true">
                         <GraduationCap className="h-5 w-5" />
                     </span>
@@ -1088,7 +1081,7 @@ export default function TradingPage() {
                         investasi dan tidak menjanjikan keuntungan. Gunakan halaman ini untuk memahami
                         cara kerja order.
                     </p>
-                </div>
+                </Panel>
 
                 {!connected && (
                     <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] border border-amber-500/40 bg-amber-500/10 p-4 sm:p-5" role="alert">
@@ -1098,16 +1091,16 @@ export default function TradingPage() {
                                 ? 'Koneksi ke server terputus. Angka yang tampil adalah data terakhir, dan order belum dapat dikirim.'
                                 : 'Server trading belum terhubung. Data belum dapat ditampilkan.'}
                         </p>
-                        <button type="button" onClick={handleManualReconnect} className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-[var(--accent-strong)] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-strong-hover)] ${focusRing}`}>
+                        <Button size="pill" onClick={handleManualReconnect} className="shrink-0 px-4">
                             <RefreshCw className="h-4 w-4" aria-hidden="true" /> Coba hubungkan lagi
-                        </button>
+                        </Button>
                     </div>
                 )}
             </div>
 
             <div className="mx-auto grid max-w-[1600px] grid-cols-1 gap-4 p-4 lg:grid-cols-12">
                 <div className="min-w-0 space-y-4 lg:col-span-9">
-                    <section aria-label="Grafik harga ASUMA" className={`${panelClass} p-4 sm:p-5`}>
+                    <Panel aria-label="Grafik harga ASUMA" className="p-4 sm:p-5">
                         <div className="flex flex-col xl:flex-row xl:items-start justify-between mb-4 gap-4">
                             <div className="min-w-0">
                                 <p className="mb-1 text-sm font-medium text-[var(--muted)]">Harga acuan</p>
@@ -1184,10 +1177,10 @@ export default function TradingPage() {
                                 </div>
                             )}
                         </div>
-                    </section>
+                    </Panel>
 
                     {!isGuest && (
-                        <section aria-label="Formulir order" className={`${panelClass} p-4 sm:p-5`}>
+                        <Panel aria-label="Formulir order" className="p-4 sm:p-5">
                             <div className="mb-4 flex gap-1 rounded-full bg-[var(--surface-hover)] p-1" role="group" aria-label="Sisi order">
                                 <button type="button" aria-pressed={isBuying} onClick={() => setIsBuying(true)} className={`min-h-11 flex-1 rounded-full text-center text-sm font-bold transition-colors ${focusRing} ${isBuying ? 'bg-[var(--success)] text-white' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}>Beli</button>
                                 <button type="button" aria-pressed={!isBuying} onClick={() => setIsBuying(false)} className={`min-h-11 flex-1 rounded-full text-center text-sm font-bold transition-colors ${focusRing} ${!isBuying ? 'bg-[var(--danger)] text-white' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}>Jual</button>
@@ -1202,7 +1195,7 @@ export default function TradingPage() {
                                 {orderType === 'limit' && (
                                     <div>
                                         <label htmlFor="limit-price" className="mb-2 block text-sm font-medium">Harga (IDR)</label>
-                                        <input id="limit-price" type="number" inputMode="decimal" min="0" value={limitPrice} onChange={(e) => { limitInitRef.current = true; setLimitPrice(e.target.value); }} placeholder="Harga limit" aria-invalid={!!validationError} className={`${tradeInputClass} ${monoFont}`} />
+                                        <Input id="limit-price" type="number" inputMode="decimal" min="0" value={limitPrice} onChange={(e) => { limitInitRef.current = true; setLimitPrice(e.target.value); }} placeholder="Harga limit" aria-invalid={!!validationError} className={monoFont} />
                                     </div>
                                 )}
                                 <div>
@@ -1213,7 +1206,7 @@ export default function TradingPage() {
                                             {isBuying && balance !== null ? ` · saldo bebas Rp ${formatRupiah(balance)}` : ''}
                                         </span>
                                     </label>
-                                    <input id="trade-amount" type="number" inputMode="decimal" min="0" value={tradeAmount} onChange={(e) => setTradeAmount(e.target.value)} placeholder="0.00" aria-invalid={!!validationError} aria-describedby={validationError ? 'trade-validation' : undefined} className={`${tradeInputClass} ${monoFont}`} />
+                                    <Input id="trade-amount" type="number" inputMode="decimal" min="0" value={tradeAmount} onChange={(e) => setTradeAmount(e.target.value)} placeholder="0.00" aria-invalid={!!validationError} aria-describedby={validationError ? 'trade-validation' : undefined} className={monoFont} />
                                     <div className="mt-2 flex gap-2" role="group" aria-label="Isi jumlah berdasarkan persentase">
                                         {[25, 50, 75, 100].map((pct) => (
                                             <button key={pct} type="button" onClick={() => handlePercentClick(pct)} className={`min-h-11 flex-1 rounded-full bg-[var(--surface-hover)] text-xs font-semibold transition-colors hover:bg-[var(--accent-soft)] hover:text-[var(--accent-soft-text)] ${focusRing}`}>{pct}%</button>
@@ -1257,7 +1250,7 @@ export default function TradingPage() {
                                         : `Kirim order ${isBuying ? 'beli' : 'jual'}`}
                                 </button>
                             </div>
-                        </section>
+                        </Panel>
                     )}
 
                     {isGuest && (
@@ -1271,7 +1264,7 @@ export default function TradingPage() {
                     )}
 
                     {!isGuest && (
-                        <section aria-label="Order dan transaksi pasar" className={`${panelClass} p-4 sm:p-5`}>
+                        <Panel aria-label="Order dan transaksi pasar" className="p-4 sm:p-5">
                             <div className="flex gap-1 rounded-full bg-[var(--surface-hover)] p-1" role="group" aria-label="Pilihan daftar">
                                 <button type="button" aria-pressed={activeTab === 'open'} onClick={() => setActiveTab('open')} className={`min-h-11 flex-1 rounded-full px-3 text-sm font-semibold transition-colors ${focusRing} ${activeTab === 'open' ? 'bg-[var(--accent-strong)] text-white' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}>Order Terbuka ({openOrders.length})</button>
                                 <button type="button" aria-pressed={activeTab === 'history'} onClick={() => setActiveTab('history')} className={`min-h-11 flex-1 rounded-full px-3 text-sm font-semibold transition-colors ${focusRing} ${activeTab === 'history' ? 'bg-[var(--accent-strong)] text-white' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}>Transaksi Pasar Terakhir</button>
@@ -1318,7 +1311,7 @@ export default function TradingPage() {
                                 )}
                                 {activeTab === 'history' && (
                                     lastTrades.length === 0 ? (
-                                        <p className="rounded-2xl bg-[var(--surface-hover)] px-4 py-8 text-center text-sm text-[var(--muted)]">Belum ada transaksi pasar sejak halaman ini dibuka.</p>
+                                        <EmptyState title="Belum ada transaksi pasar" description="Transaksi pasar akan muncul di sini setelah ada trade sejak halaman ini dibuka." className="px-4 py-8" />
                                     ) : (
                                         <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Transaksi pasar terakhir">
                                             <table className="w-full min-w-[420px] text-sm">
@@ -1345,12 +1338,12 @@ export default function TradingPage() {
                                     )
                                 )}
                             </div>
-                        </section>
+                        </Panel>
                     )}
                 </div>
 
                 <div className="min-w-0 space-y-4 lg:col-span-3">
-                    <section aria-label="Order book ASUMA" className={`${panelClass} overflow-hidden p-2`}>
+                    <Panel aria-label="Order book ASUMA" className="overflow-hidden p-2">
                         <div className="flex justify-between px-3 pb-2 pt-2 text-xs font-semibold text-[var(--muted)]">
                             <span>Order Book · Harga</span><span>Jumlah</span>
                         </div>
@@ -1387,9 +1380,9 @@ export default function TradingPage() {
                                 </div>
                             ))}
                         </div>
-                    </section>
+                    </Panel>
 
-                    <section aria-label="Transaksi terakhir" className={`${panelClass} overflow-hidden p-2`}>
+                    <Panel aria-label="Transaksi terakhir" className="overflow-hidden p-2">
                         <h2 className="flex items-center gap-2 px-3 pb-2 pt-2 text-xs font-semibold text-[var(--muted)]">
                             <Activity className="h-3.5 w-3.5 text-[var(--accent-text)]" aria-hidden="true" /> Transaksi Terakhir
                         </h2>
@@ -1406,7 +1399,7 @@ export default function TradingPage() {
                                 ))
                             )}
                         </div>
-                    </section>
+                    </Panel>
 
                     {!isGuest && (
                         <section aria-label="Saldo dan aset" className="rounded-[var(--radius-card)] bg-[var(--accent-strong)] p-4 text-white shadow-[var(--shadow-card)] sm:p-5">
@@ -1458,7 +1451,7 @@ export default function TradingPage() {
             </div>
 
             <div className="mx-auto max-w-[1600px] px-4 pb-8">
-                <section aria-labelledby="cara-harga-bergerak" className={`${panelClass} p-4 sm:p-5`}>
+                <Panel aria-labelledby="cara-harga-bergerak" className="p-4 sm:p-5">
                     <h2 id="cara-harga-bergerak" className={`${displayFont} mb-3 text-xl font-extrabold tracking-tight`}>Cara harga ASUMA bergerak</h2>
                     <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
                         <div className="space-y-3 text-sm leading-relaxed text-[var(--muted)]">
@@ -1536,7 +1529,7 @@ export default function TradingPage() {
                             )}
                         </div>
                     </div>
-                </section>
+                </Panel>
             </div>
         </div>
     );

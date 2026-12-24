@@ -8,40 +8,18 @@ import {
   type PointerEvent,
 } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import {
-  ArrowUpRight,
-  ChartCandlestick,
-  LayoutDashboard,
-  MessageCircle,
-  User,
-  type LucideIcon,
-} from 'lucide-react';
 import { apiFetch, getToken } from '@/lib/auth';
+import { NAV, isNavActive, type NavEntry } from '@/lib/nav';
 
-export type GlassNavItem = {
-  href: string;
-  label: string;
-  icon: LucideIcon;
-  badgeKey?: 'dm-unread';
-  exact?: boolean;
-};
+export type GlassNavItem = NavEntry;
 
 export const glassNavItems: GlassNavItem[] = [
-  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, exact: true },
-  { href: '/dashboard/chat', label: 'Chat', icon: MessageCircle, badgeKey: 'dm-unread' },
-  { href: '/trading', label: 'Trading', icon: ChartCandlestick },
-  { href: '/dashboard/billing', label: 'Upgrade', icon: ArrowUpRight },
-  { href: '/settings/profile', label: 'Profil', icon: User },
+  NAV.dashboard,
+  NAV.chat,
+  NAV.trading,
+  NAV.upgrade,
+  { ...NAV.profile, activePrefixes: ['/settings'] },
 ];
-
-function isActive(pathname: string, item: GlassNavItem): boolean {
-  if (item.exact) return pathname === item.href;
-  if (item.href === '/settings/profile') return pathname.startsWith('/settings');
-  if (item.href === '/dashboard/chat') {
-    return pathname.startsWith('/dashboard/chat') || pathname.startsWith('/dashboard/dm');
-  }
-  return pathname === item.href || pathname.startsWith(`${item.href}/`);
-}
 
 const PAD = 8;
 
@@ -70,13 +48,15 @@ const css = `
 export function GlassNav({
   items = glassNavItems,
   className = '',
+  hidden = false,
 }: {
   items?: GlassNavItem[];
   className?: string;
+  hidden?: boolean;
 }) {
   const pathname = usePathname() ?? '';
   const router = useRouter();
-  const active = items.findIndex((item) => isActive(pathname, item));
+  const active = items.findIndex((item) => isNavActive(pathname, item));
   const [hover, setHover] = useState(active >= 0 ? active : 0);
   const [pressed, setPressed] = useState(false);
   const [dmUnread, setDmUnread] = useState(0);
@@ -252,7 +232,11 @@ export function GlassNav({
 
   return (
     <div
-      className={`fixed inset-x-0 bottom-0 z-30 px-3 md:hidden ${className}`}
+      aria-hidden={hidden || undefined}
+      inert={hidden}
+      className={`fixed inset-x-0 bottom-0 z-30 px-3 transition-opacity duration-200 md:hidden ${
+        hidden ? 'pointer-events-none opacity-0' : ''
+      } ${className}`}
       style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
     >
       <div className="gn" data-press={pressed || undefined}>

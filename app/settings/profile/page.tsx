@@ -6,16 +6,21 @@ import { ArrowUpRight, Camera, Check, ImagePlus, Loader2, X } from 'lucide-react
 import { apiFetch, getToken } from '@/lib/auth';
 import { useMe, type MeData } from '@/lib/use-me';
 import {
-  ErrorState,
+  Badge,
+  Button,
+  Input,
   PageHeader,
+  Panel,
+  Select,
+  Textarea,
+  buttonClassName,
+} from '@/components/ui';
+import {
+  ErrorState,
   Skeleton,
   focusRing,
   heading,
-  inputClass,
   mono,
-  panelClass,
-  primaryButtonClass,
-  secondaryButtonClass,
 } from '../_components';
 
 const BIO_MAX = 200;
@@ -181,10 +186,11 @@ function ProfileSettings({ data }: { data: MeData }) {
       <PageHeader
         label="Pengaturan akun"
         title="Profil"
-        desc="Atur tampilan profil publik. Tanggal lahir tidak ditampilkan; umur hanya tampil jika Anda mengizinkannya."
+        description="Atur tampilan profil publik. Tanggal lahir tidak ditampilkan; umur hanya tampil jika Anda mengizinkannya."
+        className="mb-5 sm:mb-6"
       />
 
-      <section className={`${panelClass} overflow-hidden`}>
+      <Panel className="overflow-hidden">
         {bannerUrl && (
           <img
             src={bannerUrl}
@@ -211,11 +217,7 @@ function ProfileSettings({ data }: { data: MeData }) {
           <div className="min-w-0">
             <h2 className={`${heading} flex flex-wrap items-center gap-2 text-2xl text-[var(--text)]`}>
               <span className="break-words">{displayName}</span>
-              {profile.vip && (
-                <span className="rounded-full border border-yellow-500/40 bg-yellow-500/10 px-2 py-0.5 text-[11px] font-bold tracking-wide text-yellow-700 dark:text-yellow-400">
-                  VIP
-                </span>
-              )}
+              {profile.vip && <Badge tone="warning">VIP</Badge>}
             </h2>
             {username && (
               <p className={`${mono} mt-1 break-all text-sm text-[var(--muted)]`}>
@@ -247,14 +249,14 @@ function ProfileSettings({ data }: { data: MeData }) {
         {username && (
           <Link
             href={`/${encodeURIComponent(username)}`}
-            className={`${secondaryButtonClass} mt-5 ${focusRing}`}
+            className={`${buttonClassName('secondary', 'pill')} mt-5`}
           >
             Lihat profil publik
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         )}
         </div>
-      </section>
+      </Panel>
 
       <PhotoSection
         avatarUrl={avatarUrl}
@@ -264,10 +266,8 @@ function ProfileSettings({ data }: { data: MeData }) {
         onBannerChange={setBannerUrl}
       />
 
-      <form
-        onSubmit={handleSave}
-        className={`${panelClass} mt-4 p-4 sm:mt-5 sm:p-5`}
-      >
+      <Panel className="mt-4 p-4 sm:mt-5 sm:p-5">
+      <form onSubmit={handleSave}>
         <h2 className={`${heading} text-lg text-[var(--text)]`}>Edit profil</h2>
 
         <div className="mt-5 space-y-5">
@@ -275,7 +275,7 @@ function ProfileSettings({ data }: { data: MeData }) {
             <label htmlFor="display-name" className={labelClass}>
               Nama tampilan
             </label>
-            <input
+            <Input
               id="display-name"
               type="text"
               value={fields.displayName}
@@ -284,7 +284,7 @@ function ProfileSettings({ data }: { data: MeData }) {
               placeholder={username || 'Nama tampilan Anda'}
               autoComplete="name"
               aria-describedby="display-name-hint"
-              className={`${inputClass} mt-2`}
+              className="mt-2"
             />
             <p id="display-name-hint" className={hintClass}>
               Nama tampilan dapat sama dengan pengguna lain. Kosongkan untuk
@@ -308,14 +308,14 @@ function ProfileSettings({ data }: { data: MeData }) {
                 {fields.bio.length}/{BIO_MAX}
               </span>
             </div>
-            <textarea
+            <Textarea
               id="bio"
               value={fields.bio}
               onChange={(e) => set('bio', e.target.value)}
               maxLength={BIO_MAX}
               rows={3}
               placeholder="Tulis bio singkat."
-              className={`${inputClass} mt-2 resize-y`}
+              className="mt-2 resize-y"
             />
           </div>
 
@@ -323,13 +323,13 @@ function ProfileSettings({ data }: { data: MeData }) {
             <label htmlFor="birth-date" className={labelClass}>
               Tanggal lahir
             </label>
-            <input
+            <Input
               id="birth-date"
               type="date"
               value={fields.birthDate}
               onChange={(e) => set('birthDate', e.target.value)}
               aria-describedby="birth-date-hint"
-              className={`${inputClass} mt-2 [color-scheme:light] dark:[color-scheme:dark]`}
+              className="mt-2 [color-scheme:light] dark:[color-scheme:dark]"
             />
             <p id="birth-date-hint" className={hintClass}>
               Tanggal lahir tidak pernah ditampilkan.
@@ -349,11 +349,11 @@ function ProfileSettings({ data }: { data: MeData }) {
             <label htmlFor="gender" className={labelClass}>
               Jenis kelamin
             </label>
-            <select
+            <Select
               id="gender"
               value={fields.gender}
               onChange={(e) => set('gender', e.target.value)}
-              className={`${inputClass} mt-2`}
+              className="mt-2"
             >
               <option value="">Belum diisi</option>
               {genderOptions.map((option) => (
@@ -361,7 +361,7 @@ function ProfileSettings({ data }: { data: MeData }) {
                   {option}
                 </option>
               ))}
-            </select>
+            </Select>
             <Toggle
               id="gender-public"
               label="Tampilkan jenis kelamin di profil publik"
@@ -372,14 +372,10 @@ function ProfileSettings({ data }: { data: MeData }) {
         </div>
 
         <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[var(--border)] pt-5">
-          <button
-            type="submit"
-            disabled={saving || !dirty}
-            className={`${primaryButtonClass} ${focusRing}`}
-          >
+          <Button type="submit" size="pill" disabled={saving || !dirty}>
             {saving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
             {saving ? 'Menyimpan…' : 'Simpan profil'}
-          </button>
+          </Button>
           <p aria-live="polite" className="text-sm">
             {saveState?.kind === 'success' && (
               <span className="inline-flex items-center gap-1.5 text-green-600 dark:text-green-400">
@@ -399,6 +395,7 @@ function ProfileSettings({ data }: { data: MeData }) {
           </p>
         </div>
       </form>
+      </Panel>
 
       <UsernameSection
         username={username}
@@ -428,7 +425,7 @@ function PhotoSection({
   onBannerChange: (url: string) => void;
 }) {
   return (
-    <section className={`${panelClass} mt-4 p-4 sm:mt-5 sm:p-5`}>
+    <Panel className="mt-4 p-4 sm:mt-5 sm:p-5">
       <h2 className={`${heading} text-lg text-[var(--text)]`}>Foto profil & banner</h2>
       <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
         Gunakan berkas gambar dengan ukuran maksimal 5 MB. Foto baru langsung
@@ -450,7 +447,7 @@ function PhotoSection({
           onUploaded={onBannerChange}
         />
       </div>
-    </section>
+    </Panel>
   );
 }
 
@@ -592,25 +589,20 @@ function ImageUploader({
         onChange={(e) => pickFile(e.target.files?.[0])}
       />
       <div className="mt-3 flex flex-wrap gap-2.5">
-        <button
-          type="button"
+        <Button
+          variant="secondary"
+          size="pill"
           onClick={() => inputRef.current?.click()}
           disabled={uploading}
-          className={`${secondaryButtonClass} ${focusRing}`}
         >
           <Camera className="h-4 w-4" aria-hidden="true" />
           {file ? 'Ganti pilihan' : 'Pilih gambar'}
-        </button>
+        </Button>
         {file && (
-          <button
-            type="button"
-            onClick={upload}
-            disabled={uploading}
-            className={`${primaryButtonClass} ${focusRing}`}
-          >
+          <Button size="pill" onClick={upload} disabled={uploading}>
             {uploading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
             {uploading ? 'Mengunggah…' : 'Simpan'}
-          </button>
+          </Button>
         )}
       </div>
       {file && !result && (
@@ -809,7 +801,7 @@ function UsernameSection({
   };
 
   return (
-    <section className={`${panelClass} mt-4 p-4 sm:mt-5 sm:p-5`}>
+    <Panel className="mt-4 p-4 sm:mt-5 sm:p-5">
       <h2 className={`${heading} text-lg text-[var(--text)]`}>Username</h2>
       <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">
         Username sekarang{' '}
@@ -829,7 +821,7 @@ function UsernameSection({
           Username baru
         </label>
         <div className="mt-2 flex flex-col gap-2.5 sm:flex-row">
-          <input
+          <Input
             id="new-username"
             type="text"
             value={candidate}
@@ -844,16 +836,17 @@ function UsernameSection({
             autoCorrect="off"
             spellCheck={false}
             aria-describedby="username-hint username-status"
-            className={`${inputClass} ${mono} sm:flex-1`}
+            className={`${mono} sm:flex-1`}
           />
-          <button
+          <Button
             type="submit"
+            size="pill"
             disabled={changing || inCooldown || check.kind !== 'available'}
-            className={`${primaryButtonClass} shrink-0 ${focusRing}`}
+            className="shrink-0"
           >
             {changing && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
             {changing ? 'Mengganti…' : 'Ganti username'}
-          </button>
+          </Button>
         </div>
         <p id="username-hint" className={hintClass}>
           3–20 karakter, huruf kecil, angka, dan underscore saja.
@@ -901,6 +894,6 @@ function UsernameSection({
           </p>
         )}
       </form>
-    </section>
+    </Panel>
   );
 }

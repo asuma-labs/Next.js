@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import { Check, Moon, Sun } from 'lucide-react';
 import { getToken } from '@/lib/auth';
-import { PageHeader, focusRing, panelClass } from '../_components';
+import { Badge, PageHeader } from '@/components/ui';
+import { focusRing, panelClass } from '../_components';
 
 const OPTIONS = [
   {
@@ -40,7 +41,8 @@ export default function SettingsAppearancePage() {
       <PageHeader
         label="Preferensi"
         title="Tampilan"
-        desc="Pilih tema tampilan. Pilihan tersimpan di browser ini untuk kunjungan berikutnya."
+        description="Pilih tema tampilan. Pilihan tersimpan di browser ini untuk kunjungan berikutnya."
+        className="mb-5 sm:mb-6"
       />
       <div className="grid gap-3 sm:grid-cols-2 sm:gap-4" role="radiogroup" aria-label="Pilihan tema">
         {OPTIONS.map((option) => {
@@ -65,10 +67,10 @@ export default function SettingsAppearancePage() {
                   <Icon className="h-5 w-5" />
                 </span>
                 {isActive && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-soft-text)]">
+                  <Badge tone="accent">
                     <Check className="h-4 w-4" aria-hidden="true" />
                     Aktif
-                  </span>
+                  </Badge>
                 )}
               </span>
               <span className="mt-4 block font-[family-name:var(--font-archivo)] text-lg font-bold text-[var(--text)]">
